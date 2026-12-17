@@ -1,8 +1,7 @@
 /**
  * ============================================================================
  * SIGMA R-2 : Sistem Integrasi Guru Matematika Rayon 2
- * Document & Receipt Engine (Kop Resmi, TTD Pejabat, PDF A4, DOC, XLSX, PNG)
- * Versi Hardened (Batch 2A Code Review)
+ * Document & Receipt Engine (Kop Resmi, TTD Pejabat, PDF A4, DOC/DOCX, XLSX, PNG)
  * ============================================================================
  */
 
@@ -25,439 +24,348 @@ const DocEngine = (() => {
     }
   };
 
-  const IMAGE_LOAD_TIMEOUT_MS = 8000;
-  const SHEETJS_LOAD_TIMEOUT_MS = 10000;
-  const PRINT_IMG_WAIT_MS = 3000;
-  const BLOB_REVOKE_DELAY_MS = 3000;
+  const DEFAULT_KOP = {
+    baris1: "MUSYAWARAH GURU MATA PELAJARAN (MGMP)",
+    baris2: "MATEMATIKA SEKOLAH MENENGAH PERTAMA",
+    baris3: "RAYON 2 KABUPATEN PANDEGLANG",
+    alamat: "Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )",
+    kota: "Pandeglang"
+  };
 
-  let cachedLogos = null;
-  let logoLoadPromise = null;
-  let sheetJsPromise = null;
+  const BLOCKED_TAGS = new Set([
+    "SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED",
+    "FORM", "INPUT", "BUTTON", "TEXTAREA", "SELECT",
+    "LINK", "META", "BASE", "SVG", "MATH"
+  ]);
 
-  function escapeText(value) {
-    return SigmaUtils.escapeHTML(value === null || value === undefined ? "" : value);
+  let cachedLogosPromise = null;
+  let sheetJsLoadPromise = null;
+
+  // ==========================================================================
+  // HELPER PENGATURAN, SANITASI & ASET
+  // ==========================================================================
+  function getDynamicSettings() {
+    try {
+      if (window.SekretarisApp && typeof window.SekretarisApp.getSettingsMap === "function") {
+        return window.SekretarisApp.getSettingsMap() || {};
+      }
+    } catch (_) {
+      // Abaikan jika bridge belum tersedia
+    }
+    return {};
   }
 
-  function safeImgSrc(rawUrl, fallback) {
-    if (typeof SigmaUtils.sanitizeImageSrc === "function") {
-      return SigmaUtils.sanitizeImageSrc(rawUrl) || fallback;
-    }
-    const str = String(rawUrl || "").trim();
-    if (/^data:image\/(?:png|jpe?g|webp|svg\+xml)/i.test(str) || /^https?:\/\//i.test(str) || str.startsWith("./")) {
-      return str;
-    }
-    return fallback;
+  function formatNIP(rawNip) {
+    const clean = String(rawNip || "").trim();
+    if (!clean) return "";
+    return /^nip\b/i.test(clean) ? clean : `NIP. ${clean}`;
   }
 
-  function sanitizeFileName(rawName, fallback = "Dokumen-SIGMA-R2") {
-    const cleaned = String(rawName || fallback)
-      .replace(/[\\/\x00-\x1F\x7F:*?"<>|]+/g, "_")
-      .replace(/\.{2,}/g, ".")
-      .replace(/^\.+/, "")
-      .trim();
-    return (cleaned || fallback).substring(0, 140);
+  function getActiveSigners() {
+    const s = getDynamicSettings();
+    return {
+      ketua: {
+        jabatan: OFFICIAL_SIGNERS.ketua.jabatan,
+        nama: String(s.ketua_nama || "").trim() || OFFICIAL_SIGNERS.ketua.nama,
+        nip: s.ketua_nama ? formatNIP(s.ketua_nip) : (formatNIP(s.ketua_nip) || OFFICIAL_SIGNERS.ketua.nip)
+      },
+      sekretaris: {
+        jabatan: OFFICIAL_SIGNERS.sekretaris.jabatan,
+        nama: String(s.sekretaris_nama || "").trim() || OFFICIAL_SIGNERS.sekretaris.nama,
+        nip: s.sekretaris_nama ? formatNIP(s.sekretaris_nip) : (formatNIP(s.sekretaris_nip) || OFFICIAL_SIGNERS.sekretaris.nip)
+      },
+      bendahara: {
+        jabatan: OFFICIAL_SIGNERS.bendahara.jabatan,
+        nama: String(s.bendahara_nama || "").trim() || OFFICIAL_SIGNERS.bendahara.nama,
+        nip: s.bendahara_nama ? formatNIP(s.bendahara_nip) : (formatNIP(s.bendahara_nip) || OFFICIAL_SIGNERS.bendahara.nip)
+      }
+    };
   }
 
-  /**
-   * Netralisasi formula injection untuk ekspor XLSX & CSV sambil menjaga tipe number asli.
-   */
-  function sanitizeSpreadsheetCell(value) {
-    if (value === null || value === undefined) return "";
-    if (typeof value === "number") {
-      return Number.isFinite(value) ? value : "";
+  function getSafeAsset(key, isFallback = false) {
+    const root = typeof ASSETS !== "undefined" && ASSETS ? ASSETS : {};
+    if (isFallback) {
+      return (root.FALLBACK && root.FALLBACK[key]) || "";
     }
-    if (typeof value === "boolean") {
-      return value ? "Ya" : "Tidak";
-    }
-    const str = String(value);
-    const trimmed = str.trim();
-    if (trimmed === "-" || trimmed === "–" || trimmed === "—") {
-      return str;
-    }
-    if (/^[\u0000-\u0020]*[=+\-@]/.test(str)) {
-      return `'${str}`;
-    }
-    return str;
+    return root[key] || "";
   }
 
-  /**
-   * Konversi penanda tabel aman ke inline style lalu sanitasi ketat dengan allowlist XSS.
-   */
-  function prepareSafeBodyHTML(rawBodyHTML, forWordDoc = false) {
-    const raw = String(rawBodyHTML || "");
-    if (!raw.trim()) return "";
-
-    if (typeof DOMParser === "undefined") {
-      return escapeText(raw).replace(/\n/g, "<br>");
+  function isSafeUrl(val, allowDataImage = false) {
+    const trimmed = String(val || "").trim();
+    if (!trimmed) return false;
+    if (/^(javascript|vbscript):/i.test(trimmed)) return false;
+    if (/^data:/i.test(trimmed)) {
+      return allowDataImage && /^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml);/i.test(trimmed);
     }
+    return true;
+  }
 
-    const parser = new DOMParser();
-    const parsedDoc = parser.parseFromString(raw, "text/html");
+  function sanitizeDocumentHTML(rawHTML) {
+    const parsed = new DOMParser().parseFromString(String(rawHTML || ""), "text/html");
 
-    // Ubah class/atribut tabel aman menjadi inline style sebelum core sanitizer menghapus class/border
-    parsedDoc.body.querySelectorAll("table").forEach((tbl) => {
-      const cls = String(tbl.getAttribute("class") || "").toLowerCase();
-      const borderAttr = String(tbl.getAttribute("border") || "").trim();
-      const styleAttr = String(tbl.getAttribute("style") || "").toLowerCase();
-      const explicitlyNoBorder =
-        cls.includes("no-border") ||
-        tbl.hasAttribute("data-no-border") ||
-        borderAttr === "0" ||
-        /border\s*:\s*(?:0|none)/.test(styleAttr);
-
-      const isDataTable =
-        cls.includes("data-table") ||
-        (borderAttr !== "" && borderAttr !== "0" && !explicitlyNoBorder);
-
-      tbl.style.width = tbl.style.width || "100%";
-      tbl.style.borderCollapse = "collapse";
-
-      if (isDataTable && !explicitlyNoBorder) {
-        tbl.style.margin = tbl.style.margin || "10px 0";
-        tbl.style.fontSize = tbl.style.fontSize || "10.5pt";
-        tbl.querySelectorAll("th, td").forEach((cell) => {
-          cell.style.border = cell.style.border || "1px solid #000000";
-          cell.style.padding = cell.style.padding || "6px 8px";
-          cell.style.verticalAlign = cell.style.verticalAlign || "top";
-          if (cell.tagName.toLowerCase() === "th") {
-            cell.style.backgroundColor = cell.style.backgroundColor || "#F3F4F6";
-            cell.style.fontWeight = cell.style.fontWeight || "bold";
-            cell.style.textAlign = cell.style.textAlign || "center";
+    const cleanNode = (root) => {
+      const elements = Array.from(root.querySelectorAll("*"));
+      elements.forEach((el) => {
+        if (!el.parentNode) return;
+        const tag = el.tagName.toUpperCase();
+        if (BLOCKED_TAGS.has(tag)) {
+          el.remove();
+          return;
+        }
+        Array.from(el.attributes).forEach((attr) => {
+          const name = attr.name.toLowerCase();
+          if (name.startsWith("on")) {
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (name === "href" && !isSafeUrl(attr.value, false)) {
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (name === "src" && !isSafeUrl(attr.value, true)) {
+            el.removeAttribute(attr.name);
           }
         });
-      }
-    });
-
-    const preprocessed = parsedDoc.body.innerHTML;
-    const sanitized = typeof SigmaUtils.sanitizeHTML === "function"
-      ? SigmaUtils.sanitizeHTML(preprocessed)
-      : escapeText(raw).replace(/\n/g, "<br>");
-
-    if (!forWordDoc) {
-      return sanitized;
-    }
-
-    // Re-apply atribut border="1" HTML murni khusus untuk tabel bergaris agar Microsoft Word merender grid stabil
-    const cleanDoc = parser.parseFromString(sanitized, "text/html");
-    cleanDoc.body.querySelectorAll("table").forEach((tbl) => {
-      const hasBorderedCell = Array.from(tbl.querySelectorAll("th, td")).some((cell) => {
-        const st = String(cell.getAttribute("style") || "").toLowerCase();
-        return /border\s*:\s*1px/.test(st);
       });
-      if (hasBorderedCell) {
-        tbl.setAttribute("border", "1");
-        tbl.setAttribute("cellspacing", "0");
-        tbl.setAttribute("cellpadding", "6");
-      } else {
-        tbl.setAttribute("border", "0");
-        tbl.setAttribute("cellspacing", "0");
-        tbl.setAttribute("cellpadding", "2");
-      }
-    });
+    };
 
-    return cleanDoc.body.innerHTML;
+    cleanNode(parsed.body);
+    return parsed.body;
+  }
+
+  function appendStyle(el, defaultCss) {
+    const current = (el.getAttribute("style") || "").trim();
+    const sep = defaultCss.endsWith(";") ? " " : "; ";
+    el.setAttribute("style", current ? `${defaultCss}${sep}${current}` : defaultCss);
   }
 
   /**
-   * Konversi URL gambar lokal/eksternal ke DataURL Base64 dengan timeout & fallback SVG.
+   * Konversi URL gambar lokal/eksternal ke DataURL Base64 dengan fallback SVG anti-pecah.
    */
   function imageToDataURL(url, fallbackSvg) {
     return new Promise((resolve) => {
-      const fallback = fallbackSvg || ASSETS.FALLBACK.LOGO_SIGMA;
+      const fallback = fallbackSvg || getSafeAsset("LOGO_SIGMA", true);
       if (!url) {
-        resolve({ dataUrl: fallback, isFallback: true });
+        resolve(fallback);
         return;
       }
 
       const img = new Image();
-      let settled = false;
-      const done = (result) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timerId);
-        img.onload = null;
-        img.onerror = null;
-        resolve(result);
-      };
-
-      const timerId = setTimeout(() => {
-        done({ dataUrl: fallback, isFallback: true });
-      }, IMAGE_LOAD_TIMEOUT_MS);
-
       if (/^https?:\/\//i.test(url)) {
         img.crossOrigin = "anonymous";
-        img.referrerPolicy = "no-referrer";
       }
 
       img.onload = () => {
-        const canvas = document.createElement("canvas");
         try {
-          const w = img.naturalWidth || img.width || 120;
-          const h = img.naturalHeight || img.height || 120;
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            resolve(fallback);
+            return;
+          }
+          const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("Canvas 2D tidak tersedia.");
-          ctx.drawImage(img, 0, 0, w, h);
-          done({ dataUrl: canvas.toDataURL("image/png"), isFallback: false });
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL("image/png"));
         } catch (_) {
-          done({ dataUrl: fallback, isFallback: true });
-        } finally {
-          canvas.width = 0;
-          canvas.height = 0;
+          resolve(fallback);
         }
       };
 
-      img.onerror = () => {
-        done({ dataUrl: fallback, isFallback: true });
-      };
-
-      img.src = url;
-    }).then((res) => res.dataUrl);
-  }
-
-  function loadLogoEntry(url, fallbackSvg) {
-    return new Promise((resolve) => {
-      const fallback = fallbackSvg || ASSETS.FALLBACK.LOGO_SIGMA;
-      if (!url) {
-        resolve({ dataUrl: fallback, isFallback: true });
-        return;
-      }
-      const img = new Image();
-      let settled = false;
-      const finish = (val) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timerId);
-        img.onload = null;
-        img.onerror = null;
-        resolve(val);
-      };
-      const timerId = setTimeout(() => finish({ dataUrl: fallback, isFallback: true }), IMAGE_LOAD_TIMEOUT_MS);
-
-      if (/^https?:\/\//i.test(url)) {
-        img.crossOrigin = "anonymous";
-        img.referrerPolicy = "no-referrer";
-      }
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        try {
-          const w = img.naturalWidth || img.width || 120;
-          const h = img.naturalHeight || img.height || 120;
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("Canvas 2D tidak tersedia.");
-          ctx.drawImage(img, 0, 0, w, h);
-          finish({ dataUrl: canvas.toDataURL("image/png"), isFallback: false });
-        } catch (_) {
-          finish({ dataUrl: fallback, isFallback: true });
-        } finally {
-          canvas.width = 0;
-          canvas.height = 0;
-        }
-      };
-      img.onerror = () => finish({ dataUrl: fallback, isFallback: true });
+      img.onerror = () => resolve(fallback);
       img.src = url;
     });
   }
 
-  function getBase64Logos() {
-    if (cachedLogos) return Promise.resolve(cachedLogos);
-    if (logoLoadPromise) return logoLoadPromise;
-
-    logoLoadPromise = Promise.all([
-      loadLogoEntry(ASSETS.LOGO_PEMKAB, ASSETS.FALLBACK.LOGO_PEMKAB),
-      loadLogoEntry(ASSETS.LOGO_SIGMA, ASSETS.FALLBACK.LOGO_SIGMA)
+  function getBase64Logos(forceRefresh = false) {
+    if (cachedLogosPromise && !forceRefresh) return cachedLogosPromise;
+    cachedLogosPromise = Promise.all([
+      imageToDataURL(getSafeAsset("LOGO_PEMKAB", false), getSafeAsset("LOGO_PEMKAB", true)),
+      imageToDataURL(getSafeAsset("LOGO_SIGMA", false), getSafeAsset("LOGO_SIGMA", true))
     ])
-      .then(([pemkabRes, sigmaRes]) => {
-        const pair = { pemkab: pemkabRes.dataUrl, sigma: sigmaRes.dataUrl };
-        // Hanya cache permanen bila kedua logo asli berhasil dimuat (agar fallback tidak membeku saat online kembali)
-        if (!pemkabRes.isFallback && !sigmaRes.isFallback) {
-          cachedLogos = pair;
-        }
-        return pair;
-      })
-      .finally(() => {
-        logoLoadPromise = null;
+      .then(([pemkab, sigma]) => ({ pemkab, sigma }))
+      .catch(() => {
+        cachedLogosPromise = null;
+        return {
+          pemkab: getSafeAsset("LOGO_PEMKAB", true),
+          sigma: getSafeAsset("LOGO_SIGMA", true)
+        };
       });
-
-    return logoLoadPromise;
+    return cachedLogosPromise;
   }
 
-  /**
-   * Menghasilkan blok HTML Kop Resmi MGMP Matematika SMP Rayon 2 Kab. Pandeglang
-   */
+  // ==========================================================================
+  // KOP & TANDA TANGAN RESMI
+  // ==========================================================================
   function buildKopHTML(logos = null) {
-    const logoKiri = safeImgSrc(logos && logos.pemkab, ASSETS.LOGO_PEMKAB);
-    const logoKanan = safeImgSrc(logos && logos.sigma, ASSETS.LOGO_SIGMA);
+    const s = getDynamicSettings();
+    const logoKiri = (logos && logos.pemkab) || getSafeAsset("LOGO_PEMKAB", false) || getSafeAsset("LOGO_PEMKAB", true);
+    const logoKanan = (logos && logos.sigma) || getSafeAsset("LOGO_SIGMA", false) || getSafeAsset("LOGO_SIGMA", true);
+
+    const baris1 = String(s.nama_organisasi || "").trim() || DEFAULT_KOP.baris1;
+    const baris2 = String(s.nama_satuan || "").trim() || DEFAULT_KOP.baris2;
+    const baris3 = String(s.nama_rayon || "").trim() || DEFAULT_KOP.baris3;
+    const alamat = String(s.alamat_sekretariat || "").trim() || DEFAULT_KOP.alamat;
 
     return `
-      <table data-no-border="1" style="width:100%; border-collapse:collapse; border-bottom:3px double #000000; padding-bottom:8px; margin-bottom:16px; font-family:'Times New Roman', Times, serif; color:#000000;">
+      <table style="width:100%; border-collapse:collapse; border-bottom:3px double #000000; margin-bottom:16px; font-family:'Times New Roman', Times, serif; color:#000000;">
         <tr>
-          <td style="width:76px; text-align:left; vertical-align:middle; padding:4px 6px 8px 0;">
-            <img src="${escapeText(logoKiri)}" alt="Logo Pemkab Pandeglang" style="width:66px; height:66px; object-fit:contain; display:block;" />
+          <td style="width:76px; text-align:left; vertical-align:middle; padding:4px 6px 10px 0;">
+            ${logoKiri ? `<img src="${SigmaUtils.escapeHTML(logoKiri)}" alt="Logo Pemkab Pandeglang" style="width:66px; height:66px; object-fit:contain; display:block;" />` : ""}
           </td>
-          <td style="text-align:center; vertical-align:middle; padding:4px 6px 8px 6px; line-height:1.25;">
-            <div style="font-size:11.5pt; font-weight:normal; letter-spacing:0.3px;">MUSYAWARAH GURU MATA PELAJARAN (MGMP)</div>
-            <div style="font-size:14pt; font-weight:bold; letter-spacing:0.4px; margin-top:2px;">MATEMATIKA SEKOLAH MENENGAH PERTAMA</div>
-            <div style="font-size:14pt; font-weight:bold; letter-spacing:0.4px; margin-top:1px;">RAYON 2 KABUPATEN PANDEGLANG</div>
-            <div style="font-size:9pt; font-weight:normal; margin-top:4px;">Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )</div>
+          <td style="text-align:center; vertical-align:middle; padding:4px 6px 10px 6px; line-height:1.25;">
+            <div style="font-size:11.5pt; font-weight:normal; letter-spacing:0.3px;">${SigmaUtils.escapeHTML(baris1)}</div>
+            <div style="font-size:14pt; font-weight:bold; letter-spacing:0.4px; margin-top:2px;">${SigmaUtils.escapeHTML(baris2)}</div>
+            <div style="font-size:14pt; font-weight:bold; letter-spacing:0.4px; margin-top:1px;">${SigmaUtils.escapeHTML(baris3)}</div>
+            <div style="font-size:9pt; font-weight:normal; margin-top:4px;">${SigmaUtils.escapeHTML(alamat)}</div>
           </td>
-          <td style="width:76px; text-align:right; vertical-align:middle; padding:4px 0 8px 6px;">
-            <img src="${escapeText(logoKanan)}" alt="Logo SIGMA R-2" style="width:66px; height:66px; object-fit:contain; display:block; margin-left:auto;" />
+          <td style="width:76px; text-align:right; vertical-align:middle; padding:4px 0 10px 6px;">
+            ${logoKanan ? `<img src="${SigmaUtils.escapeHTML(logoKanan)}" alt="Logo SIGMA R-2" style="width:66px; height:66px; object-fit:contain; display:block; margin-left:auto;" />` : ""}
           </td>
         </tr>
       </table>
     `;
   }
 
-  /**
-   * Menghasilkan blok HTML Tanda Tangan Resmi 2 Kolom (Ketua + Sekretaris / Bendahara)
-   */
   function buildTtdHTML(pihakKanan = "sekretaris", tanggalCustom = "") {
-    const key = String(pihakKanan || "").trim().toLowerCase();
+    const key = String(pihakKanan || "").toLowerCase();
     if (!key || key === "none") return "";
+
+    const settings = getDynamicSettings();
+    const kota = String(settings.kota_surat || "").trim() || DEFAULT_KOP.kota;
+    const signers = getActiveSigners();
+    const signerKanan = key === "bendahara" ? signers.bendahara : signers.sekretaris;
+    const signerKetua = signers.ketua;
 
     let tanggalTeks = String(tanggalCustom || "").trim();
     if (!tanggalTeks) {
       const fullWib = SigmaUtils.formatWaktuWIB(new Date(), false);
-      tanggalTeks = fullWib && fullWib !== "-" ? fullWib.split(",")[0] : "";
+      tanggalTeks = fullWib.split(",")[0];
     }
-
-    const signerKetua = OFFICIAL_SIGNERS.ketua;
-
-    if (key === "ketua") {
-      return `
-        <table data-no-border="1" style="width:100%; border-collapse:collapse; margin-top:28px; page-break-inside:avoid; break-inside:avoid; font-family:'Times New Roman', Times, serif; font-size:11.5pt; color:#000000;">
-          <tr>
-            <td style="width:52%;"></td>
-            <td style="width:48%; vertical-align:top; text-align:center; padding:4px 12px;">
-              <div>${tanggalTeks ? `Pandeglang, ${escapeText(tanggalTeks)}` : "Pandeglang,"}</div>
-              <div>${escapeText(signerKetua.jabatan)}</div>
-              <div style="height:64px;"></div>
-              <div style="font-weight:bold; text-decoration:underline;">${escapeText(signerKetua.nama)}</div>
-              <div>${escapeText(signerKetua.nip)}</div>
-            </td>
-          </tr>
-        </table>
-      `;
-    }
-
-    const signerKanan = key === "bendahara" ? OFFICIAL_SIGNERS.bendahara : OFFICIAL_SIGNERS.sekretaris;
 
     return `
-      <table data-no-border="1" style="width:100%; border-collapse:collapse; margin-top:28px; page-break-inside:avoid; break-inside:avoid; font-family:'Times New Roman', Times, serif; font-size:11.5pt; color:#000000;">
+      <table style="width:100%; border-collapse:collapse; margin-top:28px; page-break-inside:avoid; font-family:'Times New Roman', Times, serif; font-size:11.5pt; color:#000000;">
         <tr>
           <td style="width:50%; vertical-align:top; text-align:center; padding:4px 12px;">
             <div>Mengetahui,</div>
-            <div>${escapeText(signerKetua.jabatan)}</div>
+            <div>${SigmaUtils.escapeHTML(signerKetua.jabatan)}</div>
             <div style="height:64px;"></div>
-            <div style="font-weight:bold; text-decoration:underline;">${escapeText(signerKetua.nama)}</div>
-            <div>${escapeText(signerKetua.nip)}</div>
+            <div style="font-weight:bold; text-decoration:underline;">${SigmaUtils.escapeHTML(signerKetua.nama)}</div>
+            ${signerKetua.nip ? `<div>${SigmaUtils.escapeHTML(signerKetua.nip)}</div>` : ""}
           </td>
           <td style="width:50%; vertical-align:top; text-align:center; padding:4px 12px;">
-            <div>${tanggalTeks ? `Pandeglang, ${escapeText(tanggalTeks)}` : "Pandeglang,"}</div>
-            <div>${escapeText(signerKanan.jabatan)}</div>
+            <div>${SigmaUtils.escapeHTML(kota)}, ${SigmaUtils.escapeHTML(tanggalTeks)}</div>
+            <div>${SigmaUtils.escapeHTML(signerKanan.jabatan)}</div>
             <div style="height:64px;"></div>
-            <div style="font-weight:bold; text-decoration:underline;">${escapeText(signerKanan.nama)}</div>
-            <div>${escapeText(signerKanan.nip)}</div>
+            <div style="font-weight:bold; text-decoration:underline;">${SigmaUtils.escapeHTML(signerKanan.nama)}</div>
+            ${signerKanan.nip ? `<div>${SigmaUtils.escapeHTML(signerKanan.nip)}</div>` : ""}
           </td>
         </tr>
       </table>
     `;
   }
 
-  function waitForImages(doc, maxWaitMs = PRINT_IMG_WAIT_MS) {
-    if (!doc) return Promise.resolve();
-    const imgs = Array.from(doc.images || []).filter((img) => !img.complete);
-    if (!imgs.length) return Promise.resolve();
-
-    return new Promise((resolve) => {
-      let remaining = imgs.length;
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(timerId);
-        resolve();
-      };
-      const timerId = setTimeout(finish, maxWaitMs);
-
-      imgs.forEach((img) => {
-        const onSettled = () => {
-          remaining -= 1;
-          if (remaining <= 0) finish();
-        };
-        img.addEventListener("load", onSettled, { once: true });
-        img.addEventListener("error", onSettled, { once: true });
+  // ==========================================================================
+  // CETAK / SIMPAN PDF A4 PORTRAIT
+  // ==========================================================================
+  async function waitForImages(doc, maxMs = 800) {
+    const imgs = Array.from(doc.images || []);
+    if (!imgs.length) return;
+    const pending = imgs.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((resolve) => {
+        img.addEventListener("load", resolve, { once: true });
+        img.addEventListener("error", resolve, { once: true });
       });
     });
+    await Promise.race([
+      Promise.all(pending),
+      new Promise((resolve) => setTimeout(resolve, maxMs))
+    ]);
   }
 
-  /**
-   * Cetak / Simpan sebagai PDF A4 Portrait dengan Kop & TTD Resmi
-   */
-  async function printA4PDF(title, bodyHTML, ttdType = "sekretaris", fileName = "") {
+  async function printA4PDF(title, bodyHTML, ttdType = "sekretaris", fileName = "", options = {}) {
     const logos = await getBase64Logos();
     const kopHTML = buildKopHTML(logos);
-    const ttdHTML = buildTtdHTML(ttdType);
-    const safeBodyHTML = prepareSafeBodyHTML(bodyHTML, false);
-    const safeFileName = sanitizeFileName(fileName || title || "Dokumen-SIGMA-R2", "Dokumen-SIGMA-R2");
-    const docTitle = fileName ? safeFileName : String(title || "Dokumen-SIGMA-R2");
+    const ttdHTML = buildTtdHTML(ttdType, options.tanggalTtd || "");
+    const safeBody = sanitizeDocumentHTML(bodyHTML).innerHTML;
+    const docTitle = fileName || title || "Dokumen-SIGMA-R2";
 
     const fullHTML = `
       <div class="print-document-wrapper" style="font-family:'Times New Roman', Times, serif; color:#000000; font-size:11.5pt; line-height:1.45;">
         ${kopHTML}
-        ${title ? `<div style="text-align:center; font-weight:bold; font-size:12.5pt; text-transform:uppercase; margin:10px 0 14px; text-decoration:underline;">${escapeText(title)}</div>` : ""}
-        <div class="print-body-content">${safeBodyHTML}</div>
+        ${title ? `<div style="text-align:center; font-weight:bold; font-size:12.5pt; text-transform:uppercase; margin:10px 0 14px; text-decoration:underline;">${SigmaUtils.escapeHTML(title)}</div>` : ""}
+        <div class="print-body-content">${safeBody}</div>
         ${ttdHTML}
       </div>
     `;
 
-    // Jalur html2pdf (jika pustaka tersedia dan fileName berakhir .pdf)
+    // Mode unduh langsung bila html2pdf tersedia
     if (typeof window.html2pdf === "function" && fileName && /\.pdf$/i.test(fileName)) {
-      const pdfFileName = /\.pdf$/i.test(safeFileName) ? safeFileName : `${safeFileName}.pdf`;
+      const offscreen = document.createElement("div");
+      offscreen.style.position = "fixed";
+      offscreen.style.left = "-9999px";
+      offscreen.style.top = "0";
+      offscreen.style.width = "180mm";
+      offscreen.style.background = "#FFFFFF";
+      offscreen.style.pointerEvents = "none";
+      offscreen.style.zIndex = "-1";
+
       const tempHost = document.createElement("div");
-      tempHost.setAttribute("aria-hidden", "true");
-      tempHost.style.cssText = "position:fixed; left:-10000px; top:0; width:180mm; padding:10mm; background:#FFFFFF; z-index:-1;";
-      tempHost.innerHTML = fullHTML;
-      document.body.appendChild(tempHost);
+      tempHost.style.boxSizing = "border-box";
+      tempHost.style.width = "180mm";
+      tempHost.style.padding = "0";
+      tempHost.style.background = "#FFFFFF";
+      tempHost.innerHTML = `
+        <style>
+          table.data-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10.5pt; }
+          table.data-table th, table.data-table td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; }
+          table.data-table th { background-color: #F3F4F6; font-weight: bold; text-align: center; }
+        </style>
+        ${fullHTML}
+      `;
+      offscreen.appendChild(tempHost);
+      document.body.appendChild(offscreen);
 
       try {
-        await waitForImages(document, PRINT_IMG_WAIT_MS);
         await window
           .html2pdf()
           .set({
             margin: 15,
-            filename: pdfFileName,
-            image: { type: "jpeg", quality: 0.96 },
+            filename: fileName,
+            image: { type: "jpeg", quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
           })
           .from(tempHost)
           .save();
-        return;
       } finally {
-        tempHost.remove();
+        offscreen.remove();
       }
+      return;
     }
 
-    // Metode cetak iframe terisolasi A4 Portrait (presisi vector, script diblokir CSP)
+    // Fallback utama: cetak iframe terisolasi A4 Portrait (presisi vector, bebas blokir pop-up)
     const oldFrame = document.getElementById("sigma-print-iframe");
     if (oldFrame) oldFrame.remove();
 
     const iframe = document.createElement("iframe");
     iframe.id = "sigma-print-iframe";
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0;";
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
     document.body.appendChild(iframe);
 
     const frameWin = iframe.contentWindow;
-    if (!frameWin || !frameWin.document) {
+    if (!frameWin) {
+      SigmaUtils.showToast("Gagal membuka jendela cetak PDF.", "error");
       iframe.remove();
-      throw new Error("Tidak dapat menyiapkan jendela cetak di browser ini.");
+      return;
     }
 
     const doc = frameWin.document;
@@ -467,8 +375,7 @@ const DocEngine = (() => {
       <html lang="id">
       <head>
         <meta charset="UTF-8" />
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: https: http:; style-src 'unsafe-inline'; script-src 'none';" />
-        <title>${escapeText(docTitle)}</title>
+        <title>${SigmaUtils.escapeHTML(docTitle)}</title>
         <style>
           @page {
             size: A4 portrait;
@@ -485,42 +392,25 @@ const DocEngine = (() => {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
           }
-          .print-body-content p {
-            margin: 0 0 0.6em 0;
-          }
-          .print-body-content ul,
-          .print-body-content ol {
-            margin: 0.4em 0 0.7em 1.5em;
-            padding: 0;
-          }
-          .print-body-content li {
-            margin-bottom: 0.2em;
-          }
-          .print-body-content img {
-            max-width: 100%;
-            height: auto;
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
-          table {
+          table.data-table {
             width: 100%;
             border-collapse: collapse;
-            page-break-inside: auto;
-            break-inside: auto;
+            margin: 10px 0;
+            font-size: 10.5pt;
           }
-          thead {
-            display: table-header-group;
+          table.data-table th,
+          table.data-table td {
+            border: 1px solid #000000;
+            padding: 6px 8px;
+            vertical-align: top;
           }
-          tfoot {
-            display: table-footer-group;
+          table.data-table th {
+            background-color: #F3F4F6;
+            font-weight: bold;
+            text-align: center;
           }
           tr {
             page-break-inside: avoid;
-            break-inside: avoid;
-          }
-          th, td {
-            overflow-wrap: break-word;
-            word-wrap: break-word;
           }
         </style>
       </head>
@@ -531,48 +421,48 @@ const DocEngine = (() => {
     `);
     doc.close();
 
-    await waitForImages(doc, PRINT_IMG_WAIT_MS);
+    await waitForImages(doc, 800);
 
     const prevTitle = document.title;
     document.title = docTitle;
-
-    let cleanedUp = false;
-    const cleanup = () => {
-      if (cleanedUp) return;
-      cleanedUp = true;
+    const restoreTitle = () => {
       document.title = prevTitle;
-      window.removeEventListener("afterprint", cleanup);
-      try {
-        frameWin.removeEventListener("afterprint", cleanup);
-      } catch (_) {}
-      setTimeout(() => {
-        if (iframe.parentNode) iframe.remove();
-      }, 400);
     };
 
-    window.addEventListener("afterprint", cleanup, { once: true });
-    try {
-      frameWin.addEventListener("afterprint", cleanup, { once: true });
-    } catch (_) {}
-    setTimeout(cleanup, 60000);
-
-    try {
+    frameWin.addEventListener("afterprint", restoreTitle, { once: true });
+    setTimeout(() => {
       frameWin.focus();
       frameWin.print();
-    } catch (printErr) {
-      cleanup();
-      throw new Error("Gagal membuka dialog cetak: " + (printErr && printErr.message ? printErr.message : String(printErr)));
-    }
+      setTimeout(restoreTitle, 3000);
+    }, 150);
   }
 
-  /**
-   * Unduh dokumen kompatibel Microsoft Word (.doc WordHTML) ukuran A4 dengan Kop & TTD Base64
-   */
-  async function downloadDOCX(title, bodyHTML, ttdType = "sekretaris", fileName = "Dokumen-SIGMA-R2.doc") {
+  // ==========================================================================
+  // UNDUH DOKUMEN KOMPATIBEL MICROSOFT WORD (.doc)
+  // ==========================================================================
+  function normalizeWordBodyHTML(rawHTML) {
+    const cleanBody = sanitizeDocumentHTML(rawHTML);
+    cleanBody.querySelectorAll("table.data-table").forEach((tbl) => {
+      tbl.setAttribute("border", "1");
+      tbl.setAttribute("cellspacing", "0");
+      tbl.setAttribute("cellpadding", "6");
+      appendStyle(tbl, "width:100%; border-collapse:collapse; margin:10px 0; font-size:10.5pt;");
+
+      tbl.querySelectorAll("th").forEach((th) => {
+        appendStyle(th, "border:1px solid #000000; padding:6px 8px; background-color:#F3F4F6; font-weight:bold; text-align:center; vertical-align:top;");
+      });
+      tbl.querySelectorAll("td").forEach((td) => {
+        appendStyle(td, "border:1px solid #000000; padding:6px 8px; vertical-align:top;");
+      });
+    });
+    return cleanBody.innerHTML;
+  }
+
+  async function downloadDOCX(title, bodyHTML, ttdType = "sekretaris", fileName = "Dokumen-SIGMA-R2.doc", options = {}) {
     const logos = await getBase64Logos();
     const kopHTML = buildKopHTML(logos);
-    const ttdHTML = buildTtdHTML(ttdType);
-    const safeBodyHTML = prepareSafeBodyHTML(bodyHTML, true);
+    const ttdHTML = buildTtdHTML(ttdType, options.tanggalTtd || "");
+    const normalizedBody = normalizeWordBodyHTML(bodyHTML);
 
     const wordHTML = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -580,7 +470,7 @@ const DocEngine = (() => {
             xmlns="http://www.w3.org/TR/REC-html40">
       <head>
         <meta charset="utf-8" />
-        <title>${escapeText(title || "Dokumen SIGMA R-2")}</title>
+        <title>${SigmaUtils.escapeHTML(title || "Dokumen SIGMA R-2")}</title>
         <style>
           @page Section1 {
             size: 595.3pt 841.9pt;
@@ -601,67 +491,100 @@ const DocEngine = (() => {
       <body>
         <div class="Section1">
           ${kopHTML}
-          ${title ? `<p style="text-align:center; font-weight:bold; font-size:12.5pt; text-transform:uppercase; text-decoration:underline; margin:12pt 0;">${escapeText(title)}</p>` : ""}
-          ${safeBodyHTML}
+          ${title ? `<p style="text-align:center; font-weight:bold; font-size:12.5pt; text-transform:uppercase; text-decoration:underline; margin:12pt 0;">${SigmaUtils.escapeHTML(title)}</p>` : ""}
+          ${normalizedBody}
           ${ttdHTML}
         </div>
       </body>
       </html>
     `;
 
-    // Paksa ekstensi .doc karena isi berkas adalah WordHTML agar Microsoft Word tidak memunculkan peringatan format rusak
-    const baseName = sanitizeFileName(String(fileName || "Dokumen-SIGMA-R2").replace(/\.(doc|docx)$/i, ""), "Dokumen-SIGMA-R2");
-    const cleanName = `${baseName}.doc`;
+    // Gunakan ekstensi .doc agar Word tidak menampilkan peringatan format/ekstensi tidak cocok
+    const cleanName = String(fileName || "Dokumen-SIGMA-R2.doc")
+      .replace(/\.docx$/i, ".doc")
+      .replace(/(?<!\.doc)$/i, (m) => (m === "" ? "" : ".doc"));
+    const finalName = /\.doc$/i.test(cleanName) ? cleanName : `${cleanName}.doc`;
+
     const blob = new Blob(["\ufeff", wordHTML], {
       type: "application/msword;charset=utf-8"
     });
-    triggerBlobDownload(blob, cleanName);
+    triggerBlobDownload(blob, finalName);
   }
 
-  /**
-   * Muat SheetJS dari CDN secara opsional dengan timeout & cleanup script gagal.
-   * Catatan: Untuk keamanan penuh tanpa ketergantungan CDN, disarankan host build SheetJS terbaru secara lokal.
-   */
+  // ==========================================================================
+  // UNDUH EXCEL (.xlsx) VIA SHEETJS + FALLBACK CSV AMAN
+  // ==========================================================================
   function ensureSheetJS() {
     if (window.XLSX) return Promise.resolve(window.XLSX);
     if (!navigator.onLine) return Promise.resolve(null);
-    if (sheetJsPromise) return sheetJsPromise;
+    if (sheetJsLoadPromise) return sheetJsLoadPromise;
 
-    sheetJsPromise = new Promise((resolve) => {
-      const oldScript = document.getElementById("sigma-sheetjs-cdn");
-      if (oldScript) oldScript.remove();
-
+    sheetJsLoadPromise = new Promise((resolve) => {
+      const existing = document.getElementById("sigma-sheetjs-cdn");
+      if (existing) {
+        if (window.XLSX) {
+          resolve(window.XLSX);
+          return;
+        }
+        existing.remove();
+      }
       const script = document.createElement("script");
       script.id = "sigma-sheetjs-cdn";
       script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
-      script.crossOrigin = "anonymous";
-      script.referrerPolicy = "no-referrer";
-
-      let settled = false;
-      const finish = (lib, failed = false) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timerId);
-        script.onload = null;
-        script.onerror = null;
-        if (failed && script.parentNode) {
-          script.remove();
-        }
-        sheetJsPromise = null;
-        resolve(lib || null);
+      script.onload = () => resolve(window.XLSX || null);
+      script.onerror = () => {
+        sheetJsLoadPromise = null;
+        resolve(null);
       };
-
-      const timerId = setTimeout(() => finish(null, true), SHEETJS_LOAD_TIMEOUT_MS);
-      script.onload = () => finish(window.XLSX || null, !window.XLSX);
-      script.onerror = () => finish(null, true);
       document.head.appendChild(script);
     });
 
-    return sheetJsPromise;
+    return sheetJsLoadPromise;
+  }
+
+  function convertObjectArrayToTable(objArray) {
+    if (!objArray.length) {
+      return { headers: ["Data"], rows: [] };
+    }
+    const sample = objArray[0] || {};
+    // Deteksi khusus DataGuru agar urutan & label kolom rapi
+    if ("nama" in sample && ("sekolah" in sample || "jabatan" in sample || "nip" in sample)) {
+      return {
+        headers: ["No", "ID", "Nama Lengkap", "JK", "NIP", "Asal Sekolah", "Jabatan"],
+        rows: objArray.map((g, idx) => [
+          idx + 1,
+          String(g.id || ""),
+          String(g.nama || ""),
+          String(g.jk || ""),
+          String(g.nip || ""),
+          String(g.sekolah || ""),
+          String(g.jabatan || "Anggota")
+        ])
+      };
+    }
+
+    const headers = Object.keys(sample);
+    const rows = objArray.map((item) => headers.map((k) => (item[k] !== undefined && item[k] !== null ? item[k] : "")));
+    return { headers, rows };
+  }
+
+  function csvSafeCell(cell) {
+    if (cell === null || cell === undefined) return '""';
+    if (typeof cell === "number" && Number.isFinite(cell)) return String(cell);
+    let str = String(cell);
+    if (/^\d{9,}$/.test(str)) {
+      return `="${str}"`;
+    }
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
   }
 
   /**
-   * Unduh Excel (.xlsx) via SheetJS dengan fallback otomatis CSV UTF-8 BOM & proteksi Formula Injection
+   * Mendukung dua pola pemanggilan:
+   *  1) downloadXLSX(sheetName, headers, rows, fileName, headerMeta)
+   *  2) downloadXLSX(title, arrayOfObjects, fileName)  [dari sekretaris-dokumen.js]
    */
   async function downloadXLSX(
     sheetName = "Data",
@@ -670,91 +593,91 @@ const DocEngine = (() => {
     fileName = "Rekap-SIGMA-R2.xlsx",
     headerMeta = {}
   ) {
-    const safeHeaders = (Array.isArray(headers) ? headers : []).map(sanitizeSpreadsheetCell);
-    const safeRows = (Array.isArray(rows) ? rows : []).map((row) =>
-      (Array.isArray(row) ? row : []).map(sanitizeSpreadsheetCell)
-    );
+    let effSheetName = sheetName;
+    let effHeaders = Array.isArray(headers) ? headers : [];
+    let effRows = Array.isArray(rows) ? rows : [];
+    let effFileName = fileName;
+    let effMeta = headerMeta || {};
 
-    const titleLine = sanitizeSpreadsheetCell(headerMeta.title || "MGMP MATEMATIKA SMP RAYON 2 KABUPATEN PANDEGLANG");
-    const subLine = sanitizeSpreadsheetCell(headerMeta.subtitle || "Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )");
-    const periodLine = sanitizeSpreadsheetCell(headerMeta.period || `Dicetak: ${SigmaUtils.formatWaktuWIB(new Date(), false)}`);
+    const isObjectArrayMode =
+      Array.isArray(headers) &&
+      (typeof rows === "string" || rows === undefined) &&
+      (headers.length === 0 || (typeof headers[0] === "object" && headers[0] !== null && !Array.isArray(headers[0])));
+
+    if (isObjectArrayMode) {
+      const converted = convertObjectArrayToTable(headers);
+      effHeaders = converted.headers;
+      effRows = converted.rows;
+      effFileName = typeof rows === "string" && rows.trim() ? rows : "Rekap-SIGMA-R2.xlsx";
+      effMeta = { title: String(sheetName || "REKAP DATA MGMP") };
+      effSheetName = "Data";
+    }
+
+    const s = getDynamicSettings();
+    const titleLine = effMeta.title || s.nama_organisasi || "MGMP MATEMATIKA SMP RAYON 2 KABUPATEN PANDEGLANG";
+    const subLine = effMeta.subtitle || s.alamat_sekretariat || DEFAULT_KOP.alamat;
+    const periodLine = effMeta.period || `Dicetak: ${SigmaUtils.formatWaktuWIB(new Date(), false)}`;
 
     const aoa = [
       [titleLine],
       [subLine],
       [periodLine],
       [],
-      safeHeaders,
-      ...safeRows
+      effHeaders,
+      ...effRows
     ];
 
-    const maxCols = Math.max(
-      safeHeaders.length,
-      safeRows.reduce((max, r) => Math.max(max, r.length), 0),
-      1
-    );
-
-    const baseFileName = sanitizeFileName(String(fileName || "Rekap-SIGMA-R2").replace(/\.(xlsx|xls|csv)$/i, ""), "Rekap-SIGMA-R2");
     const XLSXLib = await ensureSheetJS();
 
     if (XLSXLib) {
-      try {
-        const wb = XLSXLib.utils.book_new();
-        const ws = XLSXLib.utils.aoa_to_sheet(aoa);
+      const wb = XLSXLib.utils.book_new();
+      const ws = XLSXLib.utils.aoa_to_sheet(aoa);
 
-        // Gabungkan sel judul kop di atas agar rapi di Excel/LibreOffice
-        if (maxCols > 1) {
-          ws["!merges"] = [
-            { s: { r: 0, c: 0 }, e: { r: 0, c: maxCols - 1 } },
-            { s: { r: 1, c: 0 }, e: { r: 1, c: maxCols - 1 } },
-            { s: { r: 2, c: 0 }, e: { r: 2, c: maxCols - 1 } }
-          ];
-        }
+      // Paksa string angka panjang (mis. NIP) agar tidak menjadi notasi ilmiah di Excel
+      const headerRowIdx = 4;
+      effRows.forEach((rowArr, rOffset) => {
+        rowArr.forEach((val, cIdx) => {
+          if (typeof val === "string" && /^\d{9,}$/.test(val.trim())) {
+            const addr = XLSXLib.utils.encode_cell({ r: headerRowIdx + 1 + rOffset, c: cIdx });
+            ws[addr] = { t: "s", v: val.trim(), z: "@" };
+          }
+        });
+      });
 
-        const colWidths = [];
-        for (let colIdx = 0; colIdx < maxCols; colIdx++) {
-          let maxLen = String(safeHeaders[colIdx] !== undefined ? safeHeaders[colIdx] : "").length + 4;
-          safeRows.forEach((r) => {
-            const val = r[colIdx];
-            const cellLen = String(val !== undefined && val !== null ? val : "").length + 3;
-            if (cellLen > maxLen) maxLen = cellLen;
-          });
-          colWidths.push({ wch: Math.min(Math.max(maxLen, 12), 45) });
-        }
-        ws["!cols"] = colWidths;
+      const colWidths = effHeaders.map((h, colIdx) => {
+        let maxLen = String(h || "").length + 4;
+        effRows.forEach((r) => {
+          const val = r[colIdx] !== undefined && r[colIdx] !== null ? r[colIdx] : "";
+          const cellLen = String(val).length + 3;
+          if (cellLen > maxLen) maxLen = cellLen;
+        });
+        return { wch: Math.min(Math.max(maxLen, 12), 45) };
+      });
+      ws["!cols"] = colWidths;
 
-        const safeSheet = String(sheetName || "Data")
-          .replace(/[\\/?*[\]:]+/g, "_")
-          .trim()
-          .substring(0, 31) || "Data";
+      const safeSheet = String(effSheetName || "Data").substring(0, 31).replace(/[\\/?*[\]:]/g, "_");
+      XLSXLib.utils.book_append_sheet(wb, ws, safeSheet);
 
-        XLSXLib.utils.book_append_sheet(wb, ws, safeSheet);
-        XLSXLib.writeFile(wb, `${baseFileName}.xlsx`);
-        return;
-      } catch (xlsxErr) {
-        console.warn("[SIGMA R-2] Ekspor XLSX gagal, beralih ke CSV:", xlsxErr.message);
-      }
+      const cleanXlsxName = /\.xlsx$/i.test(effFileName)
+        ? effFileName
+        : `${String(effFileName).replace(/\.[^.]+$/, "")}.xlsx`;
+      XLSXLib.writeFile(wb, cleanXlsxName);
+      return;
     }
 
-    // Fallback CSV UTF-8 BOM
-    const csvLines = aoa.map((row) =>
-      row
-        .map((cell) => {
-          const str = cell === null || cell === undefined ? "" : String(cell);
-          return `"${str.replace(/"/g, '""')}"`;
-        })
-        .join(",")
-    );
+    // Fallback CSV UTF-8 BOM saat offline
+    const csvLines = aoa.map((row) => row.map((cell) => csvSafeCell(cell)).join(","));
     const csvBlob = new Blob(["\ufeff" + csvLines.join("\r\n")], {
       type: "text/csv;charset=utf-8;"
     });
-    triggerBlobDownload(csvBlob, `${baseFileName}.csv`);
-    SigmaUtils.showToast("Berkas diunduh dalam format CSV.", "info");
+    const cleanCsvName = String(effFileName).replace(/\.(xlsx|xls|csv)$/i, "") + ".csv";
+    triggerBlobDownload(csvBlob, cleanCsvName);
+    SigmaUtils.showToast("Mode offline: berkas diunduh dalam format CSV.", "info");
   }
 
-  /**
-   * Gambar Struk Pembayaran Kas / Rekap Keuangan 2x DPI Canvas + Modal Preview (Unduh PNG & Share WA)
-   */
+  // ==========================================================================
+  // GENERATOR STRUK PEMBAYARAN / REKAP PNG 2X DPI CANVAS
+  // ==========================================================================
   async function generateStrukPNG(config = {}) {
     const {
       judul = "BUKTI PEMBAYARAN KAS MGMP",
@@ -767,29 +690,19 @@ const DocEngine = (() => {
       kodeUnik = "",
       catatan = "Simpan bukti ini sebagai tanda terima sah.",
       stempel = "LUNAS / TERVERIFIKASI",
-      stempelColor = "rgba(30, 126, 52, 0.85)",
       fileName = "Struk-SIGMA-R2.png",
       showModal = true
     } = config;
 
-    const cleanFileBase = sanitizeFileName(String(fileName || "Struk-SIGMA-R2").replace(/\.png$/i, ""), "Struk-SIGMA-R2");
-    const finalFileName = `${cleanFileBase}.png`;
-
     const logos = await getBase64Logos();
     const logoImg = await new Promise((resolve) => {
+      if (!logos.sigma) {
+        resolve(null);
+        return;
+      }
       const img = new Image();
-      let settled = false;
-      const done = (val) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(tId);
-        img.onload = null;
-        img.onerror = null;
-        resolve(val);
-      };
-      const tId = setTimeout(() => done(null), IMAGE_LOAD_TIMEOUT_MS);
-      img.onload = () => done(img);
-      img.onerror = () => done(null);
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
       img.src = logos.sigma;
     });
 
@@ -797,283 +710,204 @@ const DocEngine = (() => {
     const width = 420;
     const padding = 24;
     const innerWidth = width - padding * 2;
-    const labelColW = Math.floor(innerWidth * 0.40);
-    const valColW = Math.floor(innerWidth * 0.56);
 
+    // Ukur semua teks dinamis sebelum menentukan tinggi kanvas
     const measureCanvas = document.createElement("canvas");
     const mCtx = measureCanvas.getContext("2d");
-    if (!mCtx) {
-      throw new Error("Canvas 2D tidak didukung di perangkat ini.");
-    }
 
-    const judulUpper = String(judul || "").toUpperCase();
-    const subjudulStr = String(subjudul || "");
-    const metaStr = `No: ${String(nomorStruk || "-")}  |  ${String(tanggal || "-")}`;
-    const totalValStr = totalValue !== undefined && totalValue !== null ? String(totalValue) : "";
-    const kodeStr = kodeUnik !== undefined && kodeUnik !== null ? String(kodeUnik).trim() : "";
-    const stempelStr = stempel ? String(stempel).toUpperCase() : "";
-    const catatanStr = catatan ? String(catatan) : "";
-
-    // 1. Ukur seluruh blok teks secara eksak agar tidak ada clipping/tumpang tindih
     mCtx.font = "11px Arial, sans-serif";
-    const subjudulLines = wrapCanvasText(mCtx, subjudulStr, innerWidth - 12);
+    const wrappedSubjudul = wrapCanvasText(mCtx, subjudul, innerWidth);
 
     mCtx.font = "bold 13px Arial, sans-serif";
-    const judulLines = wrapCanvasText(mCtx, judulUpper, innerWidth - 12);
+    const wrappedJudul = wrapCanvasText(mCtx, String(judul).toUpperCase(), innerWidth);
 
-    mCtx.font = "10.5px Arial, sans-serif";
-    const metaLines = wrapCanvasText(mCtx, metaStr, innerWidth - 12);
-
-    const preparedItems = (Array.isArray(items) ? items : []).map((it) => {
-      const label = String((it && it.label) || "");
-      const val = String((it && it.value) !== undefined && (it && it.value) !== null ? it.value : "-");
-
+    const preparedItems = (items || []).map((it) => {
+      const label = String(it.label || "");
+      const val = String(it.value || "-");
       mCtx.font = "12px Arial, sans-serif";
-      const labelLines = wrapCanvasText(mCtx, label, labelColW);
-
+      const wrappedLabel = wrapCanvasText(mCtx, label, innerWidth * 0.42);
       mCtx.font = "bold 12px Arial, sans-serif";
-      const valLines = wrapCanvasText(mCtx, val, valColW);
-
-      const lineCount = Math.max(labelLines.length, valLines.length, 1);
-      const rowH = Math.max(24, lineCount * 17 + 7);
-      return { labelLines, valLines, rowH };
+      const wrappedVal = wrapCanvasText(mCtx, val, innerWidth * 0.54);
+      const maxLines = Math.max(wrappedLabel.length, wrappedVal.length);
+      return { wrappedLabel, wrappedVal, rowH: Math.max(24, maxLines * 17 + 8) };
     });
-
-    mCtx.font = "bold 12px Arial, sans-serif";
-    const stempelMaxTextW = innerWidth - 60;
-    const stempelFontPx = stempelStr && mCtx.measureText(stempelStr).width > stempelMaxTextW ? 10 : 12;
-    mCtx.font = `bold ${stempelFontPx}px Arial, sans-serif`;
-    const stempelLines = stempelStr ? wrapCanvasText(mCtx, stempelStr, stempelMaxTextW) : [];
-    const stempelBoxW = stempelLines.length
-      ? Math.min(innerWidth - 28, Math.max(168, Math.max(...stempelLines.map((l) => mCtx.measureText(l).width)) + 32))
-      : 0;
-    const stempelBoxH = stempelLines.length ? Math.max(28, stempelLines.length * 16 + 12) : 0;
 
     mCtx.font = "10.5px Arial, sans-serif";
-    const catatanLines = catatanStr ? wrapCanvasText(mCtx, catatanStr, innerWidth - 12) : [];
+    const wrappedCatatan = wrapCanvasText(mCtx, catatan, innerWidth);
 
-    // Hitung total tinggi persis sesuai urutan render
-    let totalHeight = 28; // Padding atas
-    totalHeight += 54; // Logo + jarak
-    totalHeight += 18; // "SIGMA R-2"
-    totalHeight += subjudulLines.length * 15 + 10;
-    totalHeight += judulLines.length * 17 + 6;
-    totalHeight += metaLines.length * 14 + 12;
-    totalHeight += 18; // Garis putus-putus + spasi atas item
-    preparedItems.forEach((row) => {
-      totalHeight += row.rowH;
-    });
-    totalHeight += 20; // Spasi + garis putus-putus bawah item
-    if (totalValStr) totalHeight += 54;
-    if (kodeStr) totalHeight += 88;
-    if (stempelLines.length) totalHeight += stempelBoxH + 20;
-    if (catatanLines.length) totalHeight += catatanLines.length * 15 + 6;
-    totalHeight += 26; // Padding bawah simetris
-
-    measureCanvas.width = 0;
-    measureCanvas.height = 0;
+    const itemsHeight = preparedItems.reduce((sum, r) => sum + r.rowH, 0);
+    const headerHeight =
+      26 + // top margin
+      54 + // logo
+      16 + // SIGMA R-2
+      wrappedSubjudul.length * 14 + 6 +
+      wrappedJudul.length * 17 + 4 +
+      16 + // No & Tanggal
+      18;  // garis putus-putus + gap bawah
+    const totalBoxHeight = totalValue ? 50 : 0;
+    const kodeBoxHeight = kodeUnik ? 88 : 0;
+    const stempelHeight = stempel ? 44 : 0;
+    const footerHeight = 20 + wrappedCatatan.length * 14 + 26;
+    const height = headerHeight + itemsHeight + totalBoxHeight + kodeBoxHeight + stempelHeight + footerHeight;
 
     const canvas = document.createElement("canvas");
     canvas.width = width * scale;
-    canvas.height = totalHeight * scale;
+    canvas.height = height * scale;
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      canvas.width = 0;
-      canvas.height = 0;
-      throw new Error("Canvas 2D tidak tersedia untuk membuat struk.");
+    ctx.scale(scale, scale);
+
+    // 1. Latar Belakang Putih Kekuningan (#FFFDF5) & Bingkai
+    ctx.fillStyle = "#FFFDF5";
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.strokeStyle = "#1B365D";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, width - 20, height - 20);
+
+    ctx.strokeStyle = "#D4A017";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14, 14, width - 28, height - 28);
+
+    // 2. Header Logo & Judul
+    let curY = 26;
+    if (logoImg) {
+      ctx.drawImage(logoImg, width / 2 - 22, curY, 44, 44);
+    }
+    curY += 54;
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1B365D";
+    ctx.font = "bold 14px Arial, sans-serif";
+    ctx.fillText("SIGMA R-2", width / 2, curY);
+    curY += 16;
+
+    ctx.fillStyle = "#6B7280";
+    ctx.font = "11px Arial, sans-serif";
+    wrappedSubjudul.forEach((line) => {
+      ctx.fillText(line, width / 2, curY);
+      curY += 14;
+    });
+    curY += 6;
+
+    ctx.fillStyle = "#1F2937";
+    ctx.font = "bold 13px Arial, sans-serif";
+    wrappedJudul.forEach((line) => {
+      ctx.fillText(line, width / 2, curY);
+      curY += 17;
+    });
+    curY += 4;
+
+    ctx.fillStyle = "#6B7280";
+    ctx.font = "10.5px Arial, sans-serif";
+    ctx.fillText(`No: ${nomorStruk}  |  ${tanggal}`, width / 2, curY);
+    curY += 14;
+
+    drawDashedLine(ctx, padding, curY, width - padding, curY);
+    curY += 18;
+
+    // 3. Daftar Detail Item
+    preparedItems.forEach((row) => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#6B7280";
+      ctx.font = "12px Arial, sans-serif";
+      row.wrappedLabel.forEach((line, idx) => {
+        ctx.fillText(line, padding, curY + idx * 17);
+      });
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#1F2937";
+      ctx.font = "bold 12px Arial, sans-serif";
+      row.wrappedVal.forEach((line, idx) => {
+        ctx.fillText(line, width - padding, curY + idx * 17);
+      });
+
+      curY += row.rowH;
+    });
+
+    curY += 4;
+    drawDashedLine(ctx, padding, curY, width - padding, curY);
+    curY += 16;
+
+    // 4. Total Pembayaran
+    if (totalValue) {
+      ctx.fillStyle = "#FEF9E7";
+      ctx.fillRect(padding, curY - 6, innerWidth, 38);
+      ctx.strokeStyle = "#EDE6D1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padding, curY - 6, innerWidth, 38);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1B365D";
+      ctx.font = "bold 12px Arial, sans-serif";
+      ctx.fillText(totalLabel, padding + 10, curY + 17);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#1E7E34";
+      ctx.font = "bold 15px Arial, sans-serif";
+      ctx.fillText(totalValue, width - padding - 10, curY + 18);
+
+      curY += 50;
     }
 
-    let pngDataUrl = "";
-    let pngBlob = null;
-
-    try {
-      ctx.scale(scale, scale);
-
-      // 1. Latar Belakang Putih Kekuningan (#FFFDF5) & Bingkai
-      ctx.fillStyle = "#FFFDF5";
-      ctx.fillRect(0, 0, width, totalHeight);
-
-      ctx.strokeStyle = "#1B365D";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(10, 10, width - 20, totalHeight - 20);
-
-      ctx.strokeStyle = "#D4A017";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(14, 14, width - 28, totalHeight - 28);
-
-      // 2. Header Logo (proporsional) & Identitas
-      let curY = 28;
-      if (logoImg) {
-        drawImageContain(ctx, logoImg, width / 2 - 22, curY, 44, 44);
-      }
-      curY += 54;
+    // 5. Kotak Kode Unik 4 Digit (Jika Struk Kas)
+    if (kodeUnik) {
+      ctx.fillStyle = "#1B365D";
+      ctx.fillRect(padding, curY, innerWidth, 72);
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#1B365D";
-      ctx.font = "bold 14px Arial, sans-serif";
-      ctx.fillText("SIGMA R-2", width / 2, curY);
-      curY += 18;
+      ctx.fillStyle = "#FBF3D5";
+      ctx.font = "bold 10.5px Arial, sans-serif";
+      ctx.fillText("KODE AKSES PORTAL GURU (4 DIGIT)", width / 2, curY + 20);
 
-      ctx.fillStyle = "#6B7280";
-      ctx.font = "11px Arial, sans-serif";
-      subjudulLines.forEach((line) => {
-        ctx.fillText(line, width / 2, curY);
-        curY += 15;
-      });
-      curY += 10;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 28px monospace";
+      ctx.fillText(String(kodeUnik).split("").join(" "), width / 2, curY + 52);
 
-      ctx.fillStyle = "#1F2937";
-      ctx.font = "bold 13px Arial, sans-serif";
-      judulLines.forEach((line) => {
-        ctx.fillText(line, width / 2, curY);
-        curY += 17;
-      });
-      curY += 6;
-
-      ctx.fillStyle = "#6B7280";
-      ctx.font = "10.5px Arial, sans-serif";
-      metaLines.forEach((line) => {
-        ctx.fillText(line, width / 2, curY);
-        curY += 14;
-      });
-      curY += 12;
-
-      drawDashedLine(ctx, padding, curY, width - padding, curY);
-      curY += 18;
-
-      // 3. Daftar Detail Item
-      preparedItems.forEach((row) => {
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#6B7280";
-        ctx.font = "12px Arial, sans-serif";
-        row.labelLines.forEach((line, idx) => {
-          ctx.fillText(line, padding, curY + idx * 17);
-        });
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#1F2937";
-        ctx.font = "bold 12px Arial, sans-serif";
-        row.valLines.forEach((line, idx) => {
-          ctx.fillText(line, width - padding, curY + idx * 17);
-        });
-
-        curY += row.rowH;
-      });
-
-      curY += 4;
-      drawDashedLine(ctx, padding, curY, width - padding, curY);
-      curY += 16;
-
-      // 4. Total Pembayaran
-      if (totalValStr) {
-        ctx.fillStyle = "#FEF9E7";
-        ctx.fillRect(padding, curY - 4, innerWidth, 40);
-        ctx.strokeStyle = "#EDE6D1";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(padding, curY - 4, innerWidth, 40);
-
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#1B365D";
-        ctx.font = "bold 12px Arial, sans-serif";
-        ctx.fillText(String(totalLabel || "TOTAL"), padding + 10, curY + 20);
-
-        const totalFontPx = totalValStr.length > 15 ? 13 : 15;
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#1E7E34";
-        ctx.font = `bold ${totalFontPx}px Arial, sans-serif`;
-        ctx.fillText(totalValStr, width - padding - 10, curY + 21);
-
-        curY += 54;
-      }
-
-      // 5. Kotak Kode Unik 4 Digit (Jika Struk Kas)
-      if (kodeStr) {
-        ctx.fillStyle = "#1B365D";
-        ctx.fillRect(padding, curY, innerWidth, 74);
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#FBF3D5";
-        ctx.font = "bold 10.5px Arial, sans-serif";
-        ctx.fillText("KODE AKSES PORTAL GURU", width / 2, curY + 21);
-
-        const spacedKode = kodeStr.length <= 6 ? kodeStr.split("").join(" ") : kodeStr;
-        const kodeFontPx = spacedKode.length > 12 ? 18 : 28;
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = `bold ${kodeFontPx}px monospace`;
-        ctx.fillText(spacedKode, width / 2, curY + 53);
-
-        curY += 88;
-      }
-
-      // 6. Stempel Status
-      if (stempelLines.length) {
-        const centerY = curY + stempelBoxH / 2 + 4;
-        ctx.save();
-        ctx.translate(width / 2, centerY);
-        ctx.rotate((-5 * Math.PI) / 180);
-        ctx.strokeStyle = stempelColor;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-stempelBoxW / 2, -stempelBoxH / 2, stempelBoxW, stempelBoxH);
-        ctx.fillStyle = stempelColor;
-        ctx.font = `bold ${stempelFontPx}px Arial, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const firstLineY = -((stempelLines.length - 1) * 16) / 2;
-        stempelLines.forEach((line, idx) => {
-          ctx.fillText(line, 0, firstLineY + idx * 16);
-        });
-        ctx.restore();
-        curY += stempelBoxH + 20;
-      }
-
-      // 7. Catatan Bawah
-      if (catatanLines.length) {
-        ctx.textAlign = "center";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#6B7280";
-        ctx.font = "10.5px Arial, sans-serif";
-        catatanLines.forEach((line) => {
-          ctx.fillText(line, width / 2, curY + 6);
-          curY += 15;
-        });
-      }
-
-      pngDataUrl = canvas.toDataURL("image/png");
-      pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!pngBlob) {
-        pngBlob = dataURLToBlob(pngDataUrl);
-      }
-    } finally {
-      canvas.width = 0;
-      canvas.height = 0;
+      curY += 88;
     }
+
+    // 6. Stempel Lunas / Terverifikasi
+    if (stempel) {
+      ctx.save();
+      ctx.translate(width / 2, curY + 16);
+      ctx.rotate((-5 * Math.PI) / 180);
+      ctx.strokeStyle = "rgba(30, 126, 52, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-105, -14, 210, 28);
+      ctx.fillStyle = "rgba(30, 126, 52, 0.85)";
+      ctx.font = "bold 12px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(stempel).toUpperCase(), 0, 4);
+      ctx.restore();
+      curY += 44;
+    }
+
+    // 7. Catatan Bawah (ter-wrap aman)
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6B7280";
+    ctx.font = "10.5px Arial, sans-serif";
+    wrappedCatatan.forEach((line, idx) => {
+      ctx.fillText(line, width / 2, curY + 8 + idx * 14);
+    });
+
+    const pngDataUrl = canvas.toDataURL("image/png");
+    const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 
     if (showModal) {
       openStrukModal({
         pngDataUrl,
         pngBlob,
-        fileName: finalFileName,
-        shareText: `${judulStrSafe(judul)}\n${subjudulStr}\nNo: ${nomorStruk}\nTanggal: ${tanggal}${totalValStr ? `\nTotal: ${totalValStr}` : ""}${kodeStr ? `\nKode Portal: ${kodeStr}` : ""}`
+        fileName,
+        shareText: `${judul}\n${subjudul}\nNo: ${nomorStruk}\nTanggal: ${tanggal}${totalValue ? `\nTotal: ${totalValue}` : ""}${kodeUnik ? `\nKode Portal: ${kodeUnik}` : ""}`
       });
     }
 
-    return { pngDataUrl, pngBlob, fileName: finalFileName };
-  }
-
-  function judulStrSafe(val) {
-    return String(val || "Bukti SIGMA R-2").trim();
+    return { pngDataUrl, pngBlob, fileName };
   }
 
   function openStrukModal({ pngDataUrl, pngBlob, fileName, shareText }) {
     const existing = document.getElementById("sigma-struk-modal");
-    if (existing) {
-      if (typeof existing._cleanup === "function") existing._cleanup();
-      existing.remove();
-    }
-
-    const safePreviewSrc = String(pngDataUrl || "").startsWith("data:image/png;base64,")
-      ? pngDataUrl
-      : ASSETS.FALLBACK.LOGO_SIGMA;
+    if (existing) existing.remove();
 
     const backdrop = document.createElement("div");
     backdrop.id = "sigma-struk-modal";
@@ -1086,7 +920,7 @@ const DocEngine = (() => {
           <button type="button" class="btn btn-ghost btn-sm" id="btn-close-struk">Tutup</button>
         </div>
         <div class="sheet-body" style="text-align:center;">
-          <img src="${escapeText(safePreviewSrc)}" alt="Struk SIGMA R-2" style="max-width:340px; width:100%; margin:0 auto; border-radius:10px; border:1px solid var(--border);" />
+          <img src="${pngDataUrl}" alt="Struk SIGMA R-2" style="max-width:340px; width:100%; margin:0 auto; border-radius:10px; border:1px solid var(--border);" />
         </div>
         <div class="sheet-footer" style="justify-content:space-between;">
           <button type="button" class="btn btn-outline" id="btn-download-struk" style="flex:1;">
@@ -1100,32 +934,18 @@ const DocEngine = (() => {
     `;
 
     document.body.appendChild(backdrop);
-    document.body.classList.add("modal-open");
 
-    let closed = false;
-    const onKeyDown = (e) => {
+    const onEsc = (e) => {
       if (e.key === "Escape") closeModal();
     };
 
-    const cleanup = () => {
-      document.removeEventListener("keydown", onKeyDown);
-      if (!document.querySelector(".modal-backdrop.open")) {
-        document.body.classList.remove("modal-open");
-      }
-    };
-    backdrop._cleanup = cleanup;
-
     const closeModal = () => {
-      if (closed) return;
-      closed = true;
+      document.removeEventListener("keydown", onEsc);
       backdrop.classList.remove("open");
-      cleanup();
-      setTimeout(() => {
-        if (backdrop.parentNode) backdrop.remove();
-      }, 220);
+      setTimeout(() => backdrop.remove(), 220);
     };
 
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onEsc);
     backdrop.querySelector("#btn-close-struk").addEventListener("click", closeModal);
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closeModal();
@@ -1133,7 +953,7 @@ const DocEngine = (() => {
 
     backdrop.querySelector("#btn-download-struk").addEventListener("click", () => {
       if (!pngBlob) {
-        SigmaUtils.showToast("Gambar struk gagal dibuat.", "error");
+        SigmaUtils.showToast("Gagal membuat berkas PNG.", "error");
         return;
       }
       triggerBlobDownload(pngBlob, fileName);
@@ -1141,8 +961,8 @@ const DocEngine = (() => {
     });
 
     backdrop.querySelector("#btn-share-wa-struk").addEventListener("click", async () => {
-      try {
-        if (pngBlob && typeof File === "function") {
+      if (pngBlob) {
+        try {
           const file = new File([pngBlob], fileName, { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
@@ -1152,30 +972,19 @@ const DocEngine = (() => {
             });
             return;
           }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
         }
-      } catch (err) {
-        if (err && err.name === "AbortError") return;
-      }
-
-      if (pngBlob) {
         triggerBlobDownload(pngBlob, fileName);
         SigmaUtils.showToast("Struk PNG diunduh. Melanjutkan ke WhatsApp...", "info");
       }
+
       const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
       window.open(waUrl, "_blank", "noopener,noreferrer");
     });
   }
 
   // Helper internal Canvas & Download
-  function drawImageContain(ctx, img, x, y, boxW, boxH) {
-    const natW = img.naturalWidth || img.width || boxW;
-    const natH = img.naturalHeight || img.height || boxH;
-    const scale = Math.min(boxW / natW, boxH / natH);
-    const drawW = natW * scale;
-    const drawH = natH * scale;
-    ctx.drawImage(img, x + (boxW - drawW) / 2, y + (boxH - drawH) / 2, drawW, drawH);
-  }
-
   function drawDashedLine(ctx, x1, y1, x2, y2) {
     ctx.save();
     ctx.strokeStyle = "#D6CEB8";
@@ -1188,85 +997,56 @@ const DocEngine = (() => {
     ctx.restore();
   }
 
-  function breakLongWord(ctx, word, maxWidth) {
-    const chunks = [];
-    let part = "";
-    for (let i = 0; i < word.length; i++) {
-      const test = part + word[i];
-      if (part && ctx.measureText(test).width > maxWidth) {
-        chunks.push(part);
-        part = word[i];
-      } else {
-        part = test;
-      }
-    }
-    if (part) chunks.push(part);
-    return chunks;
-  }
-
   function wrapCanvasText(ctx, text, maxWidth) {
-    const safeMax = Math.max(24, maxWidth);
-    const paragraphs = String(text || "").split(/\r?\n/);
-    const lines = [];
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    if (!words.length) return [""];
 
-    paragraphs.forEach((para) => {
-      const words = para.split(/\s+/).filter(Boolean);
-      if (!words.length) {
-        lines.push("");
-        return;
-      }
-      let currentLine = "";
-      words.forEach((word) => {
-        const testLine = currentLine ? `${currentLine} ${word}` : word;
-        if (ctx.measureText(testLine).width <= safeMax) {
-          currentLine = testLine;
+    const lines = [];
+    let currentLine = "";
+
+    const pushLongWord = (word) => {
+      let chunk = "";
+      for (const ch of word) {
+        if (ctx.measureText(chunk + ch).width <= maxWidth || !chunk) {
+          chunk += ch;
         } else {
-          if (currentLine) {
-            lines.push(currentLine);
-            currentLine = "";
-          }
-          if (ctx.measureText(word).width > safeMax) {
-            const pieces = breakLongWord(ctx, word, safeMax);
-            for (let p = 0; p < pieces.length - 1; p++) {
-              lines.push(pieces[p]);
-            }
-            currentLine = pieces[pieces.length - 1] || "";
-          } else {
-            currentLine = word;
-          }
+          lines.push(chunk);
+          chunk = ch;
         }
-      });
-      if (currentLine) lines.push(currentLine);
+      }
+      currentLine = chunk;
+    };
+
+    words.forEach((word) => {
+      const testLine = currentLine ? `${currentLine} ${word}` : word;
+      if (ctx.measureText(testLine).width <= maxWidth) {
+        currentLine = testLine;
+      } else {
+        if (currentLine) lines.push(currentLine);
+        if (ctx.measureText(word).width <= maxWidth) {
+          currentLine = word;
+        } else {
+          pushLongWord(word);
+        }
+      }
     });
 
+    if (currentLine) lines.push(currentLine);
     return lines.length ? lines : [""];
   }
 
-  function dataURLToBlob(dataUrl) {
-    const parts = String(dataUrl || "").split(",");
-    if (parts.length < 2) return null;
-    const mimeMatch = /data:([^;]+);/.exec(parts[0]);
-    const mime = mimeMatch ? mimeMatch[1] : "image/png";
-    const binary = atob(parts[1]);
-    const len = binary.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new Blob([bytes], { type: mime });
-  }
-
   function triggerBlobDownload(blob, fileName) {
+    if (!blob) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = sanitizeFileName(fileName, "Unduhan-SIGMA-R2");
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
       URL.revokeObjectURL(url);
-      if (a.parentNode) a.remove();
-    }, BLOB_REVOKE_DELAY_MS);
+      a.remove();
+    }, 1000);
   }
 
   return {
@@ -1281,3 +1061,5 @@ const DocEngine = (() => {
     generateStrukPNG
   };
 })();
+
+window.DocEngine = DocEngine;
