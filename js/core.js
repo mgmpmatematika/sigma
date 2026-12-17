@@ -2,61 +2,16 @@
  * ============================================================================
  * SIGMA R-2 : Sistem Integrasi Guru Matematika Rayon 2
  * Core Engine: Config, Assets Fallback, IndexedDB, Delta Sync, Auth, Utilities
- * Versi Hardened (Batch 1B Code Review)
  * ============================================================================
  */
 
 const CONFIG = {
   GAS_URL: "https://script.google.com/macros/s/AKfycbxv0wU4_GbfaabBomwzNSgK3vRCpcEZ1w6vU02UlCiPlAjaPxqaI6-cOtjCmzu0jys1/exec",
-  APP_VERSION: "1.0.1",
+  APP_VERSION: "1.0.0",
   IDLE_TIMEOUT_MS: 5 * 60 * 1000,
-  SESSION_MAX_AGE_MS: 24 * 60 * 60 * 1000,
-  REQUEST_TIMEOUT_MS: 25 * 1000,
-  UPLOAD_TIMEOUT_MS: 60 * 1000,
-  MAX_BATCH_OPS: 50,
-  MAX_OUTBOX_ATTEMPTS: 5
+  API_TIMEOUT_MS: 25 * 1000,
+  UPLOAD_TIMEOUT_MS: 45 * 1000
 };
-
-const PUBLIC_PENGATURAN_KEYS = [
-  "center_lat",
-  "center_lng",
-  "radius_meter",
-  "lokasi_nama",
-  "kegiatan_aktif",
-  "iuran_bulanan",
-  "kas_mulai_bulan",
-  "akses_sekretaris",
-  "akses_bendahara",
-  "akses_pustaka",
-  "akses_kehadiran",
-  "last_surat_no"
-];
-
-const PRIVILEGED_SHEETS = [
-  "KasKodeUnik",
-  "LogKunjungan",
-  "Surat",
-  "Notulensi",
-  "Keuangan",
-  "KasLog",
-  "KotakSaran",
-  "DokumenUmum"
-];
-
-const ALL_DATA_SHEETS = [
-  "Pengaturan",
-  "DataGuru",
-  "Informasi",
-  "KotakSaran",
-  "LogKunjungan",
-  "Surat",
-  "Notulensi",
-  "DokumenUmum",
-  "Keuangan",
-  "KasLog",
-  "KasKodeUnik",
-  "Presensi"
-];
 
 const ASSETS = {
   LOGO_SIGMA: "./assets/logo-sigma-r2.png",
@@ -100,19 +55,20 @@ const ASSETS = {
 
 // Pasang fallback gambar otomatis untuk setiap img[data-asset]
 function bindAssetFallbacks(root = document) {
-  if (!root || typeof root.querySelectorAll !== "function") return;
   const imgs = root.querySelectorAll("img[data-asset]");
   imgs.forEach((img) => {
     const key = img.getAttribute("data-asset");
     const fallbackSrc = ASSETS.FALLBACK[key] || ASSETS.FALLBACK.LOGO_SIGMA;
 
     const applyFallback = () => {
-      if (img.dataset.fallbackApplied === "1") return;
-      img.dataset.fallbackApplied = "1";
+      if (img.dataset.fallbackApplied === "true") return;
+      img.dataset.fallbackApplied = "true";
       img.src = fallbackSrc;
     };
 
-    img.onerror = applyFallback;
+    img.addEventListener("error", applyFallback);
+
+    // Tangani gambar yang sudah gagal dimuat sebelum DOMContentLoaded
     if (img.complete && img.naturalWidth === 0) {
       applyFallback();
     }
@@ -130,12 +86,6 @@ const SigmaDB = (() => {
   function open() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve, reject) => {
-      if (typeof indexedDB === "undefined") {
-        dbPromise = null;
-        reject(new Error("IndexedDB tidak didukung di browser ini."));
-        return;
-      }
-
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = (event) => {
         const db = event.target.result;
@@ -149,23 +99,14 @@ const SigmaDB = (() => {
           db.createObjectStore("outbox", { keyPath: "queue_id" });
         }
       };
-      request.onsuccess = () => {
-        const db = request.result;
-        db.onversionchange = () => {
-          db.close();
-          dbPromise = null;
-        };
-        db.onclose = () => {
-          dbPromise = null;
-        };
-        resolve(db);
-      };
+      request.onsuccess = () => resolve(request.result);
       request.onerror = () => {
         dbPromise = null;
-        reject(request.error || new Error("Gagal membuka IndexedDB."));
+        reject(request.error);
       };
       request.onblocked = () => {
-        console.warn("[SIGMA R-2] Pembukaan IndexedDB tertunda oleh tab lain.");
+        dbPromise = null;
+        reject(new Error("IndexedDB terblokir oleh tab lain."));
       };
     });
     return dbPromise;
@@ -179,15 +120,12 @@ const SigmaDB = (() => {
       let req;
       try {
         req = operation(store);
-      } catch (opErr) {
-        try {
-          tx.abort();
-        } catch (_) {}
-        reject(opErr);
+      } catch (err) {
+        reject(err);
         return;
       }
       tx.oncomplete = () => resolve(req ? req.result : undefined);
-      tx.onerror = () => reject(tx.error || new Error("Kesalahan transaksi IndexedDB."));
+      tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error || new Error("Transaksi IndexedDB dibatalkan."));
     });
   }
@@ -211,80 +149,22 @@ const SigmaDB = (() => {
     },
 
     async patchSheet(sheetName, updaterFn) {
-      const db = await open();
-      let asyncPromise = null;
-      let syncResult = null;
-
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction("sheets", "readwrite");
-        const store = tx.objectStore("sheets");
-        const getReq = store.get(sheetName);
-
-        getReq.onsuccess = () => {
-          const rec = getReq.result;
-          const current = rec && Array.isArray(rec.rows) ? rec.rows : [];
-          let out;
-          try {
-            out = updaterFn(current);
-          } catch (err) {
-            try {
-              tx.abort();
-            } catch (_) {}
-            reject(err);
-            return;
-          }
-
-          // Jika updaterFn mengembalikan Promise (async), simpan setelah await di luar tx
-          if (out && typeof out.then === "function") {
-            asyncPromise = out.then((resolved) => (Array.isArray(resolved) ? resolved : current));
-            return;
-          }
-
-          const next = Array.isArray(out) ? out : current;
-          syncResult = next;
-          store.put({ name: sheetName, rows: next, updated_at: Date.now() });
-        };
-
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Gagal memperbarui sheet lokal."));
-        tx.onabort = () => reject(tx.error || new Error("Pembaruan sheet lokal dibatalkan."));
-      });
-
-      if (asyncPromise) {
-        const nextAsync = await asyncPromise;
-        await this.setSheet(sheetName, nextAsync);
-        return nextAsync;
-      }
-
-      return syncResult;
-    },
-
-    async clearSheets(sheetNames) {
-      const list = Array.isArray(sheetNames) ? sheetNames : [sheetNames];
-      if (!list.length) return;
-      const db = await open();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("sheets", "readwrite");
-        const store = tx.objectStore("sheets");
-        list.forEach((name) => {
-          if (name) store.delete(name);
-        });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Gagal menghapus cache sheet."));
-        tx.onabort = () => reject(tx.error || new Error("Hapus cache sheet dibatalkan."));
-      });
+      const current = await this.getSheet(sheetName);
+      const next = updaterFn(current) || current;
+      await this.setSheet(sheetName, next);
+      return next;
     },
 
     async getVersion(sheetName) {
       const rec = await runTx("versions", "readonly", (store) => store.get(sheetName));
-      return rec ? String(rec.version_ts || "") : "";
+      return rec ? rec.version_ts : "";
     },
 
     async getAllVersions() {
       const all = await runTx("versions", "readonly", (store) => store.getAll());
       const map = {};
       (all || []).forEach((item) => {
-        if (item && item.name) map[item.name] = String(item.version_ts || "");
+        if (item && item.name) map[item.name] = item.version_ts || "";
       });
       return map;
     },
@@ -298,105 +178,25 @@ const SigmaDB = (() => {
         const tx = db.transaction("versions", "readwrite");
         const store = tx.objectStore("versions");
         keys.forEach((name) => {
-          const ver = String(versionsObj[name] || "");
-          if (ver) {
-            store.put({ name, version_ts: ver });
-          } else {
-            store.delete(name);
-          }
+          store.put({ name, version_ts: String(versionsObj[name] || "") });
         });
         tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Gagal menyimpan versi sinkronisasi."));
-        tx.onabort = () => reject(tx.error || new Error("Simpan versi sinkronisasi dibatalkan."));
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error("Gagal menyimpan versi sinkronisasi."));
       });
-    },
-
-    async deleteVersions(sheetNames) {
-      const list = Array.isArray(sheetNames) ? sheetNames : [sheetNames];
-      if (!list.length) return;
-      const db = await open();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction("versions", "readwrite");
-        const store = tx.objectStore("versions");
-        list.forEach((name) => {
-          if (name) store.delete(name);
-        });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Gagal menghapus versi sinkronisasi."));
-        tx.onabort = () => reject(tx.error || new Error("Hapus versi sinkronisasi dibatalkan."));
-      });
-    },
-
-    async clearSensitiveCache() {
-      try {
-        await this.clearSheets(PRIVILEGED_SHEETS);
-
-        await this.patchSheet("DataGuru", (rows) =>
-          rows.map((r) => (r && typeof r === "object" ? { ...r, nip: "" } : r))
-        );
-
-        await this.patchSheet("Presensi", (rows) =>
-          rows.map((r) => {
-            if (!r || typeof r !== "object") return r;
-            const copy = { ...r, lat: "", lng: "" };
-            if (String(copy.status || "").trim().toLowerCase() !== "hadir") {
-              copy.keterangan = "";
-            }
-            return copy;
-          })
-        );
-
-        await this.patchSheet("Informasi", (rows) =>
-          rows.filter((r) => String((r && r.status) || "").trim().toLowerCase() === "tampil")
-        );
-
-        await this.patchSheet("Pengaturan", (rows) =>
-          rows.filter((r) => r && PUBLIC_PENGATURAN_KEYS.includes(String(r.key || "").trim()))
-        );
-
-        // Reset semua versi agar login berikutnya wajib menarik data sesuai role baru
-        await this.deleteVersions(ALL_DATA_SHEETS);
-      } catch (err) {
-        console.warn("[SIGMA R-2] Pembersihan cache sensitif dilewati:", err.message);
-      }
     },
 
     async addOutbox(item) {
-      if (!item || !item.queue_id) {
-        throw new Error("Item outbox wajib memiliki queue_id.");
-      }
       return runTx("outbox", "readwrite", (store) => store.put(item));
     },
 
-    async updateOutboxItem(queueId, patchFn) {
-      if (!queueId) return null;
-      const db = await open();
-      let updated = null;
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction("outbox", "readwrite");
-        const store = tx.objectStore("outbox");
-        const req = store.get(queueId);
-        req.onsuccess = () => {
-          const cur = req.result;
-          if (!cur) return;
-          updated = patchFn({ ...cur }) || cur;
-          store.put(updated);
-        };
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error("Gagal memperbarui outbox."));
-        tx.onabort = () => reject(tx.error || new Error("Pembaruan outbox dibatalkan."));
-      });
-      return updated;
+    async updateOutbox(item) {
+      return runTx("outbox", "readwrite", (store) => store.put(item));
     },
 
     async getOutbox() {
       const items = await runTx("outbox", "readonly", (store) => store.getAll());
       return (items || []).sort((a, b) => (a.created_ms || 0) - (b.created_ms || 0));
-    },
-
-    async getPendingOutbox() {
-      const all = await this.getOutbox();
-      return all.filter((item) => item && item.status !== "failed");
     },
 
     async removeOutbox(queueId) {
@@ -405,13 +205,8 @@ const SigmaDB = (() => {
     },
 
     async countOutbox() {
-      const pending = await this.getPendingOutbox();
-      return pending.length;
-    },
-
-    async countFailedOutbox() {
-      const all = await this.getOutbox();
-      return all.filter((item) => item && item.status === "failed").length;
+      const count = await runTx("outbox", "readonly", (store) => store.count());
+      return Number(count || 0);
     }
   };
 })();
@@ -422,62 +217,37 @@ const SigmaDB = (() => {
 const SigmaAuth = (() => {
   const PREFIX = "sigma_r2_session_";
   const ACTIVE_ROLE_KEY = "sigma_r2_active_role";
-  const KNOWN_ROLES = ["ketua", "sekretaris", "bendahara", "pustaka", "kehadiran", "portal"];
-
   let idleTimer = null;
   let onLockHandler = null;
   let lastActivityTick = 0;
-  let listenersBound = false;
-  let initialIndexCleared = false;
-  let lockInProgress = false;
 
   function getPageFileName() {
     const path = window.location.pathname || "";
     const seg = path.split("/").pop();
-    return (seg || "index.html").toLowerCase();
+    return seg || "index.html";
   }
 
-  function isSessionExpired(parsed) {
-    if (!parsed || !parsed.authenticated) return true;
-    const now = Date.now();
-    const savedAt = Number(parsed.saved_at || 0);
-    const lastActivity = Number(parsed.last_activity || savedAt || 0);
-
-    if (savedAt > 0 && now - savedAt > CONFIG.SESSION_MAX_AGE_MS) {
-      return true;
+  function resetRoleScopedVersions() {
+    // Pastikan pergantian peran selalu mengambil Pengaturan & KasKodeUnik segar sesuai otorisasi
+    if (typeof SigmaDB !== "undefined") {
+      SigmaDB.setVersions({ Pengaturan: "", KasKodeUnik: "" }).catch(() => {});
     }
-    if (lastActivity > 0 && now - lastActivity > CONFIG.IDLE_TIMEOUT_MS) {
-      return true;
-    }
-    return false;
-  }
-
-  function touchSessionActivity(role) {
-    const cleanRole = String(role || "").toLowerCase();
-    if (!cleanRole) return;
-    try {
-      const raw = sessionStorage.getItem(PREFIX + cleanRole);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.authenticated) return;
-      parsed.last_activity = Date.now();
-      sessionStorage.setItem(PREFIX + cleanRole, JSON.stringify(parsed));
-    } catch (_) {}
   }
 
   function setSession(role, sessionData) {
     const cleanRole = String(role || "").toLowerCase();
     if (!cleanRole) return;
-    const now = Date.now();
+    const prevRole = sessionStorage.getItem(ACTIVE_ROLE_KEY);
     const payload = {
       ...sessionData,
       role: cleanRole,
-      saved_at: now,
-      last_activity: now
+      saved_at: Date.now()
     };
     sessionStorage.setItem(PREFIX + cleanRole, JSON.stringify(payload));
     sessionStorage.setItem(ACTIVE_ROLE_KEY, cleanRole);
-    lastActivityTick = 0;
+    if (prevRole !== cleanRole) {
+      resetRoleScopedVersions();
+    }
     resetIdleTimer();
   }
 
@@ -488,14 +258,7 @@ const SigmaAuth = (() => {
       const raw = sessionStorage.getItem(PREFIX + cleanRole);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (isSessionExpired(parsed)) {
-        sessionStorage.removeItem(PREFIX + cleanRole);
-        if (sessionStorage.getItem(ACTIVE_ROLE_KEY) === cleanRole) {
-          sessionStorage.removeItem(ACTIVE_ROLE_KEY);
-        }
-        return null;
-      }
-      return parsed;
+      return parsed && parsed.authenticated ? parsed : null;
     } catch (_) {
       return null;
     }
@@ -507,89 +270,51 @@ const SigmaAuth = (() => {
       const s = getSession(activeRole);
       if (s) return s;
     }
-    for (let i = 0; i < KNOWN_ROLES.length; i++) {
-      const s = getSession(KNOWN_ROLES[i]);
+    const roles = ["ketua", "sekretaris", "bendahara", "pustaka", "kehadiran", "portal"];
+    for (let i = 0; i < roles.length; i++) {
+      const s = getSession(roles[i]);
       if (s) return s;
     }
     return null;
   }
 
-  function clearSession(role, options = {}) {
+  function clearSession(role) {
     if (role) {
       const cleanRole = String(role).toLowerCase();
       sessionStorage.removeItem(PREFIX + cleanRole);
       if (sessionStorage.getItem(ACTIVE_ROLE_KEY) === cleanRole) {
         sessionStorage.removeItem(ACTIVE_ROLE_KEY);
       }
-      if (!getActiveSession()) {
-        if (idleTimer) {
-          clearTimeout(idleTimer);
-          idleTimer = null;
-        }
-        if (!options.keepCache) {
-          SigmaDB.clearSensitiveCache().catch(() => {});
-        }
-      }
+      resetRoleScopedVersions();
     } else {
-      clearAllSessions(options);
+      clearAllSessions();
     }
   }
 
-  function clearAllSessions(options = {}) {
-    let hadSession = false;
+  function clearAllSessions() {
     const keysToRemove = [];
     for (let i = 0; i < sessionStorage.length; i++) {
       const k = sessionStorage.key(i);
-      if (k && k.startsWith(PREFIX)) {
-        keysToRemove.push(k);
-        hadSession = true;
-      }
+      if (k && k.startsWith(PREFIX)) keysToRemove.push(k);
     }
     keysToRemove.forEach((k) => sessionStorage.removeItem(k));
     sessionStorage.removeItem(ACTIVE_ROLE_KEY);
-
     if (idleTimer) {
       clearTimeout(idleTimer);
       idleTimer = null;
     }
-
-    if (!options.keepCache && (hadSession || options.forceClearCache)) {
-      SigmaDB.clearSensitiveCache().catch(() => {});
-    }
+    resetRoleScopedVersions();
   }
 
   function triggerLock(reason = "Sesi dikunci otomatis karena tidak ada aktivitas selama 5 menit.") {
-    if (lockInProgress) return;
-    lockInProgress = true;
-    try {
-      clearAllSessions({ forceClearCache: true });
-      if (typeof SigmaUtils !== "undefined") {
-        SigmaUtils.playSound("lock");
-        SigmaUtils.showToast(reason, "warn", 4200);
-      }
-      window.dispatchEvent(new CustomEvent("sigma:session-locked", { detail: { reason } }));
-      if (typeof onLockHandler === "function") {
-        onLockHandler(reason);
-      }
-    } finally {
-      setTimeout(() => {
-        lockInProgress = false;
-      }, 300);
+    clearAllSessions();
+    if (typeof SigmaUtils !== "undefined") {
+      SigmaUtils.playSound("lock");
+      SigmaUtils.showToast(reason, "warn", 4000);
     }
-  }
-
-  function checkExpiryNow() {
-    const activeRole = sessionStorage.getItem(ACTIVE_ROLE_KEY);
-    if (!activeRole) return;
-    try {
-      const raw = sessionStorage.getItem(PREFIX + activeRole);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (isSessionExpired(parsed)) {
-        triggerLock("Sesi berakhir otomatis setelah tidak aktif atau melewati batas waktu.");
-      }
-    } catch (_) {
-      clearAllSessions({ forceClearCache: true });
+    window.dispatchEvent(new CustomEvent("sigma:session-locked", { detail: { reason } }));
+    if (typeof onLockHandler === "function") {
+      onLockHandler(reason);
     }
   }
 
@@ -598,15 +323,8 @@ const SigmaAuth = (() => {
     if (now - lastActivityTick < 1000 && idleTimer) return;
     lastActivityTick = now;
 
-    if (idleTimer) {
-      clearTimeout(idleTimer);
-      idleTimer = null;
-    }
-
-    const active = getActiveSession();
-    if (!active) return;
-
-    touchSessionActivity(active.role);
+    if (idleTimer) clearTimeout(idleTimer);
+    if (!getActiveSession()) return;
 
     idleTimer = setTimeout(() => {
       triggerLock();
@@ -618,33 +336,18 @@ const SigmaAuth = (() => {
       onLockHandler = lockCallback;
     }
 
-    // Jika baru memuat index.html, bersihkan sesi modul sebelumnya sekali saja
-    const currentFile = getPageFileName();
-    if ((currentFile === "index.html" || currentFile === "") && !initialIndexCleared) {
-      initialIndexCleared = true;
-      clearAllSessions({ forceClearCache: true });
+    // Jika pengguna kembali ke index.html, otomatis kunci sesi modul aktif
+    const currentFile = getPageFileName().toLowerCase();
+    if (currentFile === "index.html" || currentFile === "") {
+      clearAllSessions();
+      return;
     }
 
-    if (!listenersBound) {
-      listenersBound = true;
-      const events = ["click", "touchstart", "keydown", "scroll", "mousemove"];
-      events.forEach((evt) => {
-        window.addEventListener(evt, resetIdleTimer, { passive: true });
-      });
+    const events = ["click", "touchstart", "keydown", "scroll", "mousemove"];
+    events.forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          checkExpiryNow();
-          resetIdleTimer();
-        }
-      });
-
-      window.addEventListener("focus", () => {
-        checkExpiryNow();
-      });
-    }
-
-    checkExpiryNow();
     resetIdleTimer();
   }
 
@@ -666,32 +369,8 @@ const SigmaAuth = (() => {
 const SigmaSync = (() => {
   let isFlushing = false;
   let bgIntervalId = null;
-  let autoSyncBound = false;
 
-  const PERMANENT_ERROR_PATTERNS = [
-    "duplikasi ditolak",
-    "kombinasi ditolak",
-    "sudah tercatat",
-    "sudah dipakai",
-    "tidak valid",
-    "wajib diisi",
-    "wajib dipilih",
-    "wajib mengambil",
-    "tidak ditemukan",
-    "melebihi batas",
-    "format ",
-    "tidak diizinkan",
-    "tidak dikenali",
-    "tidak boleh diawali"
-  ];
-
-  const AUTH_ERROR_PATTERNS = [
-    "sesi tidak valid",
-    "telah berakhir",
-    "login diperlukan",
-    "tidak memiliki otorisasi",
-    "akses ditolak"
-  ];
+  const LONG_TIMEOUT_ACTIONS = new Set(["uploadFile", "submitPresensi", "syncBatch", "getFileBase64"]);
 
   function isGasConfigured() {
     return (
@@ -701,57 +380,20 @@ const SigmaSync = (() => {
     );
   }
 
-  function isAuthExpiredMessage(msg) {
-    const lower = String(msg || "").toLowerCase();
-    return AUTH_ERROR_PATTERNS.some((p) => lower.includes(p));
-  }
-
-  function isPermanentValidationError(msg) {
-    const lower = String(msg || "").toLowerCase();
-    return PERMANENT_ERROR_PATTERNS.some((p) => lower.includes(p));
-  }
-
-  function inferAffectedSheets(op) {
-    const set = new Set();
-    if (!op) return set;
-    const action = op.action || "";
-    const payload = op.payload || {};
-
-    if (payload.sheet) set.add(String(payload.sheet));
-    if (payload.sheetName) set.add(String(payload.sheetName));
-
-    if (action === "submitPresensi") set.add("Presensi");
-    if (action === "saveKasPayment" || action === "deleteKasPayment") {
-      set.add("Keuangan");
-      set.add("KasLog");
-    }
-    if (action === "generateKodeUnik" || action === "resetKodeUnik") {
-      set.add("KasKodeUnik");
-    }
-    if (action === "savePengaturan" || action === "nextSuratNo") {
-      set.add("Pengaturan");
-    }
-    return set;
-  }
-
   async function updateSyncBadge(stateOverride) {
     const badges = document.querySelectorAll(".sync-badge");
     if (!badges.length) return;
 
     const pendingCount = await SigmaDB.countOutbox().catch(() => 0);
-    const failedCount = await SigmaDB.countFailedOutbox().catch(() => 0);
     const online = navigator.onLine;
 
     badges.forEach((badge) => {
-      badge.classList.remove("is-online", "is-offline", "is-queued", "is-syncing", "is-error");
+      badge.classList.remove("is-online", "is-offline", "is-queued", "is-syncing");
       const labelEl = badge.querySelector(".sync-label") || badge;
 
       if (stateOverride === "syncing") {
         badge.classList.add("is-syncing");
         labelEl.textContent = "Sinkron...";
-      } else if (stateOverride === "error" || (failedCount > 0 && pendingCount === 0)) {
-        badge.classList.add("is-error");
-        labelEl.textContent = failedCount > 0 ? `Gagal (${failedCount})` : "Gangguan";
       } else if (!online) {
         badge.classList.add("is-offline");
         labelEl.textContent = pendingCount > 0 ? `Offline (${pendingCount})` : "Offline";
@@ -765,28 +407,25 @@ const SigmaSync = (() => {
     });
   }
 
-  async function apiCall(action, payload = {}, auth = null, options = {}) {
+  async function apiCall(action, payload = {}, auth = null) {
     if (!isGasConfigured()) {
       throw new Error("URL Web App Google Apps Script belum dikonfigurasi di js/core.js.");
     }
 
     const activeAuth = auth !== null ? auth : (SigmaAuth.getActiveSession() || {});
-    const sentToken = String(activeAuth.token || "");
     const bodyObj = {
       action,
-      payload: payload && typeof payload === "object" ? payload : {},
-      token: sentToken,
-      role: String(activeAuth.role || "")
+      payload,
+      token: activeAuth.token || "",
+      role: activeAuth.role || ""
     };
 
-    const timeoutMs = Number(options.timeoutMs) > 0
-      ? Number(options.timeoutMs)
-      : (action === "uploadFile" || action === "submitPresensi"
-        ? CONFIG.UPLOAD_TIMEOUT_MS
-        : CONFIG.REQUEST_TIMEOUT_MS);
+    const timeoutMs = LONG_TIMEOUT_ACTIONS.has(action)
+      ? CONFIG.UPLOAD_TIMEOUT_MS
+      : CONFIG.API_TIMEOUT_MS;
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
     let response;
     try {
@@ -798,52 +437,31 @@ const SigmaSync = (() => {
         body: JSON.stringify(bodyObj),
         signal: controller ? controller.signal : undefined
       });
-    } catch (fetchErr) {
-      if (fetchErr && fetchErr.name === "AbortError") {
-        throw new Error("Koneksi ke server melewati batas waktu. Periksa jaringan Anda.");
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Koneksi ke server habis waktu (timeout). Coba lagi saat sinyal stabil.");
       }
-      throw fetchErr;
+      throw err;
     } finally {
-      if (timerId) clearTimeout(timerId);
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
     if (!response.ok) {
       throw new Error(`HTTP Error ${response.status}`);
     }
 
-    const rawText = await response.text();
-    let json;
-    try {
-      json = JSON.parse(rawText);
-    } catch (_) {
-      throw new Error("Respons server tidak valid (bukan JSON). Pastikan deployment Web App aktif.");
-    }
-
+    const json = await response.json();
     if (!json || json.ok === false) {
-      const errMsg = (json && json.message) || "Permintaan ke server gagal.";
-      // Jika token sesi aktif ditolak server, kunci sesi agar tidak loop 403
-      if (
-        auth === null &&
-        sentToken &&
-        action !== "authVerify" &&
-        action !== "syncBatch" &&
-        isAuthExpiredMessage(errMsg) &&
-        (errMsg.toLowerCase().includes("sesi") || errMsg.toLowerCase().includes("berakhir") || errMsg.toLowerCase().includes("login diperlukan"))
-      ) {
-        SigmaAuth.triggerLock("Sesi Anda telah berakhir. Silakan login kembali.");
-      }
-      throw new Error(errMsg);
+      throw new Error((json && json.message) || "Permintaan ke server gagal.");
     }
 
-    // Sengaja TIDAK menulis json.versions di sini agar tidak meracuni delta sync sheet yang belum diunduh.
+    // PENTING: Jangan menimpa versions IndexedDB di sini agar sheet yang belum
+    // ikut diunduh tidak pernah tertanda "mutakhir" secara keliru (stale cache).
     return json;
   }
 
   async function pullSheets(sheetNames, force = false) {
-    const targets = Array.from(
-      new Set((Array.isArray(sheetNames) ? sheetNames : [sheetNames]).filter(Boolean))
-    );
-    if (!targets.length) return {};
+    const targets = (Array.isArray(sheetNames) ? sheetNames : [sheetNames]).filter(Boolean);
 
     // 1. Instant Load dari IndexedDB cache terlebih dahulu
     const cachedMap = {};
@@ -866,52 +484,30 @@ const SigmaSync = (() => {
 
     try {
       await updateSyncBadge("syncing");
-      const allVersions = force ? {} : await SigmaDB.getAllVersions();
-      const clientVersions = {};
-      targets.forEach((name) => {
-        if (allVersions[name]) clientVersions[name] = allVersions[name];
-      });
-
+      const clientVersions = force ? {} : await SigmaDB.getAllVersions();
       const res = await apiCall("syncPull", {
         sheets: targets,
         clientVersions
       });
 
-      const delta = res.data && typeof res.data === "object" ? res.data : {};
+      const delta = res.data || {};
       const serverVersions = res.versions && typeof res.versions === "object" ? res.versions : {};
-      const updatedNames = [];
+      const updatedNames = Object.keys(delta);
       const versionsToSave = {};
-      const versionsToDelete = [];
 
-      for (let j = 0; j < targets.length; j++) {
-        const name = targets[j];
-        const hasDelta = Object.prototype.hasOwnProperty.call(delta, name) && Array.isArray(delta[name]);
-        const serverVer = String(serverVersions[name] || "");
-
-        if (hasDelta) {
+      for (let j = 0; j < updatedNames.length; j++) {
+        const name = updatedNames[j];
+        if (Array.isArray(delta[name])) {
           await SigmaDB.setSheet(name, delta[name]);
           cachedMap[name] = delta[name];
-          updatedNames.push(name);
-
-          if (serverVer) {
-            versionsToSave[name] = serverVer;
-          } else {
-            versionsToDelete.push(name);
+          if (serverVersions[name]) {
+            versionsToSave[name] = serverVersions[name];
           }
-        } else if (!serverVer && allVersions[name]) {
-          // Akses sheet dicabut pada peran saat ini
-          await SigmaDB.setSheet(name, []);
-          cachedMap[name] = [];
-          updatedNames.push(name);
-          versionsToDelete.push(name);
         }
       }
 
       if (Object.keys(versionsToSave).length > 0) {
         await SigmaDB.setVersions(versionsToSave);
-      }
-      if (versionsToDelete.length > 0) {
-        await SigmaDB.deleteVersions(versionsToDelete);
       }
 
       if (updatedNames.length > 0) {
@@ -941,15 +537,14 @@ const SigmaSync = (() => {
       );
     }
 
-    // 2. Masukkan ke Outbox IndexedDB TANPA menyimpan plaintext token sesi
+    // 2. Masukkan ke Outbox IndexedDB
     const activeAuth = SigmaAuth.getActiveSession() || {};
-    const isPublicAction = action === "submitPresensi" && !activeAuth.authenticated;
     const queueItem = {
       queue_id: SigmaUtils.uid("Q"),
       action,
       payload,
-      role: isPublicAction ? "" : String(activeAuth.role || ""),
-      status: "pending",
+      token: activeAuth.token || "",
+      role: activeAuth.role || "",
       attempts: 0,
       last_error: "",
       created_ms: Date.now()
@@ -966,98 +561,112 @@ const SigmaSync = (() => {
     return queueItem;
   }
 
+  function collectAffectedSheets(origItem, targetSet) {
+    if (!origItem) return;
+    if (origItem.payload && origItem.payload.sheet) {
+      targetSet.add(origItem.payload.sheet);
+    }
+    if (origItem.payload && origItem.payload.sheetName) {
+      targetSet.add(origItem.payload.sheetName);
+    }
+    if (origItem.action === "submitPresensi") {
+      targetSet.add("Presensi");
+    } else if (origItem.action === "saveKasPayment" || origItem.action === "deleteKasPayment") {
+      targetSet.add("Keuangan");
+      targetSet.add("KasLog");
+    } else if (origItem.action === "generateKodeUnik" || origItem.action === "resetKodeUnik") {
+      targetSet.add("KasKodeUnik");
+    } else if (origItem.action === "savePengaturan") {
+      targetSet.add("Pengaturan");
+    }
+  }
+
   async function flushOutbox() {
     if (isFlushing || !navigator.onLine || !isGasConfigured()) {
       await updateSyncBadge();
       return { flushed: 0, failed: 0 };
     }
 
-    const pending = await SigmaDB.getPendingOutbox();
-    if (!pending.length) {
+    const queue = await SigmaDB.getOutbox();
+    if (!queue.length) {
       await updateSyncBadge();
       return { flushed: 0, failed: 0 };
     }
-
-    const activeAuth = SigmaAuth.getActiveSession();
-
-    // Hanya proses item publik (role === "") atau item yang cocok dengan sesi login aktif
-    const eligible = pending.filter((q) => {
-      if (!q.role) return true;
-      return Boolean(activeAuth && activeAuth.authenticated && activeAuth.role === q.role);
-    });
-
-    if (!eligible.length) {
-      await updateSyncBadge();
-      return { flushed: 0, failed: 0 };
-    }
-
-    const batch = eligible.slice(0, CONFIG.MAX_BATCH_OPS);
-    const hasScopedItem = batch.some((q) => Boolean(q.role));
-    const batchAuth = hasScopedItem ? activeAuth : (activeAuth || { role: "", token: "" });
 
     isFlushing = true;
     await updateSyncBadge("syncing");
     let flushedCount = 0;
     let failedCount = 0;
+    const affectedSheets = new Set();
 
     try {
-      const res = await apiCall(
-        "syncBatch",
-        {
-          items: batch.map((q) => ({
-            id: q.queue_id,
-            queue_id: q.queue_id,
-            action: q.action,
-            payload: q.payload
-          }))
-        },
-        batchAuth,
-        { timeoutMs: CONFIG.UPLOAD_TIMEOUT_MS }
-      );
+      const activeAuth = SigmaAuth.getActiveSession() || {};
 
-      const results = res.data && Array.isArray(res.data.results) ? res.data.results : [];
-      const affectedSheets = new Set();
+      // Kelompokkan per kombinasi token+role agar otorisasi tiap item tetap sesuai
+      const groups = new Map();
+      queue.forEach((item) => {
+        const effToken = item.token || activeAuth.token || "";
+        const effRole = item.role || activeAuth.role || "";
+        const key = `${effRole}::${effToken}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            auth: { token: effToken, role: effRole },
+            items: []
+          });
+        }
+        groups.get(key).items.push(item);
+      });
 
-      for (let i = 0; i < results.length; i++) {
-        const r = results[i] || {};
-        const resultId = r.id || r.queue_id || "";
-        const origItem = batch.find((q) => q.queue_id === resultId);
-        if (!origItem) continue;
+      for (const group of groups.values()) {
+        try {
+          const res = await apiCall(
+            "syncBatch",
+            {
+              items: group.items.map((q) => ({
+                queue_id: q.queue_id,
+                id: q.queue_id,
+                action: q.action,
+                payload: q.payload
+              }))
+            },
+            group.auth
+          );
 
-        if (r.ok) {
-          await SigmaDB.removeOutbox(origItem.queue_id);
-          flushedCount += 1;
-          inferAffectedSheets(origItem).forEach((s) => affectedSheets.add(s));
-        } else {
-          const msg = String(r.message || "Gagal memproses antrean.");
-          if (isAuthExpiredMessage(msg)) {
-            // Tahan item agar bisa dikirim lagi setelah login ulang
-            await SigmaDB.updateOutboxItem(origItem.queue_id, (cur) => ({
-              ...cur,
-              last_error: msg
-            }));
-          } else {
-            const nextAttempts = Number(origItem.attempts || 0) + 1;
-            const permanent = isPermanentValidationError(msg) || nextAttempts >= CONFIG.MAX_OUTBOX_ATTEMPTS;
-            await SigmaDB.updateOutboxItem(origItem.queue_id, (cur) => ({
-              ...cur,
-              attempts: nextAttempts,
-              status: permanent ? "failed" : "pending",
-              last_error: msg
-            }));
-            if (permanent) {
-              failedCount += 1;
-              SigmaUtils.showToast(`Antrean gagal dikirim: ${msg}`, "error", 5000);
+          const results = res.data && Array.isArray(res.data.results) ? res.data.results : [];
+
+          for (let i = 0; i < results.length; i++) {
+            const r = results[i];
+            const matchedId = r.queue_id || r.id || "";
+            const origItem = group.items.find((q) => q.queue_id === matchedId);
+
+            if (r.ok && origItem) {
+              await SigmaDB.removeOutbox(origItem.queue_id);
+              flushedCount++;
+              collectAffectedSheets(origItem, affectedSheets);
+            } else if (!r.ok && origItem) {
+              failedCount++;
+              const nextAttempts = Number(origItem.attempts || 0) + 1;
+              const errMsg = r.message || "Ditolak oleh server.";
+              await SigmaDB.updateOutbox({
+                ...origItem,
+                attempts: nextAttempts,
+                last_error: errMsg
+              });
+              console.warn(`[SIGMA R-2] Item antrean gagal (${origItem.action}):`, errMsg);
+              if (nextAttempts === 1 && typeof SigmaUtils !== "undefined") {
+                SigmaUtils.showToast(`Sinkron tertunda: ${errMsg}`, "warn", 4200);
+              }
             }
           }
+        } catch (groupErr) {
+          failedCount += group.items.length;
+          console.warn("[SIGMA R-2] Flush grup outbox tertunda:", groupErr.message);
         }
       }
 
       if (affectedSheets.size > 0) {
         await pullSheets(Array.from(affectedSheets), true);
       }
-    } catch (err) {
-      console.warn("[SIGMA R-2] Flush outbox tertunda:", err.message);
     } finally {
       isFlushing = false;
       await updateSyncBadge();
@@ -1067,23 +676,21 @@ const SigmaSync = (() => {
   }
 
   function initAutoSync() {
-    if (!autoSyncBound) {
-      autoSyncBound = true;
-      window.addEventListener("online", () => {
-        updateSyncBadge();
-        flushOutbox();
-      });
+    window.addEventListener("online", () => {
+      updateSyncBadge();
+      flushOutbox();
+    });
 
-      window.addEventListener("offline", () => {
-        updateSyncBadge();
-      });
-    }
+    window.addEventListener("offline", () => {
+      updateSyncBadge();
+    });
 
     updateSyncBadge();
     if (navigator.onLine) {
       flushOutbox();
     }
 
+    // Interval ringan tiap 5 menit selama tab aktif (visible)
     if (bgIntervalId) clearInterval(bgIntervalId);
     bgIntervalId = setInterval(() => {
       if (document.visibilityState === "visible" && navigator.onLine) {
@@ -1104,56 +711,19 @@ const SigmaSync = (() => {
 })();
 
 // ============================================================================
-// 4. SigmaUtils : Utilitas Umum, Keamanan XSS, Perhitungan Kas & UI Helpers
+// 4. SigmaUtils : Utilitas Umum, Perhitungan Kas Terpusat, Audio & UI Helpers
 // ============================================================================
 const SigmaUtils = (() => {
   let audioCtx = null;
   let deferredInstallPrompt = null;
-  let ptrBound = false;
-  let ptrRefreshing = false;
-  let pwaBound = false;
 
   const BULAN_ID = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"
   ];
 
-  const SAFE_HTML_TAGS = new Set([
-    "p", "br", "b", "strong", "i", "em", "u", "s", "sub", "sup",
-    "ul", "ol", "li", "h1", "h2", "h3", "h4", "blockquote",
-    "table", "thead", "tbody", "tfoot", "tr", "th", "td",
-    "div", "span", "hr", "a", "img"
-  ]);
-
-  const DROP_SUBTREE_TAGS = new Set([
-    "script", "style", "iframe", "object", "embed", "svg", "math",
-    "noscript", "template", "head", "title", "textarea", "form",
-    "input", "button", "select", "option", "link", "meta", "base"
-  ]);
-
-  const SAFE_STYLE_PROPS = new Set([
-    "text-align", "font-weight", "font-style", "text-decoration",
-    "font-size", "line-height", "margin", "margin-top", "margin-bottom",
-    "margin-left", "margin-right", "padding", "padding-top", "padding-bottom",
-    "padding-left", "padding-right", "border", "border-top", "border-bottom",
-    "border-left", "border-right", "border-collapse", "width", "max-width",
-    "vertical-align", "color", "background-color"
-  ]);
-
-  const SAFE_STYLE_VALUE_RE = /^[a-zA-Z0-9#.,%\s\-]+$/;
-
   function uid(prefix = "ID") {
-    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-      const short = crypto.randomUUID().replace(/-/g, "").substring(0, 8).toUpperCase();
-      return `${prefix}-${Date.now()}-${short}`;
-    }
-    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
-      const arr = new Uint8Array(4);
-      crypto.getRandomValues(arr);
-      const hex = Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-      return `${prefix}-${Date.now()}-${hex}`;
-    }
-    const rand = Math.floor(Math.random() * 0xFFFFFFFF).toString(16).padStart(8, "0").toUpperCase();
+    const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
     return `${prefix}-${Date.now()}-${rand}`;
   }
 
@@ -1167,170 +737,14 @@ const SigmaUtils = (() => {
       .replace(/'/g, "&#39;");
   }
 
-  function sanitizeURL(rawUrl, allowRelative = true) {
-    if (rawUrl === null || rawUrl === undefined) return "";
-    const trimmed = String(rawUrl).trim();
-    if (!trimmed) return "";
-
-    const compact = trimmed.replace(/[\u0000-\u0020\u007F]+/g, "").toLowerCase();
-    if (compact.startsWith("javascript:") || compact.startsWith("vbscript:") || compact.startsWith("data:") || compact.startsWith("file:")) {
-      return "";
-    }
-
-    if (allowRelative && (trimmed.startsWith("./") || trimmed.startsWith("../") || trimmed.startsWith("#") || (trimmed.startsWith("/") && !trimmed.startsWith("//")))) {
-      return trimmed;
-    }
-
-    try {
-      const parsed = new URL(trimmed, window.location.origin);
-      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-        return parsed.href;
-      }
-      return "";
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function sanitizeImageSrc(rawSrc) {
-    if (rawSrc === null || rawSrc === undefined) return "";
-    const trimmed = String(rawSrc).trim();
-    if (!trimmed) return "";
-    if (/^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
-      return trimmed;
-    }
-    return sanitizeURL(trimmed, true);
-  }
-
-  function sanitizeStyleAttr(styleText) {
-    const cleanDecls = [];
-    String(styleText || "").split(";").forEach((decl) => {
-      const colonIdx = decl.indexOf(":");
-      if (colonIdx <= 0) return;
-      const prop = decl.substring(0, colonIdx).trim().toLowerCase();
-      const val = decl.substring(colonIdx + 1).trim();
-      if (!SAFE_STYLE_PROPS.has(prop)) return;
-      if (!val || val.length > 80) return;
-      const lowerVal = val.toLowerCase();
-      if (lowerVal.includes("url") || lowerVal.includes("expression") || lowerVal.includes("javascript")) return;
-      if (!SAFE_STYLE_VALUE_RE.test(val)) return;
-      cleanDecls.push(`${prop}: ${val}`);
-    });
-    return cleanDecls.join("; ");
-  }
-
-  function sanitizeHTML(dirtyHtml) {
-    if (dirtyHtml === null || dirtyHtml === undefined) return "";
-    const raw = String(dirtyHtml);
-    if (!raw.trim()) return "";
-
-    if (typeof DOMParser === "undefined" || !document.implementation) {
-      return escapeHTML(raw).replace(/\n/g, "<br>");
-    }
-
-    const parser = new DOMParser();
-    const parsedDoc = parser.parseFromString(raw, "text/html");
-    const outDoc = document.implementation.createHTMLDocument("");
-
-    function cleanNode(node, parentOut) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        parentOut.appendChild(outDoc.createTextNode(node.nodeValue || ""));
-        return;
-      }
-      if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-      const tag = node.tagName.toLowerCase();
-      if (DROP_SUBTREE_TAGS.has(tag)) return;
-
-      if (!SAFE_HTML_TAGS.has(tag)) {
-        // Unwrap elemen tidak dikenal namun simpan teks/anak aman di dalamnya
-        Array.from(node.childNodes).forEach((child) => cleanNode(child, parentOut));
-        return;
-      }
-
-      if (tag === "img") {
-        const safeSrc = sanitizeImageSrc(node.getAttribute("src") || "");
-        if (!safeSrc) return;
-        const imgEl = outDoc.createElement("img");
-        imgEl.setAttribute("src", safeSrc);
-        const alt = node.getAttribute("alt");
-        if (alt) imgEl.setAttribute("alt", alt.substring(0, 160));
-        const styleVal = sanitizeStyleAttr(node.getAttribute("style"));
-        if (styleVal) imgEl.setAttribute("style", styleVal);
-        parentOut.appendChild(imgEl);
-        return;
-      }
-
-      const el = outDoc.createElement(tag);
-
-      if (tag === "a") {
-        const safeHref = sanitizeURL(node.getAttribute("href") || "", true);
-        if (safeHref) {
-          el.setAttribute("href", safeHref);
-          el.setAttribute("target", "_blank");
-          el.setAttribute("rel", "noopener noreferrer");
-        }
-      }
-
-      if (tag === "td" || tag === "th") {
-        const colspan = node.getAttribute("colspan");
-        const rowspan = node.getAttribute("rowspan");
-        if (colspan && /^\d{1,3}$/.test(colspan)) el.setAttribute("colspan", colspan);
-        if (rowspan && /^\d{1,3}$/.test(rowspan)) el.setAttribute("rowspan", rowspan);
-      }
-
-      const styleVal = sanitizeStyleAttr(node.getAttribute("style"));
-      if (styleVal) el.setAttribute("style", styleVal);
-
-      const alignVal = String(node.getAttribute("align") || "").toLowerCase();
-      if (["left", "center", "right", "justify"].includes(alignVal)) {
-        el.setAttribute("align", alignVal);
-      }
-
-      Array.from(node.childNodes).forEach((child) => cleanNode(child, el));
-      parentOut.appendChild(el);
-    }
-
-    Array.from(parsedDoc.body.childNodes).forEach((child) => cleanNode(child, outDoc.body));
-    return outDoc.body.innerHTML;
-  }
-
-  function getSettingMap(pengaturan = []) {
-    const map = {};
-    if (Array.isArray(pengaturan)) {
-      pengaturan.forEach((row) => {
-        if (row && row.key !== undefined && row.key !== null) {
-          const k = String(row.key).trim();
-          if (k) map[k] = row.value !== undefined && row.value !== null ? String(row.value).trim() : "";
-        }
-      });
-    } else if (pengaturan && typeof pengaturan === "object") {
-      Object.keys(pengaturan).forEach((k) => {
-        if (pengaturan[k] !== undefined && pengaturan[k] !== null) {
-          map[k] = String(pengaturan[k]).trim();
-        }
-      });
-    }
-    return map;
-  }
-
-  function parseCoordFloat(val) {
-    if (val === undefined || val === null || val === "") return NaN;
-    const normalized = String(val).trim().replace(",", ".");
-    if (!/^-?\d+(?:\.\d+)?$/.test(normalized)) return NaN;
-    const num = Number(normalized);
-    return Number.isFinite(num) ? num : NaN;
-  }
-
   function formatRupiah(amount, withPrefix = true) {
-    const num = Number(amount);
-    const safeNum = Number.isFinite(num) ? Math.round(num) : 0;
-    const formatted = safeNum.toLocaleString("id-ID");
+    const parsed = Number(amount);
+    const num = Number.isFinite(parsed) ? parsed : 0;
+    const formatted = Math.round(num).toLocaleString("id-ID");
     return withPrefix ? `Rp ${formatted}` : formatted;
   }
 
   function formatWaktuWIB(dateInput = new Date(), withSeconds = false) {
-    if (dateInput === null || dateInput === undefined || dateInput === "") return "-";
     const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
     if (isNaN(date.getTime())) return "-";
 
@@ -1341,7 +755,7 @@ const SigmaUtils = (() => {
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-      hour12: false
+      hourCycle: "h23"
     };
     if (withSeconds) {
       options.second = "2-digit";
@@ -1353,15 +767,15 @@ const SigmaUtils = (() => {
       map[p.type] = p.value;
     });
 
+    const hour = map.hour === "24" ? "00" : map.hour;
     const timePart = withSeconds
-      ? `${map.hour}:${map.minute}:${map.second}`
-      : `${map.hour}:${map.minute}`;
+      ? `${hour}:${map.minute}:${map.second}`
+      : `${hour}:${map.minute}`;
 
     return `${map.day} ${map.month} ${map.year}, ${timePart} WIB`;
   }
 
   function getTodayYMD(dateInput = new Date()) {
-    if (dateInput === null || dateInput === undefined || dateInput === "") return "";
     const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
     if (isNaN(date.getTime())) return "";
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -1383,57 +797,52 @@ const SigmaUtils = (() => {
   }
 
   function formatBulanIndo(ym) {
-    const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(ym || "").trim());
+    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || "").trim());
     if (!m) return String(ym || "");
     const year = m[1];
     const monthIdx = parseInt(m[2], 10) - 1;
-    return `${BULAN_ID[monthIdx]} ${year}`;
+    return `${BULAN_ID[monthIdx] || m[2]} ${year}`;
+  }
+
+  function parseCoord(val) {
+    if (val === undefined || val === null || val === "") return NaN;
+    return parseFloat(String(val).trim().replace(",", "."));
   }
 
   function haversineMeters(lat1, lng1, lat2, lng2) {
-    const aLat = parseCoordFloat(lat1);
-    const aLng = parseCoordFloat(lng1);
-    const bLat = parseCoordFloat(lat2);
-    const bLng = parseCoordFloat(lng2);
-    if (
-      !Number.isFinite(aLat) || !Number.isFinite(aLng) ||
-      !Number.isFinite(bLat) || !Number.isFinite(bLng) ||
-      aLat < -90 || aLat > 90 || bLat < -90 || bLat > 90 ||
-      aLng < -180 || aLng > 180 || bLng < -180 || bLng > 180
-    ) {
-      return NaN;
-    }
+    const nLat1 = parseCoord(lat1);
+    const nLng1 = parseCoord(lng1);
+    const nLat2 = parseCoord(lat2);
+    const nLng2 = parseCoord(lng2);
+    if ([nLat1, nLng1, nLat2, nLng2].some((v) => isNaN(v))) return NaN;
 
     const R = 6371000;
     const toRad = (deg) => (deg * Math.PI) / 180;
-    const dLat = toRad(bLat - aLat);
-    const dLng = toRad(bLng - aLng);
+    const dLat = toRad(nLat2 - nLat1);
+    const dLng = toRad(nLng2 - nLng1);
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) *
+      Math.cos(toRad(nLat1)) * Math.cos(toRad(nLat2)) *
       Math.sin(dLng / 2) * Math.sin(dLng / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
+    return Math.round(R * c);
   }
 
   function parseBulanList(raw) {
-    let list = [];
     if (Array.isArray(raw)) {
-      list = raw;
-    } else {
-      const str = String(raw == null ? "" : raw).trim();
-      if (!str) return [];
-      try {
-        const parsed = JSON.parse(str);
-        list = Array.isArray(parsed) ? parsed : str.split(",");
-      } catch (_) {
-        list = str.split(",");
-      }
+      return raw.map((x) => String(x || "").trim()).filter(Boolean);
     }
-    const ymRe = /^\d{4}-(0[1-9]|1[0-2])$/;
-    return list
-      .map((item) => String(item == null ? "" : item).trim())
-      .filter((ym) => ymRe.test(ym));
+    const str = String(raw || "").trim();
+    if (!str) return [];
+    try {
+      const parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) {
+        return parsed.map((x) => String(x || "").trim()).filter(Boolean);
+      }
+    } catch (_) {
+      // Lanjut fallback koma
+    }
+    return str.split(",").map((x) => x.trim()).filter(Boolean);
   }
 
   /**
@@ -1441,45 +850,49 @@ const SigmaUtils = (() => {
    * Dipakai identik di Portal, Bendahara, dan Rekap Kehadiran.
    */
   function hitungStatusKasGuru(guruId, kasLogs = [], pengaturan = []) {
-    const settingsMap = getSettingMap(pengaturan);
+    const settingsMap = {};
+    if (Array.isArray(pengaturan)) {
+      pengaturan.forEach((row) => {
+        if (row && row.key) settingsMap[String(row.key).trim()] = String(row.value ?? "").trim();
+      });
+    } else if (pengaturan && typeof pengaturan === "object") {
+      Object.assign(settingsMap, pengaturan);
+    }
+
     const rawIuran = settingsMap.iuran_bulanan;
-    const parsedIuran = rawIuran !== undefined && rawIuran !== "" ? Number(rawIuran) : 20000;
-    const iuranBulanan = Number.isFinite(parsedIuran) && parsedIuran >= 0 ? Math.round(parsedIuran) : 20000;
+    const parsedIuran = rawIuran !== undefined && rawIuran !== "" ? Number(rawIuran) : NaN;
+    const iuranBulanan = Number.isFinite(parsedIuran) && parsedIuran >= 0 ? parsedIuran : 20000;
 
     const currentYm = getCurrentYM();
-    const ymRe = /^\d{4}-(0[1-9]|1[0-2])$/;
-    const kasMulai = ymRe.test(settingsMap.kas_mulai_bulan || "")
+    const kasMulai = /^\d{4}-\d{2}$/.test(settingsMap.kas_mulai_bulan || "")
       ? settingsMap.kas_mulai_bulan
       : currentYm;
 
     const requiredMonths = [];
-    if (ymRe.test(kasMulai) && ymRe.test(currentYm)) {
-      const startParts = kasMulai.split("-").map(Number);
-      const endParts = currentYm.split("-").map(Number);
-      let y = startParts[0];
-      let m = startParts[1];
-      let guard = 0;
+    const startParts = kasMulai.split("-").map(Number);
+    const endParts = currentYm.split("-").map(Number);
+    let y = startParts[0];
+    let m = startParts[1];
+    let guard = 0;
 
-      while ((y < endParts[0] || (y === endParts[0] && m <= endParts[1])) && guard < 240) {
-        requiredMonths.push(`${y}-${m < 10 ? "0" + m : m}`);
-        m += 1;
-        if (m > 12) {
-          m = 1;
-          y += 1;
-        }
-        guard += 1;
+    while ((y < endParts[0] || (y === endParts[0] && m <= endParts[1])) && guard < 240) {
+      requiredMonths.push(`${y}-${m < 10 ? "0" + m : m}`);
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
       }
+      guard += 1;
     }
 
-    const cleanTargetId = String(guruId || "").trim();
     const paidSet = new Set();
     let totalDibayar = 0;
 
     (kasLogs || []).forEach((log) => {
-      if (!log || String(log.guru_id || "").trim() !== cleanTargetId) return;
+      if (String(log.guru_id || "").trim() !== String(guruId || "").trim()) return;
       const nom = Number(log.nominal_total || 0);
-      if (Number.isFinite(nom)) totalDibayar += nom;
-      parseBulanList(log.bulan_list).forEach((ym) => paidSet.add(ym));
+      totalDibayar += Number.isFinite(nom) ? nom : 0;
+      parseBulanList(log.bulan_list).forEach((cleanYm) => paidSet.add(cleanYm));
     });
 
     const paidMonths = Array.from(paidSet).sort();
@@ -1488,7 +901,7 @@ const SigmaUtils = (() => {
     const isLunas = unpaidMonths.length === 0;
 
     return {
-      guruId: cleanTargetId,
+      guruId: String(guruId || ""),
       iuranBulanan,
       kasMulai,
       currentYm,
@@ -1507,21 +920,13 @@ const SigmaUtils = (() => {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
 
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.onended = () => {
-        try {
-          osc.disconnect();
-          gain.disconnect();
-        } catch (_) {}
-      };
 
       if (type === "success") {
         osc.type = "sine";
@@ -1568,17 +973,9 @@ const SigmaUtils = (() => {
       document.body.appendChild(container);
     }
 
-    // Batasi maksimal 3 toast sekaligus agar tidak memenuhi layar mobile
-    while (container.children.length >= 3) {
-      container.firstElementChild.remove();
-    }
-
-    const safeType = ["info", "success", "error", "warn"].includes(type) ? type : "info";
     const toast = document.createElement("div");
-    toast.className = `toast toast-${safeType}`;
-    toast.setAttribute("role", safeType === "error" ? "alert" : "status");
-    toast.setAttribute("aria-live", safeType === "error" ? "assertive" : "polite");
-    toast.textContent = String(msg == null ? "" : msg);
+    toast.className = `toast toast-${type}`;
+    toast.textContent = msg;
     container.appendChild(toast);
 
     setTimeout(() => {
@@ -1590,62 +987,52 @@ const SigmaUtils = (() => {
   }
 
   async function compressImageToDataURL(fileOrCanvas, maxWidth = 960, quality = 0.78) {
-    const safeMaxW = Math.max(1, Number(maxWidth) || 960);
-    const safeQuality = Math.min(0.95, Math.max(0.1, Number(quality) || 0.78));
-
-    function renderToJpeg(source, srcW, srcH) {
-      if (!srcW || !srcH) {
-        throw new Error("Dimensi gambar tidak valid.");
-      }
-      const scale = srcW > safeMaxW ? safeMaxW / srcW : 1;
-      const targetW = Math.max(1, Math.round(srcW * scale));
-      const targetH = Math.max(1, Math.round(srcH * scale));
-
-      const canvas = document.createElement("canvas");
-      canvas.width = targetW;
-      canvas.height = targetH;
-      try {
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Canvas 2D tidak tersedia.");
-        // Isi latar putih agar PNG transparan tidak berubah menjadi hitam di JPEG
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, targetW, targetH);
-        ctx.drawImage(source, 0, 0, targetW, targetH);
-        return canvas.toDataURL("image/jpeg", safeQuality);
-      } finally {
-        canvas.width = 0;
-        canvas.height = 0;
-      }
-    }
-
     if (fileOrCanvas instanceof HTMLCanvasElement) {
-      return renderToJpeg(fileOrCanvas, fileOrCanvas.width, fileOrCanvas.height);
+      const srcW = fileOrCanvas.width;
+      const srcH = fileOrCanvas.height;
+      const scale = srcW > maxWidth ? maxWidth / srcW : 1;
+      const targetW = Math.round(srcW * scale);
+      const targetH = Math.round(srcH * scale);
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = targetW;
+      outCanvas.height = targetH;
+      const ctx = outCanvas.getContext("2d");
+      if (!ctx) throw new Error("Gagal memproses kanvas gambar.");
+      ctx.drawImage(fileOrCanvas, 0, 0, targetW, targetH);
+      return outCanvas.toDataURL("image/jpeg", quality);
     }
 
-    if (!(fileOrCanvas instanceof Blob)) {
-      throw new Error("Input gambar tidak valid.");
-    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      reader.readAsDataURL(fileOrCanvas);
+    });
 
-    const objectUrl = URL.createObjectURL(fileOrCanvas);
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error("Berkas gambar tidak valid."));
-        image.src = objectUrl;
-      });
-      return renderToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
+    const img = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Berkas gambar tidak valid."));
+      image.src = dataUrl;
+    });
+
+    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+    const targetW = Math.round(img.width * scale);
+    const targetH = Math.round(img.height * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Gagal memproses kanvas gambar.");
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    return canvas.toDataURL("image/jpeg", quality);
   }
 
   function initPullToRefresh(callback) {
     if (typeof callback !== "function") return;
-    let activeCallback = callback;
-    if (ptrBound) return;
-    ptrBound = true;
-
     let startY = 0;
     let pulling = false;
     let indicator = document.querySelector(".ptr-indicator");
@@ -1665,13 +1052,10 @@ const SigmaUtils = (() => {
     window.addEventListener(
       "touchstart",
       (e) => {
-        if (ptrRefreshing || window.scrollY !== 0 || e.touches.length !== 1) return;
-        if (document.body.classList.contains("modal-open")) return;
-        if (e.target && e.target.closest && e.target.closest(".modal-backdrop, .chip-bar, input, textarea, select")) {
-          return;
+        if (window.scrollY === 0 && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+          pulling = true;
         }
-        startY = e.touches[0].clientY;
-        pulling = true;
       },
       { passive: true }
     );
@@ -1679,14 +1063,9 @@ const SigmaUtils = (() => {
     window.addEventListener(
       "touchmove",
       (e) => {
-        if (!pulling || ptrRefreshing) return;
-        if (window.scrollY !== 0) {
-          pulling = false;
-          indicator.classList.remove("active");
-          return;
-        }
+        if (!pulling) return;
         const deltaY = e.touches[0].clientY - startY;
-        if (deltaY > 75) {
+        if (deltaY > 75 && window.scrollY === 0) {
           indicator.classList.add("active");
         }
       },
@@ -1696,13 +1075,11 @@ const SigmaUtils = (() => {
     window.addEventListener("touchend", async () => {
       if (!pulling) return;
       pulling = false;
-      if (indicator.classList.contains("active") && !ptrRefreshing) {
-        ptrRefreshing = true;
+      if (indicator.classList.contains("active")) {
         try {
           await SigmaSync.flushOutbox();
-          await activeCallback();
+          await callback();
         } finally {
-          ptrRefreshing = false;
           setTimeout(() => indicator.classList.remove("active"), 350);
         }
       }
@@ -1710,9 +1087,6 @@ const SigmaUtils = (() => {
   }
 
   function initPWAInstall() {
-    if (pwaBound) return;
-    pwaBound = true;
-
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1735,25 +1109,15 @@ const SigmaUtils = (() => {
       showToast("Gunakan menu browser 'Tambahkan ke Layar Utama' untuk memasang aplikasi.", "info");
       return false;
     }
-    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    try {
-      await promptEvent.prompt();
-      const { outcome } = await promptEvent.userChoice;
-      return outcome === "accepted";
-    } catch (_) {
-      return false;
-    }
+    return outcome === "accepted";
   }
 
   return {
     uid,
     escapeHTML,
-    sanitizeURL,
-    sanitizeImageSrc,
-    sanitizeHTML,
-    getSettingMap,
-    parseCoordFloat,
     formatRupiah,
     formatWaktuWIB,
     getTodayYMD,
@@ -1770,6 +1134,13 @@ const SigmaUtils = (() => {
   };
 })();
 
+window.CONFIG = CONFIG;
+window.ASSETS = ASSETS;
+window.SigmaDB = SigmaDB;
+window.SigmaAuth = SigmaAuth;
+window.SigmaSync = SigmaSync;
+window.SigmaUtils = SigmaUtils;
+
 // ============================================================================
 // BOOTSTRAP OTOMATIS CORE ENGINE
 // ============================================================================
@@ -1779,14 +1150,7 @@ document.addEventListener("DOMContentLoaded", () => {
   SigmaSync.initAutoSync();
   SigmaUtils.initPWAInstall();
 
-  const isLocalHost =
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1";
-  const canRegisterSW =
-    "serviceWorker" in navigator &&
-    (window.location.protocol === "https:" || isLocalHost);
-
-  if (canRegisterSW) {
+  if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((err) => {
       console.warn("[SIGMA R-2] Registrasi Service Worker:", err.message);
     });
