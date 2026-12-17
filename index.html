@@ -2,8 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1B365D" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="SIGMA R-2 : Sistem Integrasi Guru Matematika Rayon 2 Kabupaten Pandeglang" />
@@ -14,12 +15,15 @@
   <link rel="stylesheet" href="./css/style.css" />
   <style>
     /* ========================================================================
-     * LAUNCHER FIT-SCREEN (100dvh TANPA SCROLL) & SPLASH SCREEN
+     * LAUNCHER FIT-SCREEN (100dvh, AMAN DI LAYAR PENDEK) & SPLASH SCREEN
      * ======================================================================== */
     html, body {
-      height: 100dvh;
-      overflow: hidden;
+      min-height: 100dvh;
       background-color: var(--bg);
+    }
+
+    body {
+      overflow-x: clip;
     }
 
     /* Splash Screen 1x per Sesi */
@@ -35,6 +39,7 @@
       text-align: center;
       padding: 24px 20px;
       opacity: 1;
+      cursor: pointer;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
@@ -70,7 +75,7 @@
       font-size: clamp(1.02rem, 4.3vw, 1.42rem);
       font-weight: 700;
       line-height: 1.3;
-      color: #8A6508;
+      color: var(--accent-text);
       max-width: 92vw;
     }
 
@@ -79,11 +84,24 @@
       height: 100dvh;
       max-width: 560px;
       margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+      padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    @media (max-height: 600px) {
+      .launcher-shell {
+        height: auto;
+        min-height: 100dvh;
+      }
+      .modules-grid {
+        grid-template-rows: auto auto auto;
+      }
+      .module-card {
+        min-height: 92px;
+      }
     }
 
     /* Top Bar Minimalis */
@@ -131,6 +149,7 @@
       display: none;
       align-items: center;
       gap: 4px;
+      min-height: 34px;
       padding: 5px 10px;
       border-radius: var(--radius-pill);
       background: var(--accent-soft);
@@ -140,9 +159,13 @@
       font-weight: 700;
     }
 
+    .btn-install-mini:hover {
+      background: #F7E8B5;
+    }
+
     .btn-gear-ketua {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -153,8 +176,12 @@
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
-    .btn-gear-ketua:active {
+    .btn-gear-ketua:hover {
       background: var(--surface-warm);
+    }
+
+    .btn-gear-ketua:active {
+      background: var(--accent-soft);
       transform: scale(0.95);
     }
 
@@ -173,28 +200,24 @@
       transition: background 0.4s ease, color 0.4s ease;
     }
 
-    /* Tema Pagi (04:00 - 10:59) */
     .greeting-board.theme-pagi {
       background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 52%, #FDE68A 100%);
       color: #1B365D;
       border-color: #F3D98B;
     }
 
-    /* Tema Siang (11:00 - 14:59) */
     .greeting-board.theme-siang {
       background: linear-gradient(135deg, #FFFDF5 0%, #FEF9E7 55%, #E0F2FE 100%);
       color: #1B365D;
       border-color: #E6DFC8;
     }
 
-    /* Tema Sore (15:00 - 17:59) */
     .greeting-board.theme-sore {
       background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 48%, #FDBA74 100%);
       color: #1B365D;
       border-color: #F2C382;
     }
 
-    /* Tema Malam (18:00 - 03:59) */
     .greeting-board.theme-malam {
       background: linear-gradient(135deg, #0F2342 0%, #1B365D 62%, #26487A 100%);
       color: #FFFFFF;
@@ -221,7 +244,7 @@
     .greeting-clock {
       font-size: clamp(0.75rem, 2.6vw, 0.84rem);
       font-weight: 600;
-      opacity: 0.86;
+      opacity: 0.88;
       margin-top: 2px;
     }
 
@@ -272,7 +295,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Grid 5 Modul Aplikasi (Fit-Screen Tanpa Scroll) */
+    /* Grid 5 Modul Aplikasi */
     .modules-grid {
       flex: 1 1 auto;
       min-height: 0;
@@ -298,12 +321,16 @@
       overflow: hidden;
     }
 
-    .module-card:active {
-      transform: scale(0.97);
+    .module-card:hover {
       background: var(--surface-warm);
     }
 
-    /* Hero Card: Portal Sigma (Lebar Penuh 2 Kolom) */
+    .module-card:active {
+      transform: scale(0.97);
+      background: var(--accent-soft);
+    }
+
+    /* Hero Card: Portal Sigma */
     .module-card-hero {
       grid-column: 1 / -1;
       flex-direction: row;
@@ -314,6 +341,10 @@
       border: 1.5px solid var(--accent);
       color: #FFFFFF;
       padding: clamp(12px, 2.2vh, 18px) 16px;
+    }
+
+    .module-card-hero:hover {
+      background: linear-gradient(135deg, #162E50 0%, #1D3B66 100%);
     }
 
     .module-card-hero:active {
@@ -350,7 +381,7 @@
     .hero-sub {
       font-size: clamp(0.74rem, 2.5vw, 0.82rem);
       color: #FBF3D5;
-      opacity: 0.92;
+      opacity: 0.94;
       margin-top: 2px;
     }
 
@@ -390,7 +421,7 @@
 
     .launcher-footer {
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
       flex-shrink: 0;
     }
@@ -414,6 +445,7 @@
 
     .ketua-tab-btn {
       flex-shrink: 0;
+      min-height: 36px;
       padding: 7px 12px;
       border-radius: var(--radius-pill);
       background: var(--surface);
@@ -421,6 +453,12 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ketua-tab-btn:hover:not(.active) {
+      background: var(--surface-warm);
+      color: var(--primary);
     }
 
     .ketua-tab-btn.active {
@@ -478,16 +516,16 @@
 <body>
 
   <!-- ======================================================================
-       1. SPLASH SCREEN (2 DETIK, 1x PER SESI BROWSER)
+       1. SPLASH SCREEN (2 DETIK, 1x PER SESI BROWSER, TAP UNTUK LEWATI)
        ====================================================================== -->
-  <div id="splash-screen" class="splash-overlay hidden" aria-hidden="true">
+  <div id="splash-screen" class="splash-overlay hidden" aria-hidden="true" title="Ketuk untuk melanjutkan">
     <img src="./assets/maskot-sigma-r2.png" data-asset="MASKOT_SIGMA" alt="Maskot SIGMA R-2" class="splash-mascot" />
     <div class="splash-brand-title">SIGMA R-2</div>
     <div class="splash-brand-sub">Sistem Integrasi Guru Matematika Rayon 2</div>
   </div>
 
   <!-- ======================================================================
-       2. LAYAR LAUNCHER FIT-SCREEN (100dvh TANPA SCROLL)
+       2. LAYAR LAUNCHER FIT-SCREEN
        ====================================================================== -->
   <main class="launcher-shell">
     <!-- Top Bar -->
@@ -505,7 +543,7 @@
           <span class="sync-label">Online</span>
         </span>
         <button type="button" id="btn-pwa-install" data-pwa-install class="btn-install-mini">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -513,7 +551,7 @@
           <span>Instal</span>
         </button>
         <button type="button" id="btn-open-ketua" class="btn-gear-ketua" aria-label="Pengaturan Ketua" title="Pengaturan Ketua">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -522,10 +560,10 @@
     </header>
 
     <!-- Papan Ucapan & Tema Waktu WIB Otomatis -->
-    <section id="greeting-board" class="greeting-board theme-pagi" aria-live="polite">
+    <section id="greeting-board" class="greeting-board theme-pagi">
       <div class="greeting-top-row">
         <div class="greeting-text-wrap">
-          <div id="greeting-title" class="greeting-heading">Selamat Pagi</div>
+          <div id="greeting-title" class="greeting-heading" aria-live="polite">Selamat Pagi</div>
           <div id="greeting-clock" class="greeting-clock">Memuat waktu WIB...</div>
         </div>
         <div id="greeting-icon" class="greeting-icon-box" aria-hidden="true"></div>
@@ -542,7 +580,7 @@
       <!-- Hero Card: Portal Sigma -->
       <a href="./portal.html" class="module-card module-card-hero" data-nav-card>
         <div class="hero-left">
-          <div class="hero-icon-wrap">
+          <div class="hero-icon-wrap" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
               <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -562,7 +600,7 @@
 
       <!-- 1. Administrasi Sekretaris -->
       <a href="./sekretaris.html" class="module-card" data-nav-card>
-        <div class="mod-icon-wrap">
+        <div class="mod-icon-wrap" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
@@ -575,7 +613,7 @@
 
       <!-- 2. Dompet Bendahara -->
       <a href="./bendahara.html" class="module-card" data-nav-card>
-        <div class="mod-icon-wrap">
+        <div class="mod-icon-wrap" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
             <line x1="2" y1="10" x2="22" y2="10"></line>
@@ -587,7 +625,7 @@
 
       <!-- 3. Ruang Pustaka -->
       <a href="./pustaka.html" class="module-card" data-nav-card>
-        <div class="mod-icon-wrap">
+        <div class="mod-icon-wrap" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
@@ -598,7 +636,7 @@
 
       <!-- 4. Jejak Kehadiran -->
       <a href="./kehadiran.html" class="module-card" data-nav-card>
-        <div class="mod-icon-wrap">
+        <div class="mod-icon-wrap" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
             <circle cx="12" cy="10" r="3"></circle>
@@ -614,9 +652,9 @@
   </main>
 
   <!-- ======================================================================
-       3. MODAL PENGATURAN KETUA (LOGIN + 4 TAB KELOLA SISTEM)
+       3. MODAL PENGATURAN KETUA (LOGIN ONLINE + 4 TAB KELOLA SISTEM)
        ====================================================================== -->
-  <div id="modal-ketua" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ketua-title">
+  <div id="modal-ketua" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-ketua-title">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
@@ -637,6 +675,9 @@
               required
             />
           </div>
+          <p class="text-xs text-muted" style="margin-bottom:12px;">
+            Verifikasi Ketua memerlukan koneksi internet agar terhubung aman ke server.
+          </p>
           <button type="submit" id="btn-submit-ketua-login" class="btn btn-primary btn-block">
             Buka Pengaturan
           </button>
@@ -646,23 +687,23 @@
       <!-- View B: Panel Pengaturan Ketua (4 Tab) -->
       <div id="ketua-admin-view" class="sheet-body" style="display:none;">
         <div class="ketua-tabs" role="tablist">
-          <button type="button" class="ketua-tab-btn active" data-tab="tab-lokasi">Lokasi &amp; Kegiatan</button>
-          <button type="button" class="ketua-tab-btn" data-tab="tab-akses">Hak Akses &amp; Sandi</button>
-          <button type="button" class="ketua-tab-btn" data-tab="tab-statistik">Statistik Kunjungan</button>
-          <button type="button" class="ketua-tab-btn" data-tab="tab-reset">Reset &amp; Sinkron</button>
+          <button type="button" class="ketua-tab-btn active" role="tab" aria-selected="true" aria-controls="tab-lokasi" data-tab="tab-lokasi">Lokasi &amp; Kegiatan</button>
+          <button type="button" class="ketua-tab-btn" role="tab" aria-selected="false" aria-controls="tab-akses" data-tab="tab-akses">Hak Akses &amp; Sandi</button>
+          <button type="button" class="ketua-tab-btn" role="tab" aria-selected="false" aria-controls="tab-statistik" data-tab="tab-statistik">Statistik Kunjungan</button>
+          <button type="button" class="ketua-tab-btn" role="tab" aria-selected="false" aria-controls="tab-reset" data-tab="tab-reset">Reset &amp; Sinkron</button>
         </div>
 
         <!-- TAB A: LOKASI & KEGIATAN -->
-        <div id="tab-lokasi" class="ketua-pane active">
+        <div id="tab-lokasi" class="ketua-pane active" role="tabpanel">
           <form id="form-ketua-lokasi">
             <div class="form-group">
               <label for="set-kegiatan-aktif" class="form-label">Nama Kegiatan Aktif</label>
-              <input type="text" id="set-kegiatan-aktif" class="form-control" placeholder="Contoh: Rapat MGMP Matematika Rayon 2" required />
+              <input type="text" id="set-kegiatan-aktif" class="form-control" placeholder="Contoh: Rapat MGMP Matematika Rayon 2" maxlength="160" required />
             </div>
 
             <div class="form-group">
               <label for="set-lokasi-nama" class="form-label">Nama Tempat Kegiatan</label>
-              <input type="text" id="set-lokasi-nama" class="form-control" placeholder="Contoh: SMPN 1 Mekarjaya" required />
+              <input type="text" id="set-lokasi-nama" class="form-control" placeholder="Contoh: SMPN 1 Mekarjaya" maxlength="160" required />
             </div>
 
             <div class="form-group">
@@ -680,11 +721,11 @@
               <div class="gps-coord-grid">
                 <div>
                   <label for="set-center-lat" class="text-xs text-muted fw-semibold">Latitude</label>
-                  <input type="text" id="set-center-lat" class="form-control" placeholder="-6.353600" readonly required />
+                  <input type="text" id="set-center-lat" class="form-control" inputmode="decimal" placeholder="-6.353600" readonly required />
                 </div>
                 <div>
                   <label for="set-center-lng" class="text-xs text-muted fw-semibold">Longitude</label>
-                  <input type="text" id="set-center-lng" class="form-control" placeholder="105.983300" readonly required />
+                  <input type="text" id="set-center-lng" class="form-control" inputmode="decimal" placeholder="105.983300" readonly required />
                 </div>
               </div>
 
@@ -699,7 +740,7 @@
                 <button type="button" id="btn-fetch-gps" class="btn btn-accent btn-sm" style="display:none;">
                   Ambil Lokasi GPS Akurat
                 </button>
-                <a id="link-check-gmaps" href="https://www.google.com/maps?q=-6.353600,105.983300" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                <a id="link-check-gmaps" href="https://www.google.com/maps?q=-6.353600,105.983300" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
                   Cek di Google Maps
                 </a>
               </div>
@@ -712,7 +753,7 @@
         </div>
 
         <!-- TAB B: HAK AKSES & SANDI -->
-        <div id="tab-akses" class="ketua-pane">
+        <div id="tab-akses" class="ketua-pane" role="tabpanel">
           <form id="form-ketua-akses">
             <div class="form-group">
               <label for="filter-guru-akses" class="form-label">Cari Nama Guru</label>
@@ -745,23 +786,23 @@
               </div>
               <div class="form-group">
                 <label for="new-pass-ketua" class="text-xs fw-semibold">Kode Akses Baru Ketua</label>
-                <input type="password" id="new-pass-ketua" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+                <input type="password" id="new-pass-ketua" class="form-control" minlength="4" maxlength="100" placeholder="Minimal 4 karakter" autocomplete="new-password" />
               </div>
               <div class="form-group">
                 <label for="new-pass-sekretaris" class="text-xs fw-semibold">Kode Akses Baru Sekretaris</label>
-                <input type="password" id="new-pass-sekretaris" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+                <input type="password" id="new-pass-sekretaris" class="form-control" minlength="4" maxlength="100" placeholder="Minimal 4 karakter" autocomplete="new-password" />
               </div>
               <div class="form-group">
                 <label for="new-pass-bendahara" class="text-xs fw-semibold">Kode Akses Baru Bendahara</label>
-                <input type="password" id="new-pass-bendahara" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+                <input type="password" id="new-pass-bendahara" class="form-control" minlength="4" maxlength="100" placeholder="Minimal 4 karakter" autocomplete="new-password" />
               </div>
               <div class="form-group">
                 <label for="new-pass-pustaka" class="text-xs fw-semibold">Kode Akses Baru Ruang Pustaka</label>
-                <input type="password" id="new-pass-pustaka" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+                <input type="password" id="new-pass-pustaka" class="form-control" minlength="4" maxlength="100" placeholder="Minimal 4 karakter" autocomplete="new-password" />
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label for="new-pass-kehadiran" class="text-xs fw-semibold">Kode Akses Baru Jejak Kehadiran</label>
-                <input type="password" id="new-pass-kehadiran" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+                <input type="password" id="new-pass-kehadiran" class="form-control" minlength="4" maxlength="100" placeholder="Minimal 4 karakter" autocomplete="new-password" />
               </div>
             </div>
 
@@ -772,7 +813,7 @@
         </div>
 
         <!-- TAB C: STATISTIK KUNJUNGAN -->
-        <div id="tab-statistik" class="ketua-pane">
+        <div id="tab-statistik" class="ketua-pane" role="tabpanel">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
             <span class="fw-bold text-sm text-primary">Peringkat Kunjungan Portal Sigma</span>
             <button type="button" id="btn-refresh-stats" class="btn btn-outline btn-sm">Muat Ulang</button>
@@ -782,7 +823,7 @@
         </div>
 
         <!-- TAB D: RESET & SINKRON -->
-        <div id="tab-reset" class="ketua-pane">
+        <div id="tab-reset" class="ketua-pane" role="tabpanel">
           <div class="flat-panel" style="margin-bottom:14px;">
             <div class="fw-bold text-sm text-primary" style="margin-bottom:6px;">Sinkronisasi Database Cloud</div>
             <button type="button" id="btn-force-sync" class="btn btn-outline btn-block">
@@ -804,6 +845,10 @@
                 <option value="PRESENSI">Jejak Kehadiran (Presensi)</option>
                 <option value="ALL">RESET TOTAL (Seluruh Modul Data)</option>
               </select>
+            </div>
+
+            <div id="reset-warning-text" class="text-xs text-danger" style="display:none; margin-bottom:10px;">
+              Peringatan: Tindakan ini menghapus data di server secara permanen dan tidak dapat dibatalkan.
             </div>
 
             <div class="form-group">
@@ -830,28 +875,38 @@
     (function () {
       "use strict";
 
-      // Pastikan alias ASSETS.MASKOT & SigmaAuth.lockAll tersedia
-      if (typeof ASSETS !== "undefined" && !ASSETS.MASKOT) {
-        ASSETS.MASKOT = ASSETS.MASKOT_SIGMA;
-      }
-      if (typeof SigmaAuth !== "undefined" && !SigmaAuth.lockAll) {
-        SigmaAuth.lockAll = SigmaAuth.clearAllSessions;
-      }
+      const LEGACY_OFFLINE_HASH_KEY = "sigma_r2_ketua_offline_hash";
+      const DEFAULT_LAT = -6.353600;
+      const DEFAULT_LNG = 105.983300;
+      const ALL_RESETTABLE_SHEETS = [
+        "DataGuru", "Informasi", "KotakSaran", "LogKunjungan",
+        "Surat", "Notulensi", "DokumenUmum", "Keuangan",
+        "KasLog", "KasKodeUnik", "Presensi"
+      ];
+
+      // Hapus sisa hash offline warisan versi sebelumnya (tidak aman)
+      try {
+        localStorage.removeItem(LEGACY_OFFLINE_HASH_KEY);
+      } catch (_) {}
+
+      // Bersihkan sesi modul segera saat kembali ke launcher
+      SigmaAuth.clearAllSessions({ keepCache: true });
 
       // ======================================================================
-      // 1. KEAMANAN: BERSIHKAN SESI MODUL SAAT KEMBALI KE INDEX.HTML
-      // ======================================================================
-      SigmaAuth.lockAll();
-
-      // ======================================================================
-      // 2. SPLASH SCREEN (2 DETIK, 1x PER SESI BROWSER)
+      // 1. SPLASH SCREEN (2 DETIK, 1x PER SESI, BISA DIKETUK UNTUK LEWATI)
       // ======================================================================
       function initSplashScreen() {
         const splashEl = document.getElementById("splash-screen");
         if (!splashEl) return;
 
-        const alreadyShown = sessionStorage.getItem("sigma_splash_shown");
-        if (alreadyShown === "1") {
+        let alreadyShown = false;
+        try {
+          alreadyShown = sessionStorage.getItem("sigma_splash_shown") === "1";
+        } catch (_) {
+          alreadyShown = false;
+        }
+
+        if (alreadyShown) {
           splashEl.remove();
           return;
         }
@@ -859,16 +914,27 @@
         splashEl.classList.remove("hidden");
         splashEl.setAttribute("aria-hidden", "false");
 
-        setTimeout(() => {
+        let dismissed = false;
+        const dismiss = () => {
+          if (dismissed) return;
+          dismissed = true;
+          clearTimeout(autoTimer);
           splashEl.classList.add("hidden");
           splashEl.setAttribute("aria-hidden", "true");
-          sessionStorage.setItem("sigma_splash_shown", "1");
-          setTimeout(() => splashEl.remove(), 480);
-        }, 2000);
+          try {
+            sessionStorage.setItem("sigma_splash_shown", "1");
+          } catch (_) {}
+          setTimeout(() => {
+            if (splashEl.parentNode) splashEl.remove();
+          }, 480);
+        };
+
+        const autoTimer = setTimeout(dismiss, 2000);
+        splashEl.addEventListener("click", dismiss, { once: true });
       }
 
       // ======================================================================
-      // 3. PAPAN UCAPAN & TEMA WAKTU WIB OTOMATIS
+      // 2. PAPAN UCAPAN & TEMA WAKTU WIB OTOMATIS
       // ======================================================================
       const GREETING_ICONS = {
         pagi: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"></path><line x1="12" y1="2" x2="12" y2="9"></line><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line><line x1="1" y1="18" x2="3" y2="18"></line><line x1="21" y1="18" x2="23" y2="18"></line><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line><line x1="23" y1="22" x2="1" y2="22"></line><polyline points="8 6 12 2 16 6"></polyline></svg>`,
@@ -878,12 +944,17 @@
       };
 
       function getWibHour(dateObj) {
-        const hourStr = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Jakarta",
-          hour: "2-digit",
-          hour12: false
-        }).format(dateObj);
-        return parseInt(hourStr, 10) || 0;
+        try {
+          const hourStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Jakarta",
+            hour: "2-digit",
+            hourCycle: "h23"
+          }).format(dateObj);
+          const parsed = parseInt(hourStr, 10);
+          return Number.isFinite(parsed) ? parsed % 24 : 0;
+        } catch (_) {
+          return (dateObj.getUTCHours() + 7) % 24;
+        }
       }
 
       function updateGreetingBoard() {
@@ -908,9 +979,13 @@
           greetingText = "Selamat Sore";
         }
 
-        boardEl.classList.remove("theme-pagi", "theme-siang", "theme-sore", "theme-malam");
-        boardEl.classList.add("theme-" + themeKey);
-        titleEl.textContent = greetingText;
+        if (!boardEl.classList.contains("theme-" + themeKey)) {
+          boardEl.classList.remove("theme-pagi", "theme-siang", "theme-sore", "theme-malam");
+          boardEl.classList.add("theme-" + themeKey);
+        }
+        if (titleEl.textContent !== greetingText) {
+          titleEl.textContent = greetingText;
+        }
         clockEl.textContent = SigmaUtils.formatWaktuWIB(now, true);
         if (iconEl.dataset.theme !== themeKey) {
           iconEl.dataset.theme = themeKey;
@@ -919,23 +994,14 @@
       }
 
       // ======================================================================
-      // 4. DATA PENGATURAN & DATA GURU (DELTA SYNC)
+      // 3. DATA PENGATURAN & DATA GURU (DELTA SYNC)
       // ======================================================================
       let settingsMap = {};
       let dataGuruList = [];
-      let isGpsUnlocked = false;
       let gpsWatchId = null;
+      let gpsSampleTimer = null;
       let bestGpsAccuracy = Infinity;
-
-      function settingsRowsToMap(rows) {
-        const map = {};
-        (rows || []).forEach((r) => {
-          if (r && r.key) {
-            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
-          }
-        });
-        return map;
-      }
+      let isResetting = false;
 
       function applySettingsToLauncher() {
         const kegiatan = settingsMap.kegiatan_aktif || "Rapat MGMP Matematika Rayon 2";
@@ -946,7 +1012,7 @@
       async function loadLauncherData(force = false) {
         try {
           const data = await SigmaSync.pullSheets(["Pengaturan", "DataGuru"], force);
-          settingsMap = settingsRowsToMap(data.Pengaturan || []);
+          settingsMap = SigmaUtils.getSettingMap(data.Pengaturan || []);
           dataGuruList = Array.isArray(data.DataGuru) ? data.DataGuru : [];
           applySettingsToLauncher();
         } catch (err) {
@@ -957,17 +1023,17 @@
       window.addEventListener("sigma:data-updated", (e) => {
         if (e.detail && e.detail.data) {
           if (e.detail.data.Pengaturan) {
-            settingsMap = settingsRowsToMap(e.detail.data.Pengaturan);
+            settingsMap = SigmaUtils.getSettingMap(e.detail.data.Pengaturan);
             applySettingsToLauncher();
           }
-          if (e.detail.data.DataGuru) {
+          if (Array.isArray(e.detail.data.DataGuru)) {
             dataGuruList = e.detail.data.DataGuru;
           }
         }
       });
 
       // ======================================================================
-      // 5. SHA-256 HELPER (WEB CRYPTO + FALLBACK MURNI JS)
+      // 4. SHA-256 HELPER (KOMPATIBILITAS PAYLOAD authVerify)
       // ======================================================================
       async function sha256Hex(message) {
         const str = String(message || "");
@@ -979,90 +1045,19 @@
               .map((b) => b.toString(16).padStart(2, "0"))
               .join("");
           } catch (_) {
-            // Lanjut ke fallback murni JS
+            return "";
           }
         }
-
-        // Pure JS SHA-256 fallback untuk lingkungan non-HTTPS lokal
-        const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
-        const mathPow = Math.pow;
-        const maxWord = mathPow(2, 32);
-        let result = "";
-        const words = [];
-        const asciiBitLength = str.length * 8;
-        const hash = [];
-        const k = [];
-        let primeCounter = 0;
-        const isComposite = {};
-
-        for (let candidate = 2; primeCounter < 64; candidate++) {
-          if (!isComposite[candidate]) {
-            for (let i = 0; i < 313; i += candidate) {
-              isComposite[i] = candidate;
-            }
-            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-          }
-        }
-
-        let padded = str + "\x80";
-        while ((padded.length % 64) - 56) padded += "\x00";
-        for (let i = 0; i < padded.length; i++) {
-          const j = padded.charCodeAt(i);
-          words[i >> 2] |= j << (((3 - i) % 4) * 8);
-        }
-        words[words.length] = (asciiBitLength / maxWord) | 0;
-        words[words.length] = asciiBitLength;
-
-        for (let j = 0; j < words.length; ) {
-          const w = words.slice(j, (j += 16));
-          const oldHash = hash.slice(0);
-          for (let i = 0; i < 64; i++) {
-            const w15 = w[i - 15];
-            const w2 = w[i - 2];
-            const a = hash[0];
-            const e = hash[4];
-            const temp1 =
-              hash[7] +
-              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-              ((e & hash[5]) ^ (~e & hash[6])) +
-              k[i] +
-              (w[i] =
-                i < 16
-                  ? w[i]
-                  : (w[i - 16] +
-                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                      w[i - 7] +
-                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-                    0);
-            const temp2 =
-              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-            hash.unshift((temp1 + temp2) | 0);
-            hash[4] = (hash[4] + temp1) | 0;
-            hash.pop();
-          }
-          for (let i = 0; i < 8; i++) {
-            hash[i] = (hash[i] + oldHash[i]) | 0;
-          }
-        }
-        for (let i = 0; i < 8; i++) {
-          for (let j = 3; j + 1; j--) {
-            const b = (hash[i] >> (j * 8)) & 255;
-            result += (b < 16 ? "0" : "") + b.toString(16);
-          }
-        }
-        return result;
+        return "";
       }
 
       // ======================================================================
-      // 6. MODAL PENGATURAN KETUA (LOGIN + 4 TAB)
+      // 5. MODAL PENGATURAN KETUA (LOGIN ONLINE + 4 TAB)
       // ======================================================================
       const modalKetua = document.getElementById("modal-ketua");
       const loginView = document.getElementById("ketua-login-view");
       const adminView = document.getElementById("ketua-admin-view");
       const adminFooter = document.getElementById("ketua-admin-footer");
-      const OFFLINE_KETUA_HASH_KEY = "sigma_r2_ketua_offline_hash";
 
       function openKetuaModal() {
         SigmaUtils.playSound("click");
@@ -1073,20 +1068,29 @@
           showKetuaLoginPanel();
         }
         modalKetua.classList.add("open");
+        modalKetua.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
       }
 
       function closeKetuaModal() {
         stopGpsWatcher();
         modalKetua.classList.remove("open");
+        modalKetua.setAttribute("aria-hidden", "true");
+        if (!document.querySelector(".modal-backdrop.open")) {
+          document.body.classList.remove("modal-open");
+        }
       }
 
       function showKetuaLoginPanel() {
+        stopGpsWatcher();
         loginView.style.display = "block";
         adminView.style.display = "none";
         adminFooter.style.display = "none";
         const passInput = document.getElementById("input-ketua-pass");
         passInput.value = "";
-        setTimeout(() => passInput.focus(), 120);
+        setTimeout(() => {
+          if (modalKetua.classList.contains("open")) passInput.focus();
+        }, 120);
       }
 
       async function showKetuaAdminPanel() {
@@ -1095,10 +1099,9 @@
         adminFooter.style.display = "flex";
         await loadLauncherData(false);
         populateLokasiForm();
-        populateHakAksesForm();
+        populateHakAksesForm(document.getElementById("filter-guru-akses").value);
       }
 
-      // Pantau auto-lock idle 5 menit saat modal Ketua terbuka
       SigmaAuth.initIdleMonitor(() => {
         if (modalKetua.classList.contains("open")) {
           showKetuaLoginPanel();
@@ -1110,6 +1113,11 @@
       modalKetua.addEventListener("click", (e) => {
         if (e.target === modalKetua) closeKetuaModal();
       });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalKetua.classList.contains("open")) {
+          closeKetuaModal();
+        }
+      });
 
       document.getElementById("btn-lock-ketua").addEventListener("click", () => {
         SigmaAuth.clearSession("ketua");
@@ -1118,11 +1126,22 @@
         showKetuaLoginPanel();
       });
 
-      // Submit Login Ketua
+      // Submit Login Ketua (Wajib Online)
       document.getElementById("form-ketua-login").addEventListener("submit", async (e) => {
         e.preventDefault();
         const rawPass = document.getElementById("input-ketua-pass").value.trim();
         if (!rawPass) return;
+
+        if (!navigator.onLine) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast("Koneksi internet diperlukan untuk memverifikasi kode akses Ketua.", "error");
+          return;
+        }
+        if (!SigmaSync.isGasConfigured()) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast("URL Web App server belum dikonfigurasi.", "error");
+          return;
+        }
 
         const btnSubmit = document.getElementById("btn-submit-ketua-login");
         btnSubmit.disabled = true;
@@ -1130,29 +1149,14 @@
 
         try {
           const passHash = await sha256Hex(rawPass);
+          const payload = { role: "ketua", passcode: rawPass };
+          if (passHash) payload.pass_hash = passHash;
 
-          if (navigator.onLine && SigmaSync.isGasConfigured()) {
-            const res = await SigmaSync.apiCall("authVerify", {
-              role: "ketua",
-              passcode: rawPass,
-              pass_hash: passHash
-            });
-            localStorage.setItem(OFFLINE_KETUA_HASH_KEY, passHash);
-            SigmaAuth.setSession("ketua", res.data);
-          } else {
-            // Fallback hash offline jika sinyal mati
-            const defaultHash = await sha256Hex("sigmaketua");
-            const storedHash = localStorage.getItem(OFFLINE_KETUA_HASH_KEY) || defaultHash;
-            if (passHash !== storedHash && passHash !== defaultHash) {
-              throw new Error("Kode akses Ketua salah (Mode Offline).");
-            }
-            SigmaAuth.setSession("ketua", {
-              authenticated: true,
-              role: "ketua",
-              token: passHash,
-              guru: { id: "KETUA", nama: "Ketua MGMP" }
-            });
+          const res = await SigmaSync.apiCall("authVerify", payload);
+          if (!res || !res.data || !res.data.token) {
+            throw new Error("Respons autentikasi dari server tidak lengkap.");
           }
+          SigmaAuth.setSession("ketua", res.data);
 
           SigmaUtils.playSound("success");
           SigmaUtils.showToast("Akses Ketua terverifikasi.", "success");
@@ -1172,10 +1176,18 @@
           SigmaUtils.playSound("click");
           const targetId = btn.getAttribute("data-tab");
 
-          document.querySelectorAll(".ketua-tab-btn").forEach((b) => b.classList.remove("active"));
+          if (targetId !== "tab-lokasi") {
+            stopGpsWatcher();
+          }
+
+          document.querySelectorAll(".ketua-tab-btn").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
           document.querySelectorAll(".ketua-pane").forEach((p) => p.classList.remove("active"));
 
           btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
           const targetPane = document.getElementById(targetId);
           if (targetPane) targetPane.classList.add("active");
 
@@ -1189,7 +1201,6 @@
       // TAB A: LOKASI & KEGIATAN (KUNCI TITIK PUSAT GPS)
       // ======================================================================
       function setGpsLockUI(locked) {
-        isGpsUnlocked = !locked;
         const latInput = document.getElementById("set-center-lat");
         const lngInput = document.getElementById("set-center-lng");
         const badgeEl = document.getElementById("gps-lock-badge");
@@ -1218,11 +1229,15 @@
       }
 
       function updateGoogleMapsLink() {
-        const lat = document.getElementById("set-center-lat").value.trim();
-        const lng = document.getElementById("set-center-lng").value.trim();
+        const latNum = SigmaUtils.parseCoordFloat(document.getElementById("set-center-lat").value);
+        const lngNum = SigmaUtils.parseCoordFloat(document.getElementById("set-center-lng").value);
         const linkEl = document.getElementById("link-check-gmaps");
-        if (lat && lng) {
-          linkEl.href = `https://www.google.com/maps?q=${encodeURIComponent(lat)},${encodeURIComponent(lng)}`;
+        if (
+          Number.isFinite(latNum) && Number.isFinite(lngNum) &&
+          latNum >= -90 && latNum <= 90 &&
+          lngNum >= -180 && lngNum <= 180
+        ) {
+          linkEl.href = `https://www.google.com/maps?q=${encodeURIComponent(latNum.toFixed(6))},${encodeURIComponent(lngNum.toFixed(6))}`;
         }
       }
 
@@ -1231,16 +1246,23 @@
           settingsMap.kegiatan_aktif || "Rapat MGMP Matematika Rayon 2";
         document.getElementById("set-lokasi-nama").value =
           settingsMap.lokasi_nama || "SMPN Rayon 2 Kab. Pandeglang";
-        document.getElementById("set-radius-meter").value =
-          settingsMap.radius_meter || "100";
 
-        const latVal = settingsMap.center_lat ? Number(settingsMap.center_lat).toFixed(6) : "-6.353600";
-        const lngVal = settingsMap.center_lng ? Number(settingsMap.center_lng).toFixed(6) : "105.983300";
-        document.getElementById("set-center-lat").value = latVal;
-        document.getElementById("set-center-lng").value = lngVal;
+        const radiusNum = Number(settingsMap.radius_meter);
+        document.getElementById("set-radius-meter").value =
+          Number.isFinite(radiusNum) && radiusNum >= 10 ? String(Math.round(radiusNum)) : "100";
+
+        const parsedLat = SigmaUtils.parseCoordFloat(settingsMap.center_lat);
+        const parsedLng = SigmaUtils.parseCoordFloat(settingsMap.center_lng);
+        const hasValidCoords =
+          Number.isFinite(parsedLat) && Number.isFinite(parsedLng) &&
+          parsedLat >= -90 && parsedLat <= 90 &&
+          parsedLng >= -180 && parsedLng <= 180;
+
+        document.getElementById("set-center-lat").value = (hasValidCoords ? parsedLat : DEFAULT_LAT).toFixed(6);
+        document.getElementById("set-center-lng").value = (hasValidCoords ? parsedLng : DEFAULT_LNG).toFixed(6);
 
         updateGoogleMapsLink();
-        setGpsLockUI(Boolean(settingsMap.center_lat && settingsMap.center_lng));
+        setGpsLockUI(hasValidCoords);
       }
 
       document.getElementById("set-center-lat").addEventListener("input", updateGoogleMapsLink);
@@ -1252,9 +1274,18 @@
       });
 
       function stopGpsWatcher() {
+        if (gpsSampleTimer !== null) {
+          clearTimeout(gpsSampleTimer);
+          gpsSampleTimer = null;
+        }
         if (gpsWatchId !== null && navigator.geolocation) {
           navigator.geolocation.clearWatch(gpsWatchId);
           gpsWatchId = null;
+        }
+        const btnFetch = document.getElementById("btn-fetch-gps");
+        if (btnFetch) {
+          btnFetch.disabled = false;
+          btnFetch.textContent = "Ambil Lokasi GPS Akurat";
         }
       }
 
@@ -1275,17 +1306,14 @@
         btnFetch.textContent = "Mencari Sinyal GPS...";
         infoEl.textContent = "Mengunci satelit GPS untuk akurasi terbaik (tunggu beberapa detik)...";
 
-        const finishSampling = () => {
+        gpsSampleTimer = setTimeout(() => {
           stopGpsWatcher();
-          btnFetch.disabled = false;
-          btnFetch.textContent = "Ambil Lokasi GPS Akurat";
-        };
-
-        const sampleTimeout = setTimeout(() => {
-          finishSampling();
           if (bestGpsAccuracy < Infinity) {
             SigmaUtils.playSound("success");
             SigmaUtils.showToast(`Koordinat GPS terkunci (akurasi ±${Math.round(bestGpsAccuracy)} m).`, "success");
+          } else {
+            infoEl.textContent = "Sinyal GPS belum stabil. Coba ulangi di area terbuka atau isi koordinat manual.";
+            SigmaUtils.showToast("Sinyal GPS belum diperoleh. Silakan coba lagi.", "warn");
           }
         }, 7000);
 
@@ -1300,16 +1328,15 @@
               infoEl.textContent = `Koordinat diperoleh • Akurasi GPS: ±${Math.round(acc)} meter`;
             }
             if (acc <= 10) {
-              clearTimeout(sampleTimeout);
-              finishSampling();
+              stopGpsWatcher();
               SigmaUtils.playSound("success");
               SigmaUtils.showToast(`GPS akurasi tinggi diperoleh (±${Math.round(acc)} m).`, "success");
             }
           },
           (err) => {
-            clearTimeout(sampleTimeout);
-            finishSampling();
+            stopGpsWatcher();
             SigmaUtils.playSound("error");
+            infoEl.textContent = "Gagal membaca GPS. Periksa izin lokasi di browser Anda.";
             SigmaUtils.showToast("Gagal membaca GPS: " + (err.message || "Izin lokasi ditolak."), "error");
           },
           {
@@ -1322,19 +1349,39 @@
 
       document.getElementById("form-ketua-lokasi").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const ketuaAuth = SigmaAuth.getSession("ketua");
+        if (!ketuaAuth) {
+          SigmaUtils.showToast("Sesi Ketua berakhir. Silakan masuk kembali.", "warn");
+          showKetuaLoginPanel();
+          return;
+        }
+
         const kegiatanAktif = document.getElementById("set-kegiatan-aktif").value.trim();
         const lokasiNama = document.getElementById("set-lokasi-nama").value.trim();
-        const radiusMeter = Number(document.getElementById("set-radius-meter").value || 100);
-        const latRaw = Number(document.getElementById("set-center-lat").value.trim());
-        const lngRaw = Number(document.getElementById("set-center-lng").value.trim());
+        const radiusRaw = Number(document.getElementById("set-radius-meter").value);
+        const latRaw = SigmaUtils.parseCoordFloat(document.getElementById("set-center-lat").value);
+        const lngRaw = SigmaUtils.parseCoordFloat(document.getElementById("set-center-lng").value);
 
-        if (isNaN(latRaw) || isNaN(lngRaw)) {
-          SigmaUtils.showToast("Format Latitude/Longitude harus berupa angka desimal valid.", "error");
+        if (!kegiatanAktif || !lokasiNama) {
+          SigmaUtils.showToast("Nama kegiatan dan nama tempat wajib diisi.", "error");
+          return;
+        }
+        if (!Number.isFinite(radiusRaw) || radiusRaw < 10 || radiusRaw > 5000) {
+          SigmaUtils.showToast("Radius presensi harus antara 10 sampai 5000 meter.", "error");
+          return;
+        }
+        if (
+          !Number.isFinite(latRaw) || !Number.isFinite(lngRaw) ||
+          latRaw < -90 || latRaw > 90 ||
+          lngRaw < -180 || lngRaw > 180
+        ) {
+          SigmaUtils.showToast("Latitude harus -90 s.d. 90 dan Longitude harus -180 s.d. 180.", "error");
           return;
         }
 
         const centerLat = latRaw.toFixed(6);
         const centerLng = lngRaw.toFixed(6);
+        const radiusMeter = String(Math.round(radiusRaw));
         document.getElementById("set-center-lat").value = centerLat;
         document.getElementById("set-center-lng").value = centerLng;
 
@@ -1345,13 +1392,12 @@
         const updatedFields = {
           kegiatan_aktif: kegiatanAktif,
           lokasi_nama: lokasiNama,
-          radius_meter: String(radiusMeter),
+          radius_meter: radiusMeter,
           center_lat: centerLat,
           center_lng: centerLng
         };
 
         try {
-          const ketuaAuth = SigmaAuth.getSession("ketua");
           await SigmaSync.apiCall("savePengaturan", { settings: updatedFields }, ketuaAuth);
 
           Object.assign(settingsMap, updatedFields);
@@ -1419,7 +1465,7 @@
               selectedIds.includes(gId) || selectedIds.includes(gNama) ? "checked" : "";
             return `
               <label class="guru-pick-row">
-                <input type="checkbox" value="${SigmaUtils.escapeHTML(gId)}" data-nama="${SigmaUtils.escapeHTML(gNama)}" ${checked} />
+                <input type="checkbox" value="${SigmaUtils.escapeHTML(gId)}" ${checked} />
                 <div style="min-width:0; flex:1;">
                   <div class="fw-semibold" style="line-height:1.25;">${SigmaUtils.escapeHTML(gNama)}</div>
                   <div class="text-xs text-muted">${SigmaUtils.escapeHTML(g.sekolah || "-")}</div>
@@ -1451,59 +1497,59 @@
 
       document.getElementById("form-ketua-akses").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const ketuaAuth = SigmaAuth.getSession("ketua");
+        if (!ketuaAuth) {
+          SigmaUtils.showToast("Sesi Ketua berakhir. Silakan masuk kembali.", "warn");
+          showKetuaLoginPanel();
+          return;
+        }
+
+        const passEntries = [
+          { key: "new_pass_ketua", label: "Ketua", el: document.getElementById("new-pass-ketua") },
+          { key: "new_pass_sekretaris", label: "Sekretaris", el: document.getElementById("new-pass-sekretaris") },
+          { key: "new_pass_bendahara", label: "Bendahara", el: document.getElementById("new-pass-bendahara") },
+          { key: "new_pass_pustaka", label: "Ruang Pustaka", el: document.getElementById("new-pass-pustaka") },
+          { key: "new_pass_kehadiran", label: "Jejak Kehadiran", el: document.getElementById("new-pass-kehadiran") }
+        ];
+
+        const payloadSettings = {
+          akses_sekretaris: JSON.stringify(collectCheckedGuruIds("list-akses-sekretaris")),
+          akses_bendahara: JSON.stringify(collectCheckedGuruIds("list-akses-bendahara")),
+          akses_pustaka: JSON.stringify(collectCheckedGuruIds("list-akses-pustaka")),
+          akses_kehadiran: JSON.stringify(collectCheckedGuruIds("list-akses-kehadiran"))
+        };
+
+        for (let i = 0; i < passEntries.length; i++) {
+          const val = passEntries[i].el.value.trim();
+          if (val) {
+            if (val.length < 4) {
+              SigmaUtils.showToast(`Kode akses baru ${passEntries[i].label} minimal 4 karakter.`, "error");
+              passEntries[i].el.focus();
+              return;
+            }
+            payloadSettings[passEntries[i].key] = val;
+          }
+        }
+
         const btnSave = document.getElementById("btn-save-akses");
         btnSave.disabled = true;
         btnSave.textContent = "Menyimpan...";
 
-        const aksesSekretaris = JSON.stringify(collectCheckedGuruIds("list-akses-sekretaris"));
-        const aksesBendahara = JSON.stringify(collectCheckedGuruIds("list-akses-bendahara"));
-        const aksesPustaka = JSON.stringify(collectCheckedGuruIds("list-akses-pustaka"));
-        const aksesKehadiran = JSON.stringify(collectCheckedGuruIds("list-akses-kehadiran"));
-
-        const newPassKetua = document.getElementById("new-pass-ketua").value.trim();
-        const newPassSekretaris = document.getElementById("new-pass-sekretaris").value.trim();
-        const newPassBendahara = document.getElementById("new-pass-bendahara").value.trim();
-        const newPassPustaka = document.getElementById("new-pass-pustaka").value.trim();
-        const newPassKehadiran = document.getElementById("new-pass-kehadiran").value.trim();
-
-        const payloadSettings = {
-          akses_sekretaris: aksesSekretaris,
-          akses_bendahara: aksesBendahara,
-          akses_pustaka: aksesPustaka,
-          akses_kehadiran: aksesKehadiran
-        };
-
-        if (newPassKetua) payloadSettings.new_pass_ketua = newPassKetua;
-        if (newPassSekretaris) payloadSettings.new_pass_sekretaris = newPassSekretaris;
-        if (newPassBendahara) payloadSettings.new_pass_bendahara = newPassBendahara;
-        if (newPassPustaka) payloadSettings.new_pass_pustaka = newPassPustaka;
-        if (newPassKehadiran) payloadSettings.new_pass_kehadiran = newPassKehadiran;
-
         try {
-          const ketuaAuth = SigmaAuth.getSession("ketua");
           await SigmaSync.apiCall("savePengaturan", { settings: payloadSettings }, ketuaAuth);
 
-          if (newPassKetua) {
-            const newHash = await sha256Hex(newPassKetua);
-            localStorage.setItem(OFFLINE_KETUA_HASH_KEY, newHash);
-          }
+          const aksesUpdates = {
+            akses_sekretaris: payloadSettings.akses_sekretaris,
+            akses_bendahara: payloadSettings.akses_bendahara,
+            akses_pustaka: payloadSettings.akses_pustaka,
+            akses_kehadiran: payloadSettings.akses_kehadiran
+          };
+          Object.assign(settingsMap, aksesUpdates);
+          await updateLocalPengaturanCache(aksesUpdates);
 
-          settingsMap.akses_sekretaris = aksesSekretaris;
-          settingsMap.akses_bendahara = aksesBendahara;
-          settingsMap.akses_pustaka = aksesPustaka;
-          settingsMap.akses_kehadiran = aksesKehadiran;
-          await updateLocalPengaturanCache({
-            akses_sekretaris: aksesSekretaris,
-            akses_bendahara: aksesBendahara,
-            akses_pustaka: aksesPustaka,
-            akses_kehadiran: aksesKehadiran
+          passEntries.forEach((item) => {
+            item.el.value = "";
           });
-
-          ["new-pass-ketua", "new-pass-sekretaris", "new-pass-bendahara", "new-pass-pustaka", "new-pass-kehadiran"].forEach(
-            (id) => {
-              document.getElementById(id).value = "";
-            }
-          );
 
           SigmaUtils.playSound("success");
           SigmaUtils.showToast("Hak akses & sandi modul berhasil disimpan.", "success");
@@ -1520,14 +1566,21 @@
       // TAB C: STATISTIK KUNJUNGAN PORTAL
       // ======================================================================
       async function loadKunjunganStats() {
+        const ketuaAuth = SigmaAuth.getSession("ketua");
+        if (!ketuaAuth) {
+          showKetuaLoginPanel();
+          return;
+        }
+
+        const btnRefresh = document.getElementById("btn-refresh-stats");
         const stripEl = document.getElementById("stats-summary-strip");
         const listEl = document.getElementById("stats-ranking-list");
 
+        btnRefresh.disabled = true;
         stripEl.innerHTML = `<div class="stat-box"><div class="skeleton skeleton-line short"></div><div class="skeleton skeleton-line medium"></div></div>`;
         listEl.innerHTML = `<div style="padding:14px;"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line medium"></div></div>`;
 
         try {
-          const ketuaAuth = SigmaAuth.getSession("ketua");
           const res = await SigmaSync.apiCall("getKunjunganStats", {}, ketuaAuth);
           const stats = res.data || { total_semua_kunjungan: 0, total_guru: 0, ranking: [] };
           const ranking = Array.isArray(stats.ranking) ? stats.ranking : [];
@@ -1536,7 +1589,7 @@
           stripEl.innerHTML = `
             <div class="stat-box">
               <div class="stat-label">Total Kunjungan</div>
-              <div class="stat-value">${Number(stats.total_semua_kunjungan || 0)}x</div>
+              <div class="stat-value">${Math.max(0, Number(stats.total_semua_kunjungan || 0))}x</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Guru Aktif</div>
@@ -1557,19 +1610,20 @@
           listEl.innerHTML = ranking
             .map((item) => {
               const rank = Number(item.peringkat || 0);
-              const badgeClass = rank <= 3 && item.total_kunjungan > 0 ? "badge-gold" : "badge-navy";
+              const total = Math.max(0, Number(item.total_kunjungan || 0));
+              const badgeClass = rank <= 3 && total > 0 ? "badge-gold" : "badge-navy";
               const lastVisit = item.kunjungan_terakhir
                 ? `Terakhir: ${SigmaUtils.formatWaktuWIB(item.kunjungan_terakhir, false)}`
                 : "Belum pernah berkunjung";
               return `
                 <div class="list-item">
                   <div class="list-item-body">
-                    <div class="list-item-title">#${rank} &bull; ${SigmaUtils.escapeHTML(item.nama_guru)}</div>
+                    <div class="list-item-title">#${rank} &bull; ${SigmaUtils.escapeHTML(item.nama_guru || "-")}</div>
                     <div class="list-item-sub">${SigmaUtils.escapeHTML(item.sekolah || "-")}</div>
                     <div class="list-item-meta">${SigmaUtils.escapeHTML(lastVisit)}</div>
                   </div>
                   <div class="list-item-actions">
-                    <span class="badge ${badgeClass}">${Number(item.total_kunjungan || 0)}x</span>
+                    <span class="badge ${badgeClass}">${total}x</span>
                   </div>
                 </div>
               `;
@@ -1583,6 +1637,8 @@
               <div class="empty-state-desc">${SigmaUtils.escapeHTML(err.message || "Periksa koneksi internet.")}</div>
             </div>
           `;
+        } finally {
+          btnRefresh.disabled = false;
         }
       }
 
@@ -1598,6 +1654,9 @@
         try {
           await SigmaSync.flushOutbox();
           await loadLauncherData(true);
+          if (document.getElementById("tab-statistik").classList.contains("active")) {
+            await loadKunjunganStats();
+          }
           SigmaUtils.playSound("success");
           SigmaUtils.showToast("Seluruh data berhasil disinkronkan.", "success");
         } catch (err) {
@@ -1612,19 +1671,29 @@
       const selectReset = document.getElementById("select-reset-module");
       const inputResetConfirm = document.getElementById("input-confirm-reset");
       const btnExecuteReset = document.getElementById("btn-execute-reset");
+      const resetWarningText = document.getElementById("reset-warning-text");
 
       function validateResetButtonState() {
         const hasTarget = selectReset.value.trim() !== "";
         const typedExact = inputResetConfirm.value.trim() === "RESET";
-        btnExecuteReset.disabled = !(hasTarget && typedExact);
+        resetWarningText.style.display = hasTarget ? "block" : "none";
+        btnExecuteReset.disabled = isResetting || !(hasTarget && typedExact);
       }
 
       selectReset.addEventListener("change", validateResetButtonState);
       inputResetConfirm.addEventListener("input", validateResetButtonState);
 
       btnExecuteReset.addEventListener("click", async () => {
+        if (isResetting) return;
         const target = selectReset.value.trim();
         if (!target || inputResetConfirm.value.trim() !== "RESET") return;
+
+        const ketuaAuth = SigmaAuth.getSession("ketua");
+        if (!ketuaAuth) {
+          SigmaUtils.showToast("Sesi Ketua berakhir. Silakan masuk kembali.", "warn");
+          showKetuaLoginPanel();
+          return;
+        }
 
         const targetMap = {
           INFO_SARAN: ["Informasi", "KotakSaran"],
@@ -1638,41 +1707,43 @@
         const modulesToReset = targetMap[target];
         if (!modulesToReset) return;
 
+        isResetting = true;
         btnExecuteReset.disabled = true;
         btnExecuteReset.textContent = "Mereset Data...";
+        const completed = [];
 
         try {
-          const ketuaAuth = SigmaAuth.getSession("ketua");
           for (let i = 0; i < modulesToReset.length; i++) {
-            await SigmaSync.apiCall("savePengaturan", { resetModule: modulesToReset[i] }, ketuaAuth);
-            if (modulesToReset[i] !== "ALL") {
-              await SigmaDB.setSheet(modulesToReset[i], []);
+            const modName = modulesToReset[i];
+            await SigmaSync.apiCall("savePengaturan", { resetModule: modName }, ketuaAuth);
+            completed.push(modName);
+            if (modName !== "ALL") {
+              await SigmaDB.setSheet(modName, []);
+              await SigmaDB.deleteVersions([modName]);
             }
           }
 
           if (target === "ALL") {
-            const allSheets = [
-              "DataGuru", "Informasi", "KotakSaran", "LogKunjungan",
-              "Surat", "Notulensi", "DokumenUmum", "Keuangan",
-              "KasLog", "KasKodeUnik", "Presensi"
-            ];
-            for (let j = 0; j < allSheets.length; j++) {
-              await SigmaDB.setSheet(allSheets[j], []);
-            }
+            await SigmaDB.clearSheets(ALL_RESETTABLE_SHEETS);
+            await SigmaDB.deleteVersions(ALL_RESETTABLE_SHEETS.concat(["Pengaturan"]));
             dataGuruList = [];
             populateHakAksesForm();
+            await loadLauncherData(true);
+            populateLokasiForm();
           }
 
           selectReset.value = "";
           inputResetConfirm.value = "";
-          validateResetButtonState();
-
           SigmaUtils.playSound("success");
           SigmaUtils.showToast("Data modul terpilih berhasil direset.", "success");
         } catch (err) {
+          const partialNote = completed.length
+            ? ` (Sebagian sudah direset: ${completed.join(", ")})`
+            : "";
           SigmaUtils.playSound("error");
-          SigmaUtils.showToast(err.message || "Gagal mereset data.", "error");
+          SigmaUtils.showToast((err.message || "Gagal mereset data.") + partialNote, "error", 5000);
         } finally {
+          isResetting = false;
           btnExecuteReset.textContent = "Eksekusi Reset Data";
           validateResetButtonState();
         }
@@ -1683,7 +1754,7 @@
           const list = Array.isArray(rows) ? [...rows] : [];
           const nowIso = new Date().toISOString();
           Object.keys(updatedKeyValues).forEach((k) => {
-            const idx = list.findIndex((r) => String(r.key).trim() === k);
+            const idx = list.findIndex((r) => String((r && r.key) || "").trim() === k);
             if (idx >= 0) {
               list[idx] = { ...list[idx], value: updatedKeyValues[k], updated_at: nowIso };
             } else {
@@ -1695,12 +1766,25 @@
       }
 
       // ======================================================================
-      // INISIALISASI HALAMAN
+      // INISIALISASI HALAMAN (TANPA RACE CONDITION CACHE)
       // ======================================================================
       initSplashScreen();
       updateGreetingBoard();
-      setInterval(updateGreetingBoard, 1000);
-      loadLauncherData(false);
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          updateGreetingBoard();
+        }
+      }, 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          updateGreetingBoard();
+        }
+      });
+
+      (async function bootLauncher() {
+        await SigmaDB.clearSensitiveCache().catch(() => {});
+        await loadLauncherData(false);
+      })();
 
       document.getElementById("btn-pwa-install").addEventListener("click", () => {
         SigmaUtils.promptPWAInstall();
