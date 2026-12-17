@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="Portal SIGMA R-2 : Sistem Integrasi Guru Matematika Rayon 2 Kabupaten Pandeglang" />
+  <title>Portal Sigma | SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo-sigma-r2.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* ========================================================================
+     * PORTAL SIGMA STYLES (LOGIN GATE & 4 TAB PORTAL GURU)
+     * ======================================================================== */
+    .login-gate-wrap {
+      min-height: calc(100dvh - var(--header-height) - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .login-hero-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-hero-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    .code-pin-input {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.45em;
+      font-family: monospace;
+      padding: 12px;
+    }
+
+    /* Welcome Banner di Menu Home */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1B365D 0%, #24487A 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 18px 18px;
+      margin-bottom: 20px;
+      border: 1px solid var(--accent);
+    }
+
+    .welcome-title {
+      font-size: clamp(1.18rem, 3.8vw, 1.48rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .welcome-sub {
+      font-size: clamp(0.82rem, 2.5vw, 0.92rem);
+      color: #FBF3D5;
+      opacity: 0.94;
+    }
+
+    /* Thumbnail Informasi */
+    .info-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      flex-shrink: 0;
+    }
+
+    .info-modal-img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      margin-bottom: 14px;
+    }
+
+    .info-full-text {
+      white-space: pre-line;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    /* Tab Switcher Internal (Lunas / Belum Lunas) */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .segmented-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .segmented-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Leaderboard Top 5 */
+    .rank-medal {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .rank-medal.rank-1 {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1.5px solid #D4A017;
+    }
+
+    .rank-medal.rank-2 {
+      background: #F3F4F6;
+      color: #374151;
+      border: 1.5px solid #9CA3AF;
+    }
+
+    .rank-medal.rank-3 {
+      background: #FFEDD5;
+      color: #9A3412;
+      border: 1.5px solid #D97706;
+    }
+
+    .portal-pane {
+      display: none;
+    }
+
+    .portal-pane.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER SERAGAM SIGMA R-2
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-brand">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Logo SIGMA R-2" class="header-logo" />
+        <div class="header-titles">
+          <div class="header-title">SIGMA R-2</div>
+          <div class="header-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="sync-badge is-online" title="Status Sinkronisasi">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Online</span>
+        </span>
+        <button type="button" id="btn-portal-lock" class="btn-header-nav" style="display:none;" title="Kunci Portal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="./index.html" class="btn-header-nav" title="Kembali ke Beranda">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VIEW 1: LAYAR LOGIN PORTAL GURU
+       ====================================================================== -->
+  <main id="portal-login-screen" class="main-container no-bottom-nav">
+    <div class="login-gate-wrap">
+      <div class="login-hero-box">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Portal Sigma" class="login-hero-logo" />
+        <h1 class="h1">Portal Sigma</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Masuk menggunakan Nama Guru dan 4 Digit Kode Unik Kas</p>
+      </div>
+
+      <form id="form-portal-login" class="flat-panel" autocomplete="off">
+        <div class="form-group">
+          <label for="login-search-guru" class="form-label">Cari Cepat Nama Guru</label>
+          <input
+            type="search"
+            id="login-search-guru"
+            class="form-control"
+            placeholder="Ketik nama atau sekolah untuk menyaring..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="login-select-guru" class="form-label">Pilih Nama Guru</label>
+          <select id="login-select-guru" class="form-control" required>
+            <option value="">Memuat daftar guru...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="login-kode-unik" class="form-label">Kode Unik (4 Digit Angka)</label>
+          <input
+            type="password"
+            id="login-kode-unik"
+            class="form-control code-pin-input"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            placeholder="••••"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-submit-portal-login" class="btn btn-primary btn-block">
+          Masuk ke Portal Sigma
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: KONTEN UTAMA PORTAL GURU (4 MENU)
+       ====================================================================== -->
+  <main id="portal-app-screen" class="main-container" style="display:none;">
+
+    <!-- ====================================================================
+         MENU 1: HOME
+         ==================================================================== -->
+    <section id="pane-home" class="portal-pane active" aria-label="Menu Home">
+      <!-- Ucapan Selamat Datang -->
+      <div class="welcome-banner">
+        <div id="welcome-greeting-text" class="welcome-title">Selamat Datang, Bapak/Ibu Guru</div>
+        <div class="welcome-sub">di Portal SIGMA - Sistem Integrasi Guru Matematika</div>
+      </div>
+
+      <!-- Papan Informasi -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Papan Informasi</h2>
+          <span id="info-count-badge" class="badge badge-navy">0 Info</span>
+        </div>
+        <div id="portal-info-list" class="list-group">
+          <div style="padding:16px;">
+            <div class="skeleton skeleton-line medium"></div>
+            <div class="skeleton skeleton-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Penanggung Jawab Informasi (Sekretaris) -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Penanggung Jawab Informasi</h2>
+        </div>
+        <div id="pj-informasi-box" class="flat-panel-warm"></div>
+      </div>
+
+      <!-- Riwayat 10 Kunjungan Terbaru -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">10 Kunjungan Terbaru</h2>
+          <span class="badge badge-gold">Live Portal</span>
+        </div>
+        <div id="portal-kunjungan-list" class="list-group"></div>
+      </div>
+
+      <!-- Kotak Saran -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Kotak Saran</h2>
+        </div>
+        <form id="form-kotak-saran" class="flat-panel">
+          <div class="form-group">
+            <label for="input-pesan-saran" class="form-label">Sampaikan Masukan, Usulan Kegiatan, atau Aspirasi</label>
+            <textarea
+              id="input-pesan-saran"
+              class="form-control"
+              rows="3"
+              placeholder="Tulis saran atau masukan Anda untuk MGMP Matematika Rayon 2..."
+              required
+            ></textarea>
+          </div>
+          <button type="submit" id="btn-kirim-saran" class="btn btn-primary btn-block">
+            Kirim Saran
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MENU 2: DOKUMEN
+         ==================================================================== -->
+    <section id="pane-dokumen" class="portal-pane" aria-label="Menu Dokumen">
+      <div class="section-header">
+        <h2 class="h2">Dokumen &amp; Pustaka</h2>
+        <span id="dokumen-count-badge" class="badge badge-navy">0 Berkas</span>
+      </div>
+
+      <!-- 3 Filter Tab/Chip -->
+      <div class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-doc-filter="Perangkat Ajar">Perangkat Ajar</button>
+        <button type="button" class="chip" data-doc-filter="Bank Soal">Bank Soal</button>
+        <button type="button" class="chip" data-doc-filter="Arsip Kesekretariatan">Arsip Kesekretariatan</button>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-portal-dokumen"
+          class="form-control"
+          placeholder="Cari judul dokumen atau nomor surat..."
+        />
+      </div>
+
+      <div id="portal-dokumen-list" class="list-group section-block"></div>
+
+      <!-- Tim Penanggung Jawab Dokumen (Sekretaris & Pengurus Ruang Pustaka) -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Tim Penanggung Jawab</h2>
+        </div>
+        <div id="pj-dokumen-list" class="list-group"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MENU 3: KEUANGAN
+         ==================================================================== -->
+    <section id="pane-keuangan" class="portal-pane" aria-label="Menu Keuangan">
+      <div class="section-header">
+        <h2 class="h2">Transparansi Keuangan</h2>
+      </div>
+
+      <!-- 3 Angka Ringkasan Global -->
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-label">Total Pemasukan</div>
+          <div id="keu-total-masuk" class="stat-value text-success">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Pengeluaran</div>
+          <div id="keu-total-keluar" class="stat-value text-danger">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Saldo Kas Organisasi</div>
+          <div id="keu-saldo-akhir" class="stat-value">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- 10 Transaksi Terakhir -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">10 Transaksi Terakhir</h2>
+        </div>
+        <div id="portal-transaksi-list" class="list-group"></div>
+      </div>
+
+      <!-- Blok Status Uang Kas -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Status Uang Kas Anggota</h2>
+        </div>
+
+        <div class="flat-panel-warm" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div class="text-xs text-muted fw-semibold">Total Pemasukan Khusus Uang Kas</div>
+            <div id="kas-khusus-total" class="h2 text-success" style="margin-top:2px;">Rp 0</div>
+          </div>
+          <span id="kas-iuran-info" class="badge badge-gold">Rp 20.000/bln</span>
+        </div>
+
+        <div class="segmented-tabs">
+          <button type="button" class="segmented-btn active" data-kas-tab="lunas" id="tab-kas-lunas">
+            Lunas (0)
+          </button>
+          <button type="button" class="segmented-btn" data-kas-tab="belum" id="tab-kas-belum">
+            Belum Lunas (0)
+          </button>
+        </div>
+
+        <div id="portal-kas-status-list" class="list-group"></div>
+      </div>
+
+      <!-- Identitas Lengkap Bendahara -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Penanggung Jawab Keuangan</h2>
+        </div>
+        <div id="pj-bendahara-box" class="flat-panel-warm"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MENU 4: KEHADIRAN
+         ==================================================================== -->
+    <section id="pane-kehadiran" class="portal-pane" aria-label="Menu Kehadiran">
+      <!-- Leaderboard Top 5 Guru Terajin -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Top 5 Guru Terajin</h2>
+          <span class="badge badge-gold">Leaderboard</span>
+        </div>
+        <div id="portal-leaderboard-list" class="list-group"></div>
+      </div>
+
+      <!-- Rekap per Nama Kegiatan -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="h2">Rekap Kehadiran Kegiatan</h2>
+          <button type="button" id="btn-print-rekap-hadir" class="btn btn-primary btn-sm">
+            Cetak / Unduh PDF A4
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="select-rekap-kegiatan" class="form-label">Pilih Nama Kegiatan</label>
+          <select id="select-rekap-kegiatan" class="form-control"></select>
+        </div>
+
+        <div id="rekap-kegiatan-summary" class="stat-strip"></div>
+
+        <!-- Daftar Hadir -->
+        <div class="section-block">
+          <div class="fw-bold text-sm text-success" style="margin-bottom:6px;">Daftar Guru Hadir</div>
+          <div id="rekap-list-hadir" class="list-group"></div>
+        </div>
+
+        <!-- Daftar Izin -->
+        <div class="section-block">
+          <div class="fw-bold text-sm text-primary" style="margin-bottom:6px;">Daftar Guru Izin</div>
+          <div id="rekap-list-izin" class="list-group"></div>
+        </div>
+
+        <!-- Daftar Sakit -->
+        <div class="section-block">
+          <div class="fw-bold text-sm text-danger" style="margin-bottom:6px;">Daftar Guru Sakit</div>
+          <div id="rekap-list-sakit" class="list-group"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION BAR (4 MENU)
+       ====================================================================== -->
+  <nav id="portal-bottom-nav" class="bottom-nav" style="display:none;" aria-label="Navigasi Portal">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item active" data-nav-target="pane-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-nav-target="pane-dokumen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Dokumen</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-nav-target="pane-keuangan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+        <span>Keuangan</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-nav-target="pane-kehadiran">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <polyline points="16 11 18 13 22 9"></polyline>
+        </svg>
+        <span>Kehadiran</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MODAL DETAIL INFORMASI LENGKAP
+       ====================================================================== -->
+  <div id="modal-info-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-info-title" class="sheet-title">Detail Informasi</div>
+        <button type="button" id="btn-close-info-modal" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div id="modal-info-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/doc-engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const PORTAL_SHEETS = [
+        "Pengaturan",
+        "DataGuru",
+        "Informasi",
+        "LogKunjungan",
+        "DokumenUmum",
+        "Surat",
+        "Notulensi",
+        "Keuangan",
+        "KasLog",
+        "Presensi"
+      ];
+
+      let store = {
+        Pengaturan: [],
+        DataGuru: [],
+        Informasi: [],
+        LogKunjungan: [],
+        DokumenUmum: [],
+        Surat: [],
+        Notulensi: [],
+        Keuangan: [],
+        KasLog: [],
+        Presensi: []
+      };
+
+      let activeDocCategory = "Perangkat Ajar";
+      let activeKasTab = "lunas";
+      let selectedKegiatanRekap = "";
+
+      // ======================================================================
+      // HELPER UMUM
+      // ======================================================================
+      function isTruthyFlag(val) {
+        if (val === true || val === 1) return true;
+        const s = String(val || "").trim().toLowerCase();
+        return s === "true" || s === "1" || s === "ya" || s === "tampil" || s === "aktif";
+      }
+
+      function getSettingsMap() {
+        const map = {};
+        (store.Pengaturan || []).forEach((r) => {
+          if (r && r.key) {
+            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
+          }
+        });
+        return map;
+      }
+
+      function formatTanggalIndo(dateStr) {
+        if (!dateStr) return "-";
+        const raw = String(dateStr).trim();
+        // Jika format YYYY-MM-DD
+        const ymdMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+        if (ymdMatch) {
+          const bulanNama = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+          ];
+          const d = parseInt(ymdMatch[3], 10);
+          const mIdx = parseInt(ymdMatch[2], 10) - 1;
+          return `${d} ${bulanNama[mIdx] || ymdMatch[2]} ${ymdMatch[1]}`;
+        }
+        const dt = new Date(raw);
+        if (!isNaN(dt.getTime())) {
+          return SigmaUtils.formatWaktuWIB(dt, false).split(",")[0];
+        }
+        return raw;
+      }
+
+      function formatJamWibOnly(isoStr) {
+        if (!isoStr) return "-";
+        const dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return "-";
+        const parts = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(dt);
+        const map = {};
+        parts.forEach((p) => { map[p.type] = p.value; });
+        return `${map.hour}:${map.minute} WIB`;
+      }
+
+      function getDriveDownloadLink(fileId, fileUrl) {
+        const cleanId = String(fileId || "").trim();
+        if (cleanId) {
+          return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(cleanId)}`;
+        }
+        const cleanUrl = String(fileUrl || "").trim();
+        const matchDrive = /\/d\/([a-zA-Z0-9_-]+)/.exec(cleanUrl) || /[?&]id=([a-zA-Z0-9_-]+)/.exec(cleanUrl);
+        if (matchDrive && matchDrive[1]) {
+          return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(matchDrive[1])}`;
+        }
+        return cleanUrl;
+      }
+
+      function renderPejabatCard(guruObj, fallbackRoleLabel) {
+        if (!guruObj) {
+          return `<div class="text-sm text-muted">Data ${SigmaUtils.escapeHTML(fallbackRoleLabel)} belum terdaftar di DataGuru.</div>`;
+        }
+        return `
+          <div style="display:flex; flex-direction:column; gap:3px;">
+            <div class="fw-bold text-primary" style="font-size:0.96rem;">${SigmaUtils.escapeHTML(guruObj.nama || "-")}</div>
+            <div class="text-xs text-muted">NIP. ${SigmaUtils.escapeHTML(guruObj.nip || "-")}</div>
+            <div class="text-sm">${SigmaUtils.escapeHTML(guruObj.sekolah || "-")}</div>
+            <div style="margin-top:4px;">
+              <span class="badge badge-navy">${SigmaUtils.escapeHTML(guruObj.jabatan || fallbackRoleLabel)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // ======================================================================
+      // 1. AUTENTIKASI & LOCK STATE PORTAL
+      // ======================================================================
+      const loginScreen = document.getElementById("portal-login-screen");
+      const appScreen = document.getElementById("portal-app-screen");
+      const bottomNav = document.getElementById("portal-bottom-nav");
+      const btnLock = document.getElementById("btn-portal-lock");
+
+      function showLoginScreen() {
+        loginScreen.style.display = "block";
+        appScreen.style.display = "none";
+        bottomNav.style.display = "none";
+        btnLock.style.display = "none";
+        document.getElementById("login-kode-unik").value = "";
+      }
+
+      function showPortalApp(session) {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+        bottomNav.style.display = "block";
+        btnLock.style.display = "inline-flex";
+
+        const guru = (session && session.guru) || {};
+        const jk = String(guru.jk || "").trim().toUpperCase();
+        const sapaan = jk === "L" ? "Bapak" : jk === "P" ? "Ibu" : "Bapak/Ibu";
+        const namaGuru = guru.nama || "Guru";
+
+        document.getElementById("welcome-greeting-text").textContent =
+          `Selamat Datang, ${sapaan} ${namaGuru}`;
+
+        renderAllPortalSections();
+      }
+
+      // Auto-lock idle 5 menit
+      SigmaAuth.initIdleMonitor(() => {
+        showLoginScreen();
+      });
+
+      btnLock.addEventListener("click", () => {
+        SigmaAuth.clearSession("portal");
+        SigmaUtils.playSound("lock");
+        SigmaUtils.showToast("Portal Sigma dikunci.", "info");
+        showLoginScreen();
+      });
+
+      function populateLoginGuruSelect(keyword = "") {
+        const selectEl = document.getElementById("login-select-guru");
+        const prevSelected = selectEl.value;
+        const sorted = [...(store.DataGuru || [])].sort((a, b) =>
+          String(a.nama || "").localeCompare(String(b.nama || ""))
+        );
+
+        const q = keyword.trim().toLowerCase();
+        const filtered = q
+          ? sorted.filter(
+              (g) =>
+                String(g.nama || "").toLowerCase().includes(q) ||
+                String(g.sekolah || "").toLowerCase().includes(q)
+            )
+          : sorted;
+
+        if (!filtered.length) {
+          selectEl.innerHTML = `<option value="">-- Tidak ada nama guru ditemukan --</option>`;
+          return;
+        }
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Anda (${filtered.length} Guru) --</option>` +
+          filtered
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}">${SigmaUtils.escapeHTML(g.nama)} (${SigmaUtils.escapeHTML(g.sekolah || "-")})</option>`
+            )
+            .join("");
+
+        if (prevSelected && filtered.some((g) => String(g.id) === prevSelected)) {
+          selectEl.value = prevSelected;
+        }
+      }
+
+      document.getElementById("login-search-guru").addEventListener("input", (e) => {
+        populateLoginGuruSelect(e.target.value);
+      });
+
+      // Hanya izinkan 4 digit angka pada input kode unik
+      const kodeUnikInput = document.getElementById("login-kode-unik");
+      kodeUnikInput.addEventListener("input", () => {
+        kodeUnikInput.value = kodeUnikInput.value.replace(/\D/g, "").slice(0, 4);
+      });
+
+      document.getElementById("form-portal-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const guruId = document.getElementById("login-select-guru").value.trim();
+        const kode4 = kodeUnikInput.value.trim();
+
+        if (!guruId) {
+          SigmaUtils.showToast("Silakan pilih nama guru terlebih dahulu.", "warn");
+          return;
+        }
+        if (!/^\d{4}$/.test(kode4)) {
+          SigmaUtils.showToast("Masukkan 4 digit angka kode unik.", "warn");
+          return;
+        }
+
+        const btnSubmit = document.getElementById("btn-submit-portal-login");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memverifikasi...";
+
+        try {
+          const guruProfile = (store.DataGuru || []).find((g) => String(g.id).trim() === guruId) || {};
+          const res = await SigmaSync.apiCall("authVerify", {
+            role: "portal",
+            guru_id: guruId,
+            nama_guru: guruProfile.nama || "",
+            kode_4digit: kode4
+          });
+
+          const mergedGuru = {
+            ...guruProfile,
+            ...(res.data && res.data.guru ? res.data.guru : {})
+          };
+
+          const sessionObj = {
+            authenticated: true,
+            role: "portal",
+            token: res.data.token,
+            guru: mergedGuru
+          };
+
+          SigmaAuth.setSession("portal", sessionObj);
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast(`Selamat datang, ${mergedGuru.nama || "Guru"}!`, "success");
+
+          showPortalApp(sessionObj);
+          // Segarkan LogKunjungan agar kunjungan yang baru dicatat server langsung tampil
+          await SigmaSync.pullSheets(["LogKunjungan"], true);
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Kode unik tidak valid.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Masuk ke Portal Sigma";
+        }
+      });
+
+      // ======================================================================
+      // 2. NAVIGASI BOTTOM BAR (4 MENU)
+      // ======================================================================
+      document.querySelectorAll(".bottom-nav-item").forEach((navBtn) => {
+        navBtn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          const targetId = navBtn.getAttribute("data-nav-target");
+
+          document.querySelectorAll(".bottom-nav-item").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".portal-pane").forEach((p) => p.classList.remove("active"));
+
+          navBtn.classList.add("active");
+          const targetPane = document.getElementById(targetId);
+          if (targetPane) targetPane.classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // ======================================================================
+      // 3. MENU 1 — HOME (INFORMASI, PJ SEKRETARIS, 10 KUNJUNGAN, KOTAK SARAN)
+      // ======================================================================
+      function renderHomeMenu() {
+        // A. Papan Informasi (status === "tampil", terbaru di atas)
+        const tampilInfos = (store.Informasi || [])
+          .filter((item) => String(item.status || "").trim().toLowerCase() === "tampil")
+          .sort((a, b) => {
+            const ta = String(b.created_at || b.tanggal || "");
+            const tb = String(a.created_at || a.tanggal || "");
+            return ta.localeCompare(tb);
+          });
+
+        document.getElementById("info-count-badge").textContent = `${tampilInfos.length} Info`;
+        const infoListEl = document.getElementById("portal-info-list");
+
+        if (!tampilInfos.length) {
+          infoListEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Informasi Terbaru</div>
+              <div class="empty-state-desc">Pengumuman resmi MGMP akan tampil di papan ini.</div>
+            </div>
+          `;
+        } else {
+          infoListEl.innerHTML = tampilInfos
+            .map((info) => {
+              const hasImg = Boolean(String(info.gambar_url || "").trim());
+              const sumberBadge =
+                String(info.sumber || "").trim().toLowerCase() === "saran"
+                  ? `<span class="badge badge-gold">Aspirasi Guru</span>`
+                  : `<span class="badge badge-navy">Pengumuman</span>`;
+
+              return `
+                <div class="list-item list-item-clickable" data-open-info="${SigmaUtils.escapeHTML(info.id)}">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(info.judul || "Tanpa Judul")}</div>
+                    <div class="list-item-sub">${SigmaUtils.escapeHTML(info.ringkasan || "")}</div>
+                    <div class="list-item-meta">
+                      <span>${SigmaUtils.escapeHTML(formatTanggalIndo(info.tanggal || info.created_at))}</span>
+                      ${sumberBadge}
+                    </div>
+                  </div>
+                  ${
+                    hasImg
+                      ? `<img src="${SigmaUtils.escapeHTML(info.gambar_url)}" alt="Thumbnail" class="info-thumb" loading="lazy" />`
+                      : ""
+                  }
+                </div>
+              `;
+            })
+            .join("");
+
+          infoListEl.querySelectorAll("[data-open-info]").forEach((rowEl) => {
+            rowEl.addEventListener("click", () => {
+              const infoId = rowEl.getAttribute("data-open-info");
+              const found = tampilInfos.find((x) => String(x.id) === infoId);
+              if (found) openInfoDetailModal(found);
+            });
+          });
+        }
+
+        // B. Penanggung Jawab Informasi (Sekretaris dari DataGuru)
+        const sekretarisGuru = (store.DataGuru || []).find(
+          (g) => String(g.jabatan || "").trim().toLowerCase() === "sekretaris"
+        );
+        document.getElementById("pj-informasi-box").innerHTML = renderPejabatCard(
+          sekretarisGuru,
+          "Sekretaris MGMP"
+        );
+
+        // C. Riwayat 10 Kunjungan Terbaru
+        const recentVisits = [...(store.LogKunjungan || [])]
+          .sort((a, b) => String(b.waktu_iso || "").localeCompare(String(a.waktu_iso || "")))
+          .slice(0, 10);
+
+        const kunjunganEl = document.getElementById("portal-kunjungan-list");
+        if (!recentVisits.length) {
+          kunjunganEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Riwayat Kunjungan</div>
+              <div class="empty-state-desc">Aktivitas masuk anggota tercatat otomatis di sini.</div>
+            </div>
+          `;
+        } else {
+          kunjunganEl.innerHTML = recentVisits
+            .map(
+              (log, idx) => `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${idx + 1}. ${SigmaUtils.escapeHTML(log.nama_guru || "-")}</div>
+                    <div class="list-item-sub">${SigmaUtils.escapeHTML(log.sekolah || "-")}</div>
+                  </div>
+                  <div class="list-item-actions">
+                    <span class="text-xs text-muted">${SigmaUtils.escapeHTML(SigmaUtils.formatWaktuWIB(log.waktu_iso, false))}</span>
+                  </div>
+                </div>
+              `
+            )
+            .join("");
+        }
+      }
+
+      // Modal Detail Informasi Lengkap
+      const modalInfoDetail = document.getElementById("modal-info-detail");
+      document.getElementById("btn-close-info-modal").addEventListener("click", () => {
+        modalInfoDetail.classList.remove("open");
+      });
+      modalInfoDetail.addEventListener("click", (e) => {
+        if (e.target === modalInfoDetail) modalInfoDetail.classList.remove("open");
+      });
+
+      function openInfoDetailModal(info) {
+        SigmaUtils.playSound("click");
+        document.getElementById("modal-info-title").textContent = info.judul || "Detail Informasi";
+        const hasImg = Boolean(String(info.gambar_url || "").trim());
+        const mentionText = String(info.mention_guru || "").trim();
+        const balasanText = String(info.balasan || "").trim();
+
+        document.getElementById("modal-info-body").innerHTML = `
+          <div class="text-xs text-muted" style="margin-bottom:10px;">
+            Dipublikasikan: ${SigmaUtils.escapeHTML(formatTanggalIndo(info.tanggal || info.created_at))}
+            ${mentionText ? ` &bull; Terkait: <strong>${SigmaUtils.escapeHTML(mentionText)}</strong>` : ""}
+          </div>
+          ${
+            hasImg
+              ? `<img src="${SigmaUtils.escapeHTML(info.gambar_url)}" alt="${SigmaUtils.escapeHTML(info.judul || "Gambar Informasi")}" class="info-modal-img" />`
+              : ""
+          }
+          <div class="info-full-text">${SigmaUtils.escapeHTML(info.isi_lengkap || info.ringkasan || "")}</div>
+          ${
+            balasanText
+              ? `
+                <div class="flat-panel-warm" style="margin-top:14px;">
+                  <div class="text-xs fw-bold text-primary" style="margin-bottom:4px;">Tanggapan Pengurus:</div>
+                  <div class="text-sm">${SigmaUtils.escapeHTML(balasanText)}</div>
+                </div>
+              `
+              : ""
+          }
+        `;
+        modalInfoDetail.classList.add("open");
+      }
+
+      // Kirim Kotak Saran (Optimistic UI)
+      document.getElementById("form-kotak-saran").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById("input-pesan-saran");
+        const pesan = inputEl.value.trim();
+        if (!pesan) return;
+
+        const session = SigmaAuth.getSession("portal");
+        if (!session || !session.guru) {
+          SigmaUtils.showToast("Sesi habis, silakan masuk kembali.", "error");
+          showLoginScreen();
+          return;
+        }
+
+        const btnSubmit = document.getElementById("btn-kirim-saran");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Mengirim...";
+
+        const newSaran = {
+          id: SigmaUtils.uid("SRN"),
+          tanggal: SigmaUtils.getTodayYMD(),
+          guru_id: session.guru.id,
+          nama_guru: session.guru.nama,
+          pesan: pesan,
+          status: "baru",
+          balasan: "",
+          dipublikasi_info_id: ""
+        };
+
+        try {
+          await SigmaSync.enqueueAndSync(
+            "upsertRow",
+            { sheet: "KotakSaran", row: newSaran, insertOnly: true },
+            async (db) => {
+              await db.patchSheet("KotakSaran", (rows) => [newSaran, ...(rows || [])]);
+            }
+          );
+
+          inputEl.value = "";
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Terima kasih! Saran Anda berhasil dikirim ke Sekretaris.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal mengirim saran.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Kirim Saran";
+        }
+      });
+
+      // ======================================================================
+      // 4. MENU 2 — DOKUMEN (PERANGKAT AJAR, BANK SOAL, ARSIP KESEKRETARIATAN)
+      // ======================================================================
+      function buildPortalDokumenItems() {
+        const items = [];
+
+        // 1. Dari DokumenUmum (tampil_portal === true)
+        (store.DokumenUmum || []).forEach((doc) => {
+          if (!isTruthyFlag(doc.tampil_portal)) return;
+          const kat = String(doc.kategori || "Lainnya").trim();
+          let group = "Arsip Kesekretariatan";
+          if (kat === "Perangkat Ajar") group = "Perangkat Ajar";
+          else if (kat === "Bank Soal") group = "Bank Soal";
+
+          const downloadHref = isTruthyFlag(doc.is_link)
+            ? String(doc.file_url || "").trim()
+            : getDriveDownloadLink(doc.file_id, doc.file_url);
+
+          items.push({
+            id: doc.id,
+            group,
+            badge: kat,
+            title: doc.judul || "Dokumen Tanpa Judul",
+            subtitle: doc.deskripsi || "",
+            date: doc.created_at || "",
+            format: doc.format_file || (isTruthyFlag(doc.is_link) ? "Tautan" : "Berkas"),
+            downloadUrl: downloadHref,
+            isExternalLink: isTruthyFlag(doc.is_link),
+            printableType: null,
+            rawRecord: doc
+          });
+        });
+
+        // 2. Dari Surat (tampil_portal === true) -> Arsip Kesekretariatan
+        (store.Surat || []).forEach((srt) => {
+          if (!isTruthyFlag(srt.tampil_portal)) return;
+          const jenisLabel =
+            String(srt.jenis || "").toLowerCase() === "masuk" ? "Surat Masuk" : "Surat Keluar";
+          const downloadHref = getDriveDownloadLink(srt.file_id, srt.file_url);
+
+          items.push({
+            id: srt.id,
+            group: "Arsip Kesekretariatan",
+            badge: jenisLabel,
+            title: `${srt.perihal || "Surat"} (${srt.nomor_surat || "-"})`,
+            subtitle: srt.tujuan ? `Tujuan/Asal: ${srt.tujuan}` : "",
+            date: srt.tanggal || srt.created_at || "",
+            format: downloadHref ? "File Surat" : "Dokumen Digital",
+            downloadUrl: downloadHref,
+            isExternalLink: false,
+            printableType: !downloadHref && srt.isi_html ? "surat" : null,
+            rawRecord: srt
+          });
+        });
+
+        // 3. Dari Notulensi (tampil_portal === true) -> Arsip Kesekretariatan
+        (store.Notulensi || []).forEach((notul) => {
+          if (!isTruthyFlag(notul.tampil_portal)) return;
+          const downloadHref = getDriveDownloadLink(notul.file_id, notul.file_url);
+
+          items.push({
+            id: notul.id,
+            group: "Arsip Kesekretariatan",
+            badge: "Notulensi",
+            title: notul.nama_kegiatan || "Notulensi Kegiatan",
+            subtitle: notul.ringkasan || (notul.tempat ? `Tempat: ${notul.tempat}` : ""),
+            date: notul.tanggal || notul.created_at || "",
+            format: downloadHref ? "File Notulensi" : "Catatan Digital",
+            downloadUrl: downloadHref,
+            isExternalLink: false,
+            printableType: !downloadHref && (notul.isi_catatan || notul.ringkasan) ? "notulensi" : null,
+            rawRecord: notul
+          });
+        });
+
+        return items.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      }
+
+      function renderDokumenMenu() {
+        const keyword = document.getElementById("search-portal-dokumen").value.trim().toLowerCase();
+        const allItems = buildPortalDokumenItems();
+
+        const filtered = allItems.filter((item) => {
+          if (item.group !== activeDocCategory) return false;
+          if (!keyword) return true;
+          return (
+            String(item.title || "").toLowerCase().includes(keyword) ||
+            String(item.subtitle || "").toLowerCase().includes(keyword) ||
+            String(item.badge || "").toLowerCase().includes(keyword)
+          );
+        });
+
+        document.getElementById("dokumen-count-badge").textContent = `${filtered.length} Berkas`;
+        const listEl = document.getElementById("portal-dokumen-list");
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Dokumen di Kategori Ini</div>
+              <div class="empty-state-desc">Dokumen publik yang dibagikan pengurus akan tampil di sini.</div>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = filtered
+            .map((item, idx) => {
+              let actionBtn = "";
+              if (item.downloadUrl) {
+                const btnLabel = item.isExternalLink ? "Buka Tautan" : "Unduh";
+                actionBtn = `
+                  <a href="${SigmaUtils.escapeHTML(item.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                    ${btnLabel}
+                  </a>
+                `;
+              } else if (item.printableType) {
+                actionBtn = `
+                  <button type="button" class="btn btn-outline btn-sm" data-print-doc-idx="${idx}">
+                    Unduh PDF
+                  </button>
+                `;
+              }
+
+              return `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(item.title)}</div>
+                    ${item.subtitle ? `<div class="list-item-sub">${SigmaUtils.escapeHTML(item.subtitle)}</div>` : ""}
+                    <div class="list-item-meta">
+                      <span class="badge badge-navy">${SigmaUtils.escapeHTML(item.badge)}</span>
+                      <span>${SigmaUtils.escapeHTML(formatTanggalIndo(item.date))}</span>
+                    </div>
+                  </div>
+                  <div class="list-item-actions">
+                    ${actionBtn}
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          listEl.querySelectorAll("[data-print-doc-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = Number(btn.getAttribute("data-print-doc-idx"));
+              const item = filtered[idx];
+              if (!item) return;
+              if (item.printableType === "surat") {
+                const s = item.rawRecord;
+                const html = `
+                  <p><strong>Nomor:</strong> ${SigmaUtils.escapeHTML(s.nomor_surat || "-")}<br/>
+                  <strong>Tanggal:</strong> ${SigmaUtils.escapeHTML(formatTanggalIndo(s.tanggal))}<br/>
+                  <strong>Perihal:</strong> ${SigmaUtils.escapeHTML(s.perihal || "-")}<br/>
+                  <strong>Kepada/Tujuan:</strong> ${SigmaUtils.escapeHTML(s.tujuan || "-")}</p>
+                  <div style="margin-top:12px;">${s.isi_html || ""}</div>
+                `;
+                DocEngine.printA4PDF(s.perihal || "Surat Resmi", html, "sekretaris", `Surat-${s.nomor_surat || "MGMP"}.pdf`);
+              } else if (item.printableType === "notulensi") {
+                const n = item.rawRecord;
+                const html = `
+                  <p><strong>Kegiatan:</strong> ${SigmaUtils.escapeHTML(n.nama_kegiatan || "-")}<br/>
+                  <strong>Tanggal:</strong> ${SigmaUtils.escapeHTML(formatTanggalIndo(n.tanggal))}<br/>
+                  <strong>Tempat:</strong> ${SigmaUtils.escapeHTML(n.tempat || "-")}</p>
+                  <div style="margin-top:12px; white-space:pre-line;">${SigmaUtils.escapeHTML(n.isi_catatan || n.ringkasan || "")}</div>
+                `;
+                DocEngine.printA4PDF("NOTULENSI KEGIATAN", html, "sekretaris", `Notulensi-${n.nama_kegiatan || "MGMP"}.pdf`);
+              }
+            });
+          });
+        }
+
+        // Tim Penanggung Jawab (Sekretaris & Pengurus Ruang Pustaka)
+        const settings = getSettingsMap();
+        let pustakaAccess = [];
+        try {
+          const parsed = JSON.parse(settings.akses_pustaka || "[]");
+          if (Array.isArray(parsed)) pustakaAccess = parsed.map((x) => String(x).trim().toLowerCase());
+        } catch (_) {
+          pustakaAccess = [];
+        }
+
+        const pjTeam = (store.DataGuru || []).filter((g) => {
+          const jab = String(g.jabatan || "").trim().toLowerCase();
+          const gId = String(g.id || "").trim().toLowerCase();
+          const gNama = String(g.nama || "").trim().toLowerCase();
+          return (
+            jab === "sekretaris" ||
+            jab === "pengurus" ||
+            pustakaAccess.includes(gId) ||
+            pustakaAccess.includes(gNama)
+          );
+        });
+
+        const pjListEl = document.getElementById("pj-dokumen-list");
+        if (!pjTeam.length) {
+          pjListEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-desc">Data tim penanggung jawab belum diatur.</div>
+            </div>
+          `;
+        } else {
+          pjListEl.innerHTML = pjTeam
+            .map(
+              (g) => `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(g.nama || "-")}</div>
+                    <div class="list-item-sub">NIP. ${SigmaUtils.escapeHTML(g.nip || "-")} &bull; ${SigmaUtils.escapeHTML(g.sekolah || "-")}</div>
+                  </div>
+                  <div class="list-item-actions">
+                    <span class="badge badge-navy">${SigmaUtils.escapeHTML(g.jabatan || "Pengurus")}</span>
+                  </div>
+                </div>
+              `
+            )
+            .join("");
+        }
+      }
+
+      document.querySelectorAll("[data-doc-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          document.querySelectorAll("[data-doc-filter]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeDocCategory = chip.getAttribute("data-doc-filter");
+          renderDokumenMenu();
+        });
+      });
+
+      document.getElementById("search-portal-dokumen").addEventListener("input", renderDokumenMenu);
+
+      // ======================================================================
+      // 5. MENU 3 — KEUANGAN (SALDO GLOBAL, 10 TRANSAKSI, STATUS KAS)
+      // ======================================================================
+      function renderKeuanganMenu() {
+        const allTrx = store.Keuangan || [];
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        let totalKasKhusus = 0;
+
+        allTrx.forEach((trx) => {
+          const nom = Number(trx.nominal || 0);
+          const tipe = String(trx.tipe || "").trim().toLowerCase();
+          const kat = String(trx.kategori || "").trim().toLowerCase();
+          if (tipe === "masuk") {
+            totalMasuk += nom;
+            if (kat === "uang kas" || String(trx.ref_kas_id || "").trim() !== "") {
+              totalKasKhusus += nom;
+            }
+          } else if (tipe === "keluar") {
+            totalKeluar += nom;
+          }
+        });
+
+        const saldoAkhir = totalMasuk - totalKeluar;
+
+        document.getElementById("keu-total-masuk").textContent = SigmaUtils.formatRupiah(totalMasuk);
+        document.getElementById("keu-total-keluar").textContent = SigmaUtils.formatRupiah(totalKeluar);
+        document.getElementById("keu-saldo-akhir").textContent = SigmaUtils.formatRupiah(saldoAkhir);
+        document.getElementById("kas-khusus-total").textContent = SigmaUtils.formatRupiah(totalKasKhusus);
+
+        const settings = getSettingsMap();
+        const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+        document.getElementById("kas-iuran-info").textContent = `${SigmaUtils.formatRupiah(iuranPerBulan)}/bln`;
+
+        // 10 Transaksi Terakhir
+        const recentTrx = [...allTrx]
+          .sort((a, b) =>
+            String(b.tanggal_iso || b.created_at || "").localeCompare(
+              String(a.tanggal_iso || a.created_at || "")
+            )
+          )
+          .slice(0, 10);
+
+        const trxListEl = document.getElementById("portal-transaksi-list");
+        if (!recentTrx.length) {
+          trxListEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Transaksi Keuangan</div>
+              <div class="empty-state-desc">Catatan pemasukan dan pengeluaran akan muncul di sini.</div>
+            </div>
+          `;
+        } else {
+          trxListEl.innerHTML = recentTrx
+            .map((trx) => {
+              const isMasuk = String(trx.tipe || "").trim().toLowerCase() === "masuk";
+              const sign = isMasuk ? "+" : "-";
+              const colorClass = isMasuk ? "text-success" : "text-danger";
+
+              return `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(trx.keterangan || trx.kategori || "Transaksi")}</div>
+                    <div class="list-item-meta">
+                      <span class="badge ${isMasuk ? "badge-success" : "badge-danger"}">${SigmaUtils.escapeHTML(trx.kategori || (isMasuk ? "Masuk" : "Keluar"))}</span>
+                      <span>${SigmaUtils.escapeHTML(formatTanggalIndo(trx.tanggal_iso || trx.created_at))}</span>
+                    </div>
+                  </div>
+                  <div class="list-item-actions">
+                    <span class="fw-bold ${colorClass}" style="font-size:0.9rem;">
+                      ${sign} ${SigmaUtils.formatRupiah(trx.nominal)}
+                    </span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        // Status Uang Kas Anggota (Lunas vs Belum Lunas)
+        const sortedGuru = [...(store.DataGuru || [])].sort((a, b) =>
+          String(a.nama || "").localeCompare(String(b.nama || ""))
+        );
+
+        const lunasList = [];
+        const belumList = [];
+
+        sortedGuru.forEach((g) => {
+          const statusKas = SigmaUtils.hitungStatusKasGuru(g.id, store.KasLog, store.Pengaturan);
+          if (statusKas.isLunas) {
+            lunasList.push({ guru: g, statusKas });
+          } else {
+            belumList.push({ guru: g, statusKas });
+          }
+        });
+
+        document.getElementById("tab-kas-lunas").textContent = `Lunas (${lunasList.length})`;
+        document.getElementById("tab-kas-belum").textContent = `Belum Lunas (${belumList.length})`;
+
+        const kasStatusEl = document.getElementById("portal-kas-status-list");
+        const activeList = activeKasTab === "lunas" ? lunasList : belumList;
+
+        if (!activeList.length) {
+          kasStatusEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">${activeKasTab === "lunas" ? "Belum Ada Anggota Lunas" : "Seluruh Anggota Sudah Lunas"}</div>
+              <div class="empty-state-desc">Periode perhitungan mulai ${SigmaUtils.escapeHTML(SigmaUtils.formatBulanIndo(settings.kas_mulai_bulan || SigmaUtils.getCurrentYM()))}.</div>
+            </div>
+          `;
+        } else {
+          kasStatusEl.innerHTML = activeList
+            .map(({ guru, statusKas }) => {
+              if (activeKasTab === "lunas") {
+                return `
+                  <div class="list-item">
+                    <div class="list-item-body">
+                      <div class="list-item-title">${SigmaUtils.escapeHTML(guru.nama || "-")}</div>
+                      <div class="list-item-sub">${SigmaUtils.escapeHTML(guru.sekolah || "-")}</div>
+                    </div>
+                    <div class="list-item-actions">
+                      <span class="badge badge-success">Lunas</span>
+                    </div>
+                  </div>
+                `;
+              }
+
+              const bulanNames = statusKas.unpaidMonths
+                .map((ym) => SigmaUtils.formatBulanIndo(ym))
+                .join(", ");
+
+              return `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(guru.nama || "-")}</div>
+                    <div class="list-item-sub">${SigmaUtils.escapeHTML(guru.sekolah || "-")}</div>
+                    <div class="list-item-meta text-danger">
+                      Tunggakan ${statusKas.jumlahBulanTunggakan} bln: ${SigmaUtils.escapeHTML(bulanNames)}
+                    </div>
+                  </div>
+                  <div class="list-item-actions">
+                    <span class="badge badge-danger">${SigmaUtils.formatRupiah(statusKas.totalTunggakan)}</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        // Identitas Lengkap Bendahara
+        const bendaharaGuru = (store.DataGuru || []).find(
+          (g) => String(g.jabatan || "").trim().toLowerCase() === "bendahara"
+        );
+        document.getElementById("pj-bendahara-box").innerHTML = renderPejabatCard(
+          bendaharaGuru,
+          "Bendahara MGMP"
+        );
+      }
+
+      document.querySelectorAll("[data-kas-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          document.querySelectorAll("[data-kas-tab]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeKasTab = btn.getAttribute("data-kas-tab");
+          renderKeuanganMenu();
+        });
+      });
+
+      // ======================================================================
+      // 6. MENU 4 — KEHADIRAN (LEADERBOARD TOP 5 & REKAP KEGIATAN + PDF A4)
+      // ======================================================================
+      function computeLeaderboardTop5() {
+        const guruMap = {};
+        (store.DataGuru || []).forEach((g) => {
+          const jab = String(g.jabatan || "").trim().toLowerCase();
+          // KECUALI jabatan "Ketua"
+          if (jab === "ketua") return;
+          const gId = String(g.id || "").trim();
+          if (!gId) return;
+          guruMap[gId] = {
+            guru_id: gId,
+            nama: g.nama || "-",
+            sekolah: g.sekolah || "-",
+            days: {}
+          };
+        });
+
+        (store.Presensi || []).forEach((row) => {
+          if (String(row.status || "").trim() !== "Hadir") return;
+          const gId = String(row.guru_id || "").trim();
+          if (!guruMap[gId]) return;
+
+          const dayKey = String(row.tanggal_ymd || "").trim() || "UNKNOWN";
+          if (!guruMap[gId].days[dayKey]) {
+            guruMap[gId].days[dayKey] = { datangMs: null, pulangMs: null };
+          }
+
+          const jenis = String(row.jenis_hadir || "").trim();
+          const ts = new Date(row.waktu_iso || "").getTime();
+          const validTs = !isNaN(ts) ? ts : null;
+
+          if (jenis === "Datang") {
+            if (
+              validTs !== null &&
+              (guruMap[gId].days[dayKey].datangMs === null || validTs < guruMap[gId].days[dayKey].datangMs)
+            ) {
+              guruMap[gId].days[dayKey].datangMs = validTs;
+            } else if (guruMap[gId].days[dayKey].datangMs === null) {
+              guruMap[gId].days[dayKey].datangMs = 0;
+            }
+          } else if (jenis === "Pulang") {
+            if (
+              validTs !== null &&
+              (guruMap[gId].days[dayKey].pulangMs === null || validTs > guruMap[gId].days[dayKey].pulangMs)
+            ) {
+              guruMap[gId].days[dayKey].pulangMs = validTs;
+            } else if (guruMap[gId].days[dayKey].pulangMs === null) {
+              guruMap[gId].days[dayKey].pulangMs = 0;
+            }
+          }
+        });
+
+        const rankings = Object.values(guruMap).map((entry) => {
+          const dayKeys = Object.keys(entry.days);
+          let totalHadir = 0;
+          let totalDurasiMenit = 0;
+
+          dayKeys.forEach((dKey) => {
+            const d = entry.days[dKey];
+            const hasDatang = d.datangMs !== null;
+            const hasPulang = d.pulangMs !== null;
+
+            if (!hasDatang && !hasPulang) return;
+            totalHadir += 1;
+
+            if (hasDatang && hasPulang) {
+              if (d.datangMs > 0 && d.pulangMs > 0) {
+                const diffMenit = Math.max(1, Math.round((d.pulangMs - d.datangMs) / 60000));
+                totalDurasiMenit += diffMenit;
+              } else {
+                totalDurasiMenit += 60;
+              }
+            } else if (hasDatang && !hasPulang) {
+              // Hanya Datang = 1 kehadiran (dianggap pulang +1 jam dari waktu datang)
+              totalDurasiMenit += 60;
+            } else if (!hasDatang && hasPulang) {
+              // Hanya Pulang = 1 kehadiran (dianggap datang -1 jam dari waktu pulang)
+              totalDurasiMenit += 60;
+            }
+          });
+
+          return {
+            guru_id: entry.guru_id,
+            nama: entry.nama,
+            sekolah: entry.sekolah,
+            totalHadir,
+            totalDurasiMenit
+          };
+        });
+
+        rankings.sort((a, b) => {
+          if (b.totalHadir !== a.totalHadir) return b.totalHadir - a.totalHadir;
+          if (b.totalDurasiMenit !== a.totalDurasiMenit) return b.totalDurasiMenit - a.totalDurasiMenit;
+          return String(a.nama).localeCompare(String(b.nama));
+        });
+
+        return rankings.filter((r) => r.totalHadir > 0).slice(0, 5);
+      }
+
+      function formatDurasiMenit(totalMenit) {
+        const m = Math.max(0, Math.round(Number(totalMenit || 0)));
+        const jam = Math.floor(m / 60);
+        const sisaMenit = m % 60;
+        if (jam > 0 && sisaMenit > 0) return `${jam} jam ${sisaMenit} mnt`;
+        if (jam > 0) return `${jam} jam`;
+        return `${sisaMenit} menit`;
+      }
+
+      function buildRekapForKegiatan(namaKegiatan) {
+        const rows = (store.Presensi || []).filter(
+          (r) => String(r.kegiatan || "").trim() === String(namaKegiatan || "").trim()
+        );
+
+        const hadirMap = {};
+        const izinList = [];
+        const sakitList = [];
+
+        rows.forEach((r) => {
+          const st = String(r.status || "").trim();
+          const gId = String(r.guru_id || "").trim();
+          const guruProfile = (store.DataGuru || []).find((g) => String(g.id).trim() === gId);
+          const sekolah = guruProfile ? guruProfile.sekolah : "";
+
+          if (st === "Hadir") {
+            if (!hadirMap[gId]) {
+              hadirMap[gId] = {
+                guru_id: gId,
+                nama_guru: r.nama_guru || (guruProfile ? guruProfile.nama : "-"),
+                sekolah: sekolah || "-",
+                tanggal_ymd: r.tanggal_ymd || "",
+                jam_datang: "-",
+                jam_pulang: "-",
+                datang_iso: "",
+                pulang_iso: ""
+              };
+            }
+            const jenis = String(r.jenis_hadir || "").trim();
+            if (jenis === "Datang") {
+              hadirMap[gId].jam_datang = formatJamWibOnly(r.waktu_iso);
+              hadirMap[gId].datang_iso = r.waktu_iso || "";
+            } else if (jenis === "Pulang") {
+              hadirMap[gId].jam_pulang = formatJamWibOnly(r.waktu_iso);
+              hadirMap[gId].pulang_iso = r.waktu_iso || "";
+            }
+          } else if (st === "Izin") {
+            izinList.push({
+              guru_id: gId,
+              nama_guru: r.nama_guru || (guruProfile ? guruProfile.nama : "-"),
+              sekolah: sekolah || "-",
+              tanggal_ymd: r.tanggal_ymd || "",
+              keterangan: r.keterangan || "-"
+            });
+          } else if (st === "Sakit") {
+            sakitList.push({
+              guru_id: gId,
+              nama_guru: r.nama_guru || (guruProfile ? guruProfile.nama : "-"),
+              sekolah: sekolah || "-",
+              tanggal_ymd: r.tanggal_ymd || "",
+              keterangan: r.keterangan || "-"
+            });
+          }
+        });
+
+        const hadirList = Object.values(hadirMap).sort((a, b) =>
+          String(a.nama_guru).localeCompare(String(b.nama_guru))
+        );
+        izinList.sort((a, b) => String(a.nama_guru).localeCompare(String(b.nama_guru)));
+        sakitList.sort((a, b) => String(a.nama_guru).localeCompare(String(b.nama_guru)));
+
+        return { hadirList, izinList, sakitList };
+      }
+
+      function renderKehadiranMenu() {
+        // 1. Leaderboard Top 5
+        const top5 = computeLeaderboardTop5();
+        const lbEl = document.getElementById("portal-leaderboard-list");
+
+        if (!top5.length) {
+          lbEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Data Kehadiran</div>
+              <div class="empty-state-desc">Peringkat 5 guru terajin muncul otomatis dari rekap presensi.</div>
+            </div>
+          `;
+        } else {
+          lbEl.innerHTML = top5
+            .map((item, idx) => {
+              const rank = idx + 1;
+              const medalClass = rank <= 3 ? `rank-${rank}` : "";
+              return `
+                <div class="list-item" style="align-items:center;">
+                  <span class="rank-medal ${medalClass}">${rank}</span>
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(item.nama)}</div>
+                    <div class="list-item-sub">${SigmaUtils.escapeHTML(item.sekolah)}</div>
+                    <div class="list-item-meta">Total durasi: ${SigmaUtils.escapeHTML(formatDurasiMenit(item.totalDurasiMenit))}</div>
+                  </div>
+                  <div class="list-item-actions">
+                    <span class="badge badge-navy">${item.totalHadir}x Hadir</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        // 2. Dropdown Nama Kegiatan
+        const settings = getSettingsMap();
+        const kegiatanSet = new Set();
+        if (settings.kegiatan_aktif) {
+          kegiatanSet.add(settings.kegiatan_aktif.trim());
+        }
+        (store.Presensi || []).forEach((r) => {
+          const k = String(r.kegiatan || "").trim();
+          if (k) kegiatanSet.add(k);
+        });
+
+        const kegiatanOptions = Array.from(kegiatanSet);
+        const selectEl = document.getElementById("select-rekap-kegiatan");
+
+        if (!kegiatanOptions.length) {
+          selectEl.innerHTML = `<option value="">-- Belum Ada Kegiatan --</option>`;
+          selectedKegiatanRekap = "";
+        } else {
+          if (!selectedKegiatanRekap || !kegiatanOptions.includes(selectedKegiatanRekap)) {
+            selectedKegiatanRekap = settings.kegiatan_aktif && kegiatanOptions.includes(settings.kegiatan_aktif.trim())
+              ? settings.kegiatan_aktif.trim()
+              : kegiatanOptions[0];
+          }
+          selectEl.innerHTML = kegiatanOptions
+            .map(
+              (k) =>
+                `<option value="${SigmaUtils.escapeHTML(k)}" ${k === selectedKegiatanRekap ? "selected" : ""}>${SigmaUtils.escapeHTML(k)}</option>`
+            )
+            .join("");
+        }
+
+        // 3. Render Rincian Hadir, Izin, Sakit per Kegiatan
+        const { hadirList, izinList, sakitList } = buildRekapForKegiatan(selectedKegiatanRekap);
+
+        document.getElementById("rekap-kegiatan-summary").innerHTML = `
+          <div class="stat-box">
+            <div class="stat-label">Hadir</div>
+            <div class="stat-value text-success">${hadirList.length}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Izin</div>
+            <div class="stat-value text-primary">${izinList.length}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Sakit</div>
+            <div class="stat-value text-danger">${sakitList.length}</div>
+          </div>
+        `;
+
+        const hadirEl = document.getElementById("rekap-list-hadir");
+        hadirEl.innerHTML = hadirList.length
+          ? hadirList
+              .map(
+                (h, idx) => `
+                  <div class="list-item">
+                    <div class="list-item-body">
+                      <div class="list-item-title">${idx + 1}. ${SigmaUtils.escapeHTML(h.nama_guru)}</div>
+                      <div class="list-item-sub">${SigmaUtils.escapeHTML(h.sekolah)}</div>
+                      <div class="list-item-meta">
+                        <span class="badge badge-success">Datang: ${SigmaUtils.escapeHTML(h.jam_datang)}</span>
+                        <span class="badge badge-navy">Pulang: ${SigmaUtils.escapeHTML(h.jam_pulang)}</span>
+                      </div>
+                    </div>
+                  </div>
+                `
+              )
+              .join("")
+          : `<div class="empty-state"><div class="empty-state-desc">Belum ada guru yang tercatat Hadir pada kegiatan ini.</div></div>`;
+
+        const izinEl = document.getElementById("rekap-list-izin");
+        izinEl.innerHTML = izinList.length
+          ? izinList
+              .map(
+                (iz, idx) => `
+                  <div class="list-item">
+                    <div class="list-item-body">
+                      <div class="list-item-title">${idx + 1}. ${SigmaUtils.escapeHTML(iz.nama_guru)}</div>
+                      <div class="list-item-sub">${SigmaUtils.escapeHTML(iz.sekolah)}</div>
+                      <div class="list-item-meta">Keterangan: ${SigmaUtils.escapeHTML(iz.keterangan)}</div>
+                    </div>
+                    <div class="list-item-actions"><span class="badge badge-navy">Izin</span></div>
+                  </div>
+                `
+              )
+              .join("")
+          : `<div class="empty-state"><div class="empty-state-desc">Tidak ada guru berstatus Izin.</div></div>`;
+
+        const sakitEl = document.getElementById("rekap-list-sakit");
+        sakitEl.innerHTML = sakitList.length
+          ? sakitList
+              .map(
+                (sk, idx) => `
+                  <div class="list-item">
+                    <div class="list-item-body">
+                      <div class="list-item-title">${idx + 1}. ${SigmaUtils.escapeHTML(sk.nama_guru)}</div>
+                      <div class="list-item-sub">${SigmaUtils.escapeHTML(sk.sekolah)}</div>
+                      <div class="list-item-meta">Keterangan: ${SigmaUtils.escapeHTML(sk.keterangan)}</div>
+                    </div>
+                    <div class="list-item-actions"><span class="badge badge-danger">Sakit</span></div>
+                  </div>
+                `
+              )
+              .join("")
+          : `<div class="empty-state"><div class="empty-state-desc">Tidak ada guru berstatus Sakit.</div></div>`;
+      }
+
+      document.getElementById("select-rekap-kegiatan").addEventListener("change", (e) => {
+        selectedKegiatanRekap = e.target.value;
+        renderKehadiranMenu();
+      });
+
+      // Cetak / Unduh PDF A4 Rekap Kehadiran Kegiatan
+      document.getElementById("btn-print-rekap-hadir").addEventListener("click", async () => {
+        if (!selectedKegiatanRekap) {
+          SigmaUtils.showToast("Pilih nama kegiatan terlebih dahulu.", "warn");
+          return;
+        }
+
+        const { hadirList, izinList, sakitList } = buildRekapForKegiatan(selectedKegiatanRekap);
+        const settings = getSettingsMap();
+
+        let tableRowsHTML = "";
+        let no = 1;
+
+        hadirList.forEach((h) => {
+          tableRowsHTML += `
+            <tr>
+              <td style="text-align:center;">${no++}</td>
+              <td>${SigmaUtils.escapeHTML(h.nama_guru)}</td>
+              <td>${SigmaUtils.escapeHTML(h.sekolah)}</td>
+              <td style="text-align:center;">Hadir</td>
+              <td style="text-align:center;">${SigmaUtils.escapeHTML(h.jam_datang)}</td>
+              <td style="text-align:center;">${SigmaUtils.escapeHTML(h.jam_pulang)}</td>
+              <td>-</td>
+            </tr>
+          `;
+        });
+
+        izinList.forEach((iz) => {
+          tableRowsHTML += `
+            <tr>
+              <td style="text-align:center;">${no++}</td>
+              <td>${SigmaUtils.escapeHTML(iz.nama_guru)}</td>
+              <td>${SigmaUtils.escapeHTML(iz.sekolah)}</td>
+              <td style="text-align:center;">Izin</td>
+              <td style="text-align:center;">-</td>
+              <td style="text-align:center;">-</td>
+              <td>${SigmaUtils.escapeHTML(iz.keterangan)}</td>
+            </tr>
+          `;
+        });
+
+        sakitList.forEach((sk) => {
+          tableRowsHTML += `
+            <tr>
+              <td style="text-align:center;">${no++}</td>
+              <td>${SigmaUtils.escapeHTML(sk.nama_guru)}</td>
+              <td>${SigmaUtils.escapeHTML(sk.sekolah)}</td>
+              <td style="text-align:center;">Sakit</td>
+              <td style="text-align:center;">-</td>
+              <td style="text-align:center;">-</td>
+              <td>${SigmaUtils.escapeHTML(sk.keterangan)}</td>
+            </tr>
+          `;
+        });
+
+        if (!tableRowsHTML) {
+          tableRowsHTML = `<tr><td colspan="7" style="text-align:center;">Belum ada data presensi untuk kegiatan ini.</td></tr>`;
+        }
+
+        const bodyHTML = `
+          <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:11pt;">
+            <tr>
+              <td style="width:140px; font-weight:bold;">Nama Kegiatan</td>
+              <td>: ${SigmaUtils.escapeHTML(selectedKegiatanRekap)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold;">Tempat</td>
+              <td>: ${SigmaUtils.escapeHTML(settings.lokasi_nama || "MGMP Matematika Rayon 2")}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold;">Ringkasan</td>
+              <td>: Hadir: ${hadirList.length} guru &nbsp;|&nbsp; Izin: ${izinList.length} guru &nbsp;|&nbsp; Sakit: ${sakitList.length} guru</td>
+            </tr>
+          </table>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">No</th>
+                <th>Nama Guru</th>
+                <th>Asal Sekolah</th>
+                <th style="width:62px;">Status</th>
+                <th style="width:82px;">Datang</th>
+                <th style="width:82px;">Pulang</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHTML}
+            </tbody>
+          </table>
+        `;
+
+        await DocEngine.printA4PDF(
+          "DAFTAR HADIR & REKAP KEGIATAN MGMP",
+          bodyHTML,
+          "sekretaris",
+          `Rekap-Kehadiran-${selectedKegiatanRekap.replace(/\s+/g, "-")}.pdf`
+        );
+      });
+
+      // ======================================================================
+      // 7. SINKRONISASI DELTA & INISIALISASI HALAMAN
+      // ======================================================================
+      function renderAllPortalSections() {
+        renderHomeMenu();
+        renderDokumenMenu();
+        renderKeuanganMenu();
+        renderKehadiranMenu();
+      }
+
+      async function syncPortalData(force = false) {
+        const fetched = await SigmaSync.pullSheets(PORTAL_SHEETS, force);
+        PORTAL_SHEETS.forEach((s) => {
+          if (Array.isArray(fetched[s])) {
+            store[s] = fetched[s];
+          }
+        });
+        populateLoginGuruSelect(document.getElementById("login-search-guru").value);
+        if (SigmaAuth.getSession("portal")) {
+          renderAllPortalSections();
+        }
+      }
+
+      window.addEventListener("sigma:data-updated", (e) => {
+        if (e.detail && e.detail.data) {
+          PORTAL_SHEETS.forEach((s) => {
+            if (Array.isArray(e.detail.data[s])) {
+              store[s] = e.detail.data[s];
+            }
+          });
+          populateLoginGuruSelect(document.getElementById("login-search-guru").value);
+          if (SigmaAuth.getSession("portal")) {
+            renderAllPortalSections();
+          }
+        }
+      });
+
+      SigmaUtils.initPullToRefresh(() => syncPortalData(true));
+
+      // Cek apakah sudah memiliki sesi Portal aktif
+      const activePortalSession = SigmaAuth.getSession("portal");
+      if (activePortalSession && activePortalSession.authenticated) {
+        showPortalApp(activePortalSession);
+      } else {
+        showLoginScreen();
+      }
+
+      syncPortalData(false);
+    })();
+  </script>
+</body>
+</html>

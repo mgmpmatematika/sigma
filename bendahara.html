@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="Administrasi Bendahara - SIGMA R-2 MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <title>Administrasi Bendahara | SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo-sigma-r2.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* ========================================================================
+     * ADMINISTRASI BENDAHARA STYLES (LOGIN GATE, CATATAN, BUKU KAS & RECAP)
+     * ======================================================================== */
+    .login-gate-wrap {
+      min-height: calc(100dvh - var(--header-height) - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .login-hero-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-hero-logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    .bendahara-pane {
+      display: none;
+    }
+
+    .bendahara-pane.active {
+      display: block;
+    }
+
+    /* Banner Sakelar Mode Kegiatan Berlangsung */
+    .kegiatan-mode-banner {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .kegiatan-mode-banner.is-active {
+      background: #FEF9E7;
+      border-color: var(--accent);
+    }
+
+    .kegiatan-mode-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Tipe Pemasukan / Pengeluaran Selector */
+    .tipe-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tipe-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tipe-btn.active-masuk {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .tipe-btn.active-keluar {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Input Nominal Besar & Rapi */
+    .nominal-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nominal-prefix {
+      position: absolute;
+      left: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary);
+      pointer-events: none;
+    }
+
+    .nominal-input {
+      padding-left: 42px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+
+    /* Paginasi 10 Item per Halaman */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* Grid Centang Bulan Pembayaran Kas */
+    .month-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .month-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .month-check-item.is-paid {
+      background: var(--success-bg);
+      border-color: #B7E4C7;
+      color: var(--success);
+      opacity: 0.85;
+      cursor: not-allowed;
+    }
+
+    .month-check-item.is-selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .month-check-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Pratinjau Struk PNG */
+    .struk-preview-box {
+      background: #FBF3D5;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .struk-preview-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin: 0 auto;
+    }
+
+    .action-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER SERAGAM SIGMA R-2
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-brand">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Logo SIGMA R-2" class="header-logo" />
+        <div class="header-titles">
+          <div class="header-title">SIGMA R-2</div>
+          <div class="header-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="sync-badge is-online" title="Status Sinkronisasi">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Online</span>
+        </span>
+        <button type="button" id="btn-ben-lock" class="btn-header-nav" style="display:none;" title="Kunci Sesi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="./index.html" class="btn-header-nav" title="Kembali ke Beranda">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VIEW 1: LAYAR LOGIN ADMINISTRASI BENDAHARA
+       ====================================================================== -->
+  <main id="ben-login-screen" class="main-container no-bottom-nav">
+    <div class="login-gate-wrap">
+      <div class="login-hero-box">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Administrasi Bendahara" class="login-hero-logo" />
+        <h1 class="h1">Administrasi Bendahara</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Khusus Ketua, Bendahara, dan Guru Berizin</p>
+      </div>
+
+      <form id="form-ben-login" class="flat-panel" autocomplete="off">
+        <div class="form-group">
+          <label for="ben-login-guru" class="form-label">Nama Pengurus</label>
+          <select id="ben-login-guru" class="form-control" required>
+            <option value="">Memuat daftar pengurus...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ben-login-pass" class="form-label">Kode Akses Bendahara</label>
+          <input
+            type="password"
+            id="ben-login-pass"
+            class="form-control"
+            placeholder="Masukkan kode akses"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-ben-login-submit" class="btn btn-primary btn-block">
+          Buka Administrasi Keuangan
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: KONTEN UTAMA 3 MENU BENDAHARA
+       ====================================================================== -->
+  <main id="ben-app-screen" class="main-container" style="display:none;">
+
+    <!-- ====================================================================
+         TAB 1: CATATAN (KEUANGAN UMUM)
+         ==================================================================== -->
+    <section id="tab-catatan" class="bendahara-pane active" aria-label="Menu Catatan Keuangan">
+      <div class="section-header">
+        <h2 class="h2">Catatan Keuangan Umum</h2>
+        <span id="catatan-total-badge" class="badge badge-navy">0 Catatan</span>
+      </div>
+
+      <!-- Banner Sakelar Mode Kegiatan Berlangsung -->
+      <div id="banner-mode-kegiatan" class="kegiatan-mode-banner">
+        <div class="kegiatan-mode-header">
+          <div>
+            <div class="fw-bold text-sm text-primary">Mode Kegiatan Berlangsung</div>
+            <div class="text-xs text-muted">Kelompokkan catatan baru dalam 1 tag kegiatan</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="switch-mode-kegiatan" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div id="wrap-kegiatan-aktif-input" style="display:none; margin-top:10px;">
+          <label for="input-kegiatan-aktif" class="form-label">Nama Kegiatan Aktif (Tag Otomatis)</label>
+          <input
+            type="text"
+            id="input-kegiatan-aktif"
+            class="form-control"
+            placeholder="Contoh: Rapat Koordinasi MGMP Rayon 2"
+          />
+        </div>
+      </div>
+
+      <!-- Pencarian Catatan -->
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-catatan"
+          class="form-control"
+          placeholder="Cari kategori, keterangan, nominal, atau nama kegiatan..."
+        />
+      </div>
+
+      <!-- Daftar Riwayat Catatan (Maks 10 per Halaman) -->
+      <div id="catatan-list" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+
+      <!-- Paginasi Sebelumnya / Berikutnya -->
+      <div id="catatan-pagination-bar" class="pagination-bar" style="display:none;">
+        <button type="button" id="btn-catatan-prev" class="btn btn-outline btn-sm">
+          &larr; Sebelumnya
+        </button>
+        <span id="catatan-page-info" class="text-xs fw-bold text-muted">Halaman 1 / 1</span>
+        <button type="button" id="btn-catatan-next" class="btn btn-outline btn-sm">
+          Berikutnya &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: BUKU KAS (KHUSUS UANG KAS GURU)
+         ==================================================================== -->
+    <section id="tab-bukukas" class="bendahara-pane" aria-label="Menu Buku Kas Guru">
+      <div class="section-header">
+        <h2 class="h2">Buku Kas Anggota</h2>
+        <button type="button" id="btn-open-pengaturan-kas" class="btn btn-outline btn-sm">
+          Pengaturan Kas
+        </button>
+      </div>
+
+      <!-- Kartu Ringkasan Global (100% Sinkron dengan Sheet Keuangan) -->
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-label">Total Pemasukan</div>
+          <div id="bukukas-total-masuk" class="stat-value text-success">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Pengeluaran</div>
+          <div id="bukukas-total-keluar" class="stat-value text-danger">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Saldo Organisasi</div>
+          <div id="bukukas-saldo-akhir" class="stat-value">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Info Tarif & Bulan Awal Aktif -->
+      <div class="flat-panel-warm" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="text-xs text-muted">
+          Iuran Wajib: <strong id="label-tarif-kas" class="text-primary">Rp 20.000</strong>/bln &bull;
+          Mulai: <strong id="label-mulai-kas" class="text-primary">-</strong>
+        </div>
+        <button type="button" id="btn-top-catat-kas" class="btn btn-primary btn-sm">
+          + Bayar Kas
+        </button>
+      </div>
+
+      <!-- Pencarian & Filter Semua / Lunas / Belum Lunas -->
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-bukukas-guru"
+          class="form-control"
+          placeholder="Cari nama guru atau asal sekolah..."
+        />
+      </div>
+
+      <div id="bukukas-filter-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-kas-filter="semua" id="chip-kas-semua">Semua (0)</button>
+        <button type="button" class="chip" data-kas-filter="lunas" id="chip-kas-lunas">Lunas (0)</button>
+        <button type="button" class="chip" data-kas-filter="belum" id="chip-kas-belum">Belum Lunas (0)</button>
+      </div>
+
+      <!-- Daftar Seluruh Guru & Status Uang Kas -->
+      <div id="bukukas-guru-list" class="list-group"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: RECAP (Wadah HTML Lengkap untuk js/bendahara-recap.js Tahap 6B)
+         ==================================================================== -->
+    <section id="tab-recap" class="bendahara-pane" aria-label="Menu Rekapitulasi Keuangan">
+      <div class="section-header">
+        <h2 class="h2">Rekapitulasi Keuangan</h2>
+        <span id="recap-count-badge" class="badge badge-navy">0 Transaksi</span>
+      </div>
+
+      <!-- Filter Mode & Periode / Kegiatan -->
+      <div id="recap-filter-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-recap-mode="semua">Semua Waktu</button>
+        <button type="button" class="chip" data-recap-mode="bulan">Per Bulan</button>
+        <button type="button" class="chip" data-recap-mode="kegiatan">Per Kegiatan</button>
+      </div>
+
+      <div id="recap-bulan-wrap" class="form-group" style="display:none;">
+        <label for="recap-select-bulan" class="form-label">Pilih Bulan Laporan</label>
+        <select id="recap-select-bulan" class="form-control"></select>
+      </div>
+
+      <div id="recap-kegiatan-wrap" class="form-group" style="display:none;">
+        <label for="recap-select-kegiatan" class="form-label">Pilih Nama Kegiatan</label>
+        <select id="recap-select-kegiatan" class="form-control"></select>
+      </div>
+
+      <!-- Ringkasan Statistik Rekap -->
+      <div id="recap-stats-strip" class="stat-strip"></div>
+
+      <!-- Tombol Ekspor Laporan Resmi (PDF A4, DOCX, XLSX/CSV) -->
+      <div id="recap-export-bar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+        <button type="button" id="btn-recap-print-pdf" class="btn btn-primary btn-sm" style="flex:1; min-width:120px;">
+          Cetak PDF A4
+        </button>
+        <button type="button" id="btn-recap-download-docx" class="btn btn-outline btn-sm" style="flex:1; min-width:120px;">
+          Unduh DOCX
+        </button>
+        <button type="button" id="btn-recap-download-xlsx" class="btn btn-outline btn-sm" style="flex:1; min-width:120px;">
+          Ekspor Excel
+        </button>
+      </div>
+
+      <!-- Ringkasan Per Kategori -->
+      <div class="section-block">
+        <div class="section-header">
+          <h3 class="h2">Ringkasan per Kategori</h3>
+        </div>
+        <div id="recap-kategori-list" class="list-group"></div>
+      </div>
+
+      <!-- Rincian Mutasi Transaksi Terfilter -->
+      <div class="section-block">
+        <div class="section-header">
+          <h3 class="h2">Rincian Mutasi Transaksi</h3>
+        </div>
+        <div id="recap-transaksi-list" class="list-group"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FLOATING ACTION BUTTON KONTEKSTUAL (+ CATAT / + BAYAR KAS)
+       ====================================================================== -->
+  <button type="button" id="fab-bendahara" class="fab-add" style="display:none;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span id="fab-bendahara-label">Catat</span>
+  </button>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION 3 MENU (CATATAN, BUKU KAS, RECAP)
+       ====================================================================== -->
+  <nav id="ben-bottom-nav" class="bottom-nav" style="display:none;" aria-label="Navigasi Bendahara">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item active" data-tab-target="tab-catatan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span>Catatan</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-bukukas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+        <span>Buku Kas</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-recap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Recap</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MODAL 1: CATAT / EDIT KEUANGAN UMUM
+       ====================================================================== -->
+  <div id="modal-catatan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-catatan-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-catatan-title" class="sheet-title">Catat Keuangan</div>
+        <button type="button" id="btn-close-modal-catatan" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-catatan" class="sheet-body">
+        <input type="hidden" id="catatan-id" />
+        <input type="hidden" id="catatan-tipe" value="masuk" />
+        <input type="hidden" id="catatan-tanggal-iso" />
+        <input type="hidden" id="catatan-ref-kas-id" />
+        <input type="hidden" id="catatan-kegiatan-tag" />
+
+        <!-- Pilihan Tipe Pemasukan / Pengeluaran -->
+        <div class="form-group">
+          <label class="form-label">Jenis Transaksi</label>
+          <div class="tipe-toggle-grid">
+            <button type="button" id="btn-tipe-masuk" class="tipe-btn active-masuk">+ Pemasukan</button>
+            <button type="button" id="btn-tipe-keluar" class="tipe-btn">- Pengeluaran</button>
+          </div>
+        </div>
+
+        <!-- Nominal (Format Ribuan Otomatis) -->
+        <div class="form-group">
+          <label for="catatan-nominal" class="form-label">Nominal (Rupiah)</label>
+          <div class="nominal-input-wrap">
+            <span class="nominal-prefix">Rp</span>
+            <input
+              type="text"
+              id="catatan-nominal"
+              class="form-control nominal-input"
+              inputmode="numeric"
+              placeholder="0"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Kategori Chip Cepat + Manual -->
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <div id="catatan-kategori-chips" class="chip-bar" style="padding-bottom:4px;">
+            <button type="button" class="chip active" data-kat-chip="Operasional">Operasional</button>
+            <button type="button" class="chip" data-kat-chip="Konsumsi">Konsumsi</button>
+            <button type="button" class="chip" data-kat-chip="ATK">ATK</button>
+            <button type="button" class="chip" data-kat-chip="Transport">Transport</button>
+            <button type="button" class="chip" data-kat-chip="Donasi">Donasi</button>
+            <button type="button" class="chip" data-kat-chip="__MANUAL__">+ Manual</button>
+          </div>
+          <input
+            type="text"
+            id="catatan-kategori-custom"
+            class="form-control"
+            placeholder="Ketik nama kategori khusus..."
+            style="display:none; margin-top:6px;"
+          />
+        </div>
+
+        <!-- Waktu Pencatatan Otomatis WIB -->
+        <div class="form-group">
+          <label class="form-label">Waktu Pencatatan (WIB Otomatis)</label>
+          <div id="catatan-waktu-wib-display" class="flat-panel-warm text-xs fw-semibold text-primary">
+            -
+          </div>
+        </div>
+
+        <!-- Toggle + Opsi Tambahan untuk Keterangan Tambahan -->
+        <button type="button" id="btn-toggle-catatan-extra" class="disclosure-toggle">
+          + Opsi Tambahan
+        </button>
+
+        <div id="catatan-extra-panel" class="disclosure-panel">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="catatan-keterangan" class="form-label">Keterangan Tambahan</label>
+            <textarea
+              id="catatan-keterangan"
+              class="form-control"
+              rows="3"
+              placeholder="Rincian transaksi, nomor nota, atau penerima dana..."
+            ></textarea>
+          </div>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-catatan" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-catatan" id="btn-save-catatan" class="btn btn-primary">Simpan Catatan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: PENGATURAN UANG KAS (TARIF & BULAN MULAI)
+       ====================================================================== -->
+  <div id="modal-pengaturan-kas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-pengaturan-kas-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-pengaturan-kas-title" class="sheet-title">Pengaturan Uang Kas</div>
+        <button type="button" id="btn-close-pengaturan-kas" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-pengaturan-kas" class="sheet-body">
+        <div class="form-group">
+          <label for="set-iuran-bulanan" class="form-label">Nominal Iuran per Bulan (Rp)</label>
+          <div class="nominal-input-wrap">
+            <span class="nominal-prefix">Rp</span>
+            <input
+              type="text"
+              id="set-iuran-bulanan"
+              class="form-control nominal-input"
+              inputmode="numeric"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="set-kas-mulai-bulan" class="form-label">Bulan Awal Mulai Pembayaran (YYYY-MM)</label>
+          <input
+            type="month"
+            id="set-kas-mulai-bulan"
+            class="form-control"
+            required
+          />
+          <div class="text-xs text-muted" style="margin-top:4px;">
+            Perhitungan status Lunas &amp; tunggakan seluruh anggota dimulai sejak bulan ini hingga bulan berjalan.
+          </div>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-pengaturan-kas" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-pengaturan-kas" id="btn-save-pengaturan-kas" class="btn btn-primary">
+          Simpan Pengaturan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: CATAT BAYAR UANG KAS GURU
+       ====================================================================== -->
+  <div id="modal-bayar-kas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-bayar-kas-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-bayar-kas-title" class="sheet-title">Catat Pembayaran Uang Kas</div>
+        <button type="button" id="btn-close-bayar-kas" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-bayar-kas" class="sheet-body">
+        <div class="form-group">
+          <label for="bayar-kas-guru-select" class="form-label">Pilih Nama Guru</label>
+          <select id="bayar-kas-guru-select" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="form-label" style="margin-bottom:0;">Centang Bulan Pembayaran</label>
+            <span class="text-xs text-muted">Termasuk s.d. 12 bln ke depan</span>
+          </div>
+          <div id="bayar-kas-months-grid" class="month-check-grid"></div>
+        </div>
+
+        <div class="flat-panel-warm" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div class="text-xs text-muted">Total Pembayaran (<span id="bayar-kas-count-selected">0</span> bulan)</div>
+            <div id="bayar-kas-total-display" class="h2 text-success" style="margin-top:2px;">Rp 0</div>
+          </div>
+          <span id="bayar-kas-rate-badge" class="badge badge-gold">Rp 20.000/bln</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="bayar-kas-keterangan" class="form-label">Keterangan (Opsional)</label>
+          <input
+            type="text"
+            id="bayar-kas-keterangan"
+            class="form-control"
+            placeholder="Contoh: Pembayaran tunai / transfer saat pertemuan MGMP"
+          />
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-bayar-kas" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-bayar-kas" id="btn-submit-bayar-kas" class="btn btn-primary">
+          Simpan Pembayaran Kas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: STRUK PEMBAYARAN KAS (.PNG) & KODE UNIK 4 DIGIT
+       ====================================================================== -->
+  <div id="modal-struk-kas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-struk-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-struk-title" class="sheet-title">Struk Pembayaran Kas</div>
+        <button type="button" id="btn-close-struk-kas" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div class="sheet-body">
+        <div class="struk-preview-box">
+          <img id="struk-png-preview" alt="Struk Pembayaran Uang Kas" />
+        </div>
+        <div class="text-xs text-muted" style="text-align:center;">
+          Kode 4 digit digunakan guru untuk mengakses <strong>Portal Sigma</strong>.
+        </div>
+      </div>
+      <div class="sheet-footer" style="flex-wrap:wrap; justify-content:space-between;">
+        <button type="button" id="btn-reset-kode-unik" class="btn btn-danger-outline btn-sm">
+          Reset Kode
+        </button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="btn-share-struk-wa" class="btn btn-outline btn-sm">
+            Kirim ke WhatsApp
+          </button>
+          <button type="button" id="btn-download-struk-png" class="btn btn-primary btn-sm">
+            Unduh PNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/doc-engine.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONTRAK ID ELEMEN & BRIDGE UNTUK TAHAP 6B:
+     *   - ./js/bendahara-recap.js
+     * =========================================================================
+     *
+     * SHARED BRIDGE: window.BendaharaApp
+     *   - getStore()                       -> Mengembalikan objek state semua sheet
+     *   - getSettingsMap()                 -> Mengembalikan map key->value dari Pengaturan
+     *   - getSession()                     -> Mengembalikan sesi auth aktif ('bendahara' | 'ketua')
+     *   - syncData(force)                  -> Memicu pullSheets untuk semua BENDAHARA_SHEETS
+     *   - upsertRow(sheet, row, opts)      -> Simpan Optimistic UI + Outbox Queue
+     *   - deleteRow(sheet, id)             -> Hapus Optimistic UI + Outbox Queue
+     *   - formatFullWaktuWIB(dateInput)    -> Format lengkap WIB (Hari, Tanggal, Bulan, Tahun, Jam, Menit)
+     *   - openModal(id) / closeModal(id)   -> Buka/tutup modal backdrop
+     *   - registerModule(name, handlers)   -> Registrasi { render() } untuk name: "recap"
+     *
+     * KONTRAK ID TAB 3 (#tab-recap) — js/bendahara-recap.js:
+     *   - Container Tab       : #tab-recap
+     *   - Badge Jumlah        : #recap-count-badge
+     *   - Filter Mode Chips   : #recap-filter-chips (button[data-recap-mode="semua|bulan|kegiatan"])
+     *   - Filter Bulan        : #recap-bulan-wrap, #recap-select-bulan
+     *   - Filter Kegiatan     : #recap-kegiatan-wrap, #recap-select-kegiatan
+     *   - Statistik Ringkas   : #recap-stats-strip
+     *   - Tombol Ekspor       : #recap-export-bar, #btn-recap-print-pdf,
+     *                           #btn-recap-download-docx, #btn-recap-download-xlsx
+     *   - Ringkasan Kategori  : #recap-kategori-list
+     *   - Rincian Transaksi   : #recap-transaksi-list
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const BENDAHARA_SHEETS = [
+        "Pengaturan",
+        "DataGuru",
+        "Keuangan",
+        "KasLog",
+        "KasKodeUnik"
+      ];
+
+      const store = {
+        Pengaturan: [],
+        DataGuru: [],
+        Keuangan: [],
+        KasLog: [],
+        KasKodeUnik: []
+      };
+
+      const registeredModules = {};
+      const PAGE_SIZE_CATATAN = 10;
+      const MODE_KEGIATAN_KEY = "sigma_ben_mode_kegiatan";
+
+      let activeTabId = "tab-catatan";
+      let catatanPage = 1;
+      let selectedCatatanKategori = "Operasional";
+      let activeBukuKasFilter = "semua";
+
+      // State untuk modal Struk PNG aktif
+      let activeStrukState = {
+        guru: null,
+        kodeUnik: "",
+        pngDataUrl: "",
+        statusKas: null
+      };
+
+      // ======================================================================
+      // HELPER UTILITAS & FORMATTER WIB
+      // ======================================================================
+      function getSettingsMap() {
+        const map = {};
+        (store.Pengaturan || []).forEach((r) => {
+          if (r && r.key) {
+            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
+          }
+        });
+        return map;
+      }
+
+      function formatFullWaktuWIB(dateInput) {
+        const dt = dateInput ? new Date(dateInput) : new Date();
+        const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+        const formatted = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).format(validDt);
+        return `${formatted} WIB`;
+      }
+
+      function formatThousandsString(rawVal) {
+        const digits = String(rawVal || "").replace(/\D/g, "");
+        if (!digits) return "";
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      }
+
+      function parseFormattedNumber(strVal) {
+        const digits = String(strVal || "").replace(/\D/g, "");
+        return digits ? parseInt(digits, 10) : 0;
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function getActiveBenSession() {
+        return SigmaAuth.getSession("bendahara") || SigmaAuth.getSession("ketua") || null;
+      }
+
+      async function upsertRow(sheetName, rowObj, options = {}) {
+        const record = { ...rowObj };
+        if (!record.id) {
+          record.id = SigmaUtils.uid(sheetName.substring(0, 3).toUpperCase());
+        }
+        const now = new Date().toISOString();
+        if (!record.created_at) record.created_at = now;
+
+        await SigmaSync.enqueueAndSync(
+          "upsertRow",
+          { sheet: sheetName, row: record, insertOnly: Boolean(options.insertOnly) },
+          async (db) => {
+            await db.patchSheet(sheetName, (rows) => {
+              const list = Array.isArray(rows) ? [...rows] : [];
+              const idx = list.findIndex((x) => String(x.id).trim() === String(record.id).trim());
+              if (idx >= 0) {
+                list[idx] = { ...list[idx], ...record };
+              } else {
+                list.unshift(record);
+              }
+              store[sheetName] = list;
+              return list;
+            });
+          }
+        );
+
+        renderAllTabs();
+        return record;
+      }
+
+      async function deleteRow(sheetName, targetId) {
+        await SigmaSync.enqueueAndSync(
+          "deleteRow",
+          { sheet: sheetName, id: targetId },
+          async (db) => {
+            await db.patchSheet(sheetName, (rows) => {
+              const next = (rows || []).filter((x) => String(x.id).trim() !== String(targetId).trim());
+              store[sheetName] = next;
+              return next;
+            });
+          }
+        );
+        renderAllTabs();
+      }
+
+      // ======================================================================
+      // 1. AUTENTIKASI BENDAHARA (IDLE LOCK 5 MENIT)
+      // ======================================================================
+      const loginScreen = document.getElementById("ben-login-screen");
+      const appScreen = document.getElementById("ben-app-screen");
+      const bottomNav = document.getElementById("ben-bottom-nav");
+      const btnLock = document.getElementById("btn-ben-lock");
+      const fabBtn = document.getElementById("fab-bendahara");
+      const fabLabel = document.getElementById("fab-bendahara-label");
+
+      function showLoginView() {
+        loginScreen.style.display = "block";
+        appScreen.style.display = "none";
+        bottomNav.style.display = "none";
+        btnLock.style.display = "none";
+        fabBtn.style.display = "none";
+        document.getElementById("ben-login-pass").value = "";
+      }
+
+      function showAppView() {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+        bottomNav.style.display = "block";
+        btnLock.style.display = "inline-flex";
+        initModeKegiatanState();
+        updateContextualFab();
+        renderAllTabs();
+      }
+
+      SigmaAuth.initIdleMonitor(() => {
+        showLoginView();
+      });
+
+      btnLock.addEventListener("click", () => {
+        SigmaAuth.clearAllSessions();
+        SigmaUtils.playSound("lock");
+        SigmaUtils.showToast("Sesi Bendahara dikunci.", "info");
+        showLoginView();
+      });
+
+      function populateLoginPengurusDropdown() {
+        const selectEl = document.getElementById("ben-login-guru");
+        const prevVal = selectEl.value;
+        const settings = getSettingsMap();
+
+        let aksesList = [];
+        try {
+          const parsed = JSON.parse(settings.akses_bendahara || "[]");
+          if (Array.isArray(parsed)) {
+            aksesList = parsed.map((x) => String(x).trim().toLowerCase());
+          }
+        } catch (_) {
+          aksesList = [];
+        }
+
+        const eligible = (store.DataGuru || [])
+          .filter((g) => {
+            const jab = String(g.jabatan || "").trim().toLowerCase();
+            const gId = String(g.id || "").trim().toLowerCase();
+            const gNama = String(g.nama || "").trim().toLowerCase();
+            return (
+              jab === "ketua" ||
+              jab === "bendahara" ||
+              aksesList.includes(gId) ||
+              aksesList.includes(gNama)
+            );
+          })
+          .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+
+        if (!eligible.length) {
+          selectEl.innerHTML = `<option value="__KETUA_INIT__" data-jabatan="Ketua">Ketua MGMP (Inisialisasi Awal)</option>`;
+          return;
+        }
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Pengurus --</option>` +
+          eligible
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}" data-nama="${SigmaUtils.escapeHTML(g.nama)}" data-jabatan="${SigmaUtils.escapeHTML(g.jabatan || "")}">${SigmaUtils.escapeHTML(g.nama)} (${SigmaUtils.escapeHTML(g.jabatan || "Pengurus")})</option>`
+            )
+            .join("");
+
+        if (prevVal && eligible.some((g) => String(g.id) === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      document.getElementById("form-ben-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const selectEl = document.getElementById("ben-login-guru");
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const guruId = selectEl.value.trim();
+        const rawPass = document.getElementById("ben-login-pass").value.trim();
+
+        if (!guruId || !rawPass) {
+          SigmaUtils.showToast("Pilih nama pengurus dan masukkan kode akses.", "warn");
+          return;
+        }
+
+        const guruNama = selectedOpt ? selectedOpt.getAttribute("data-nama") || "" : "";
+        const guruJabatan = selectedOpt ? (selectedOpt.getAttribute("data-jabatan") || "").toLowerCase() : "";
+
+        const btnSubmit = document.getElementById("btn-ben-login-submit");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memverifikasi...";
+
+        try {
+          let authRes = null;
+
+          if (guruId === "__KETUA_INIT__") {
+            authRes = await SigmaSync.apiCall("authVerify", {
+              role: "ketua",
+              passcode: rawPass
+            });
+            SigmaAuth.setSession("ketua", authRes.data);
+          } else {
+            try {
+              authRes = await SigmaSync.apiCall("authVerify", {
+                role: "bendahara",
+                guru_id: guruId,
+                nama_guru: guruNama,
+                passcode: rawPass
+              });
+              SigmaAuth.setSession("bendahara", authRes.data);
+            } catch (benErr) {
+              if (guruJabatan === "ketua") {
+                authRes = await SigmaSync.apiCall("authVerify", {
+                  role: "ketua",
+                  guru_id: guruId,
+                  nama_guru: guruNama,
+                  passcode: rawPass
+                });
+                SigmaAuth.setSession("ketua", authRes.data);
+              } else {
+                throw benErr;
+              }
+            }
+          }
+
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Akses Administrasi Bendahara dibuka.", "success");
+          showAppView();
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Kode akses tidak valid.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Buka Administrasi Keuangan";
+        }
+      });
+
+      // ======================================================================
+      // 2. NAVIGASI 3 TAB & FAB KONTEKSTUAL
+      // ======================================================================
+      function updateContextualFab() {
+        if (!getActiveBenSession()) {
+          fabBtn.style.display = "none";
+          return;
+        }
+
+        if (activeTabId === "tab-catatan") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Catat";
+        } else if (activeTabId === "tab-bukukas") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Bayar Kas";
+        } else {
+          fabBtn.style.display = "none";
+        }
+      }
+
+      document.querySelectorAll("[data-tab-target]").forEach((navBtn) => {
+        navBtn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activeTabId = navBtn.getAttribute("data-tab-target");
+
+          document.querySelectorAll("[data-tab-target]").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".bendahara-pane").forEach((p) => p.classList.remove("active"));
+
+          navBtn.classList.add("active");
+          const targetPane = document.getElementById(activeTabId);
+          if (targetPane) targetPane.classList.add("active");
+
+          updateContextualFab();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      fabBtn.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        if (activeTabId === "tab-catatan") {
+          openCatatanFormModal(null);
+        } else if (activeTabId === "tab-bukukas") {
+          openBayarKasModal("");
+        }
+      });
+
+      // ======================================================================
+      // 3. MENU 1 — CATATAN (KEUANGAN UMUM + MODE KEGIATAN + PAGINASI 10)
+      // ======================================================================
+      const switchModeKegiatan = document.getElementById("switch-mode-kegiatan");
+      const inputKegiatanAktif = document.getElementById("input-kegiatan-aktif");
+      const bannerModeKegiatan = document.getElementById("banner-mode-kegiatan");
+      const wrapKegiatanInput = document.getElementById("wrap-kegiatan-aktif-input");
+
+      function initModeKegiatanState() {
+        const settings = getSettingsMap();
+        let savedState = { active: false, name: "" };
+        try {
+          const raw = localStorage.getItem(MODE_KEGIATAN_KEY);
+          if (raw) savedState = JSON.parse(raw);
+        } catch (_) {}
+
+        switchModeKegiatan.checked = Boolean(savedState.active);
+        inputKegiatanAktif.value = savedState.name || settings.kegiatan_aktif || "";
+        applyModeKegiatanVisual();
+      }
+
+      function persistModeKegiatanState() {
+        try {
+          localStorage.setItem(
+            MODE_KEGIATAN_KEY,
+            JSON.stringify({
+              active: switchModeKegiatan.checked,
+              name: inputKegiatanAktif.value.trim()
+            })
+          );
+        } catch (_) {}
+      }
+
+      function applyModeKegiatanVisual() {
+        const isActive = switchModeKegiatan.checked;
+        if (isActive) {
+          bannerModeKegiatan.classList.add("is-active");
+          wrapKegiatanInput.style.display = "block";
+          if (!inputKegiatanAktif.value.trim()) {
+            const settings = getSettingsMap();
+            inputKegiatanAktif.value = settings.kegiatan_aktif || "";
+          }
+        } else {
+          bannerModeKegiatan.classList.remove("is-active");
+          wrapKegiatanInput.style.display = "none";
+        }
+      }
+
+      function getActiveKegiatanTag() {
+        if (!switchModeKegiatan.checked) return "";
+        return inputKegiatanAktif.value.trim();
+      }
+
+      switchModeKegiatan.addEventListener("change", () => {
+        SigmaUtils.playSound("click");
+        applyModeKegiatanVisual();
+        persistModeKegiatanState();
+      });
+
+      inputKegiatanAktif.addEventListener("input", persistModeKegiatanState);
+
+      function renderCatatanTab() {
+        const allTrx = [...(store.Keuangan || [])].sort((a, b) =>
+          String(b.tanggal_iso || b.created_at || "").localeCompare(
+            String(a.tanggal_iso || a.created_at || "")
+          )
+        );
+
+        const keyword = document.getElementById("search-catatan").value.trim().toLowerCase();
+        const filtered = keyword
+          ? allTrx.filter(
+              (t) =>
+                String(t.kategori || "").toLowerCase().includes(keyword) ||
+                String(t.keterangan || "").toLowerCase().includes(keyword) ||
+                String(t.kegiatan_tag || "").toLowerCase().includes(keyword) ||
+                String(t.nominal || "").includes(keyword)
+            )
+          : allTrx;
+
+        document.getElementById("catatan-total-badge").textContent = `${filtered.length} Catatan`;
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE_CATATAN));
+        if (catatanPage > totalPages) catatanPage = totalPages;
+        if (catatanPage < 1) catatanPage = 1;
+
+        const startIdx = (catatanPage - 1) * PAGE_SIZE_CATATAN;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE_CATATAN);
+
+        const listEl = document.getElementById("catatan-list");
+        const pagBar = document.getElementById("catatan-pagination-bar");
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Catatan Keuangan</div>
+              <div class="empty-state-desc">Tekan tombol + Catat di kanan bawah untuk menambahkan pemasukan atau pengeluaran.</div>
+            </div>
+          `;
+          pagBar.style.display = "none";
+          return;
+        }
+
+        listEl.innerHTML = pageItems
+          .map((trx) => {
+            const isMasuk = String(trx.tipe || "").trim().toLowerCase() === "masuk";
+            const sign = isMasuk ? "+" : "-";
+            const colorClass = isMasuk ? "text-success" : "text-danger";
+            const isFromKas =
+              String(trx.kategori || "").trim().toLowerCase() === "uang kas" ||
+              String(trx.ref_kas_id || "").trim() !== "";
+
+            const kegTag = String(trx.kegiatan_tag || "").trim();
+
+            return `
+              <div class="list-item">
+                <div class="list-item-body">
+                  <div class="list-item-title">${SigmaUtils.escapeHTML(trx.keterangan || trx.kategori || "Transaksi")}</div>
+                  <div class="list-item-meta">
+                    <span class="badge ${isMasuk ? "badge-success" : "badge-danger"}">${SigmaUtils.escapeHTML(trx.kategori || (isMasuk ? "Pemasukan" : "Pengeluaran"))}</span>
+                    ${isFromKas ? `<span class="badge badge-gold">Sinkron Buku Kas</span>` : ""}
+                    ${kegTag ? `<span class="badge badge-navy">${SigmaUtils.escapeHTML(kegTag)}</span>` : ""}
+                  </div>
+                  <div class="text-xs text-muted" style="margin-top:4px;">
+                    ${SigmaUtils.escapeHTML(formatFullWaktuWIB(trx.tanggal_iso || trx.created_at))}
+                  </div>
+                  <div class="action-row-inline">
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-catatan="${SigmaUtils.escapeHTML(trx.id)}">Edit</button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-del-catatan="${SigmaUtils.escapeHTML(trx.id)}">Hapus</button>
+                  </div>
+                </div>
+                <div class="list-item-actions" style="align-items:flex-start;">
+                  <span class="fw-bold ${colorClass}" style="font-size:0.95rem; white-space:nowrap;">
+                    ${sign} ${SigmaUtils.formatRupiah(trx.nominal)}
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // Tampilkan paginasi jika > 10 catatan atau multi-halaman
+        if (filtered.length > PAGE_SIZE_CATATAN) {
+          pagBar.style.display = "flex";
+          document.getElementById("catatan-page-info").textContent =
+            `Halaman ${catatanPage} / ${totalPages} (${filtered.length} data)`;
+          document.getElementById("btn-catatan-prev").disabled = catatanPage <= 1;
+          document.getElementById("btn-catatan-next").disabled = catatanPage >= totalPages;
+        } else {
+          pagBar.style.display = "none";
+        }
+
+        // Bind Edit & Hapus per baris
+        listEl.querySelectorAll("[data-edit-catatan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-edit-catatan");
+            const item = allTrx.find((x) => String(x.id) === id);
+            if (item) openCatatanFormModal(item);
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-catatan]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-catatan");
+            const item = allTrx.find((x) => String(x.id) === id);
+            if (!item) return;
+
+            const refKasRaw = String(item.ref_kas_id || "").trim();
+            const isFromKas =
+              String(item.kategori || "").trim().toLowerCase() === "uang kas" || refKasRaw !== "";
+
+            if (isFromKas) {
+              const ok = confirm(
+                "Catatan ini berasal dari pembayaran Uang Kas anggota.\n\nMenghapus catatan ini akan sekaligus menghapus riwayat pembayaran terkait di Buku Kas (KasLog) dan memperbarui status tunggakan guru. Lanjutkan?"
+              );
+              if (!ok) return;
+
+              // Hapus entri KasLog terkait secara sinkron
+              const refIds = refKasRaw
+                ? refKasRaw.split(",").map((s) => s.trim()).filter(Boolean)
+                : [];
+
+              if (refIds.length) {
+                for (const kId of refIds) {
+                  await deleteRow("KasLog", kId);
+                }
+              } else {
+                // Fallback pencocokan berdasarkan keu_id di KasLog
+                const matchingKasLogs = (store.KasLog || []).filter(
+                  (kl) => String(kl.keu_id || "").trim() === String(item.id).trim()
+                );
+                for (const kl of matchingKasLogs) {
+                  await deleteRow("KasLog", kl.id);
+                }
+              }
+
+              await deleteRow("Keuangan", item.id);
+              SigmaUtils.showToast("Catatan keuangan dan riwayat Uang Kas terkait berhasil dihapus.", "info");
+            } else {
+              if (!confirm("Hapus catatan keuangan ini?")) return;
+              await deleteRow("Keuangan", item.id);
+              SigmaUtils.showToast("Catatan keuangan dihapus.", "info");
+            }
+          });
+        });
+      }
+
+      document.getElementById("search-catatan").addEventListener("input", () => {
+        catatanPage = 1;
+        renderCatatanTab();
+      });
+
+      document.getElementById("btn-catatan-prev").addEventListener("click", () => {
+        if (catatanPage > 1) {
+          catatanPage -= 1;
+          renderCatatanTab();
+        }
+      });
+
+      document.getElementById("btn-catatan-next").addEventListener("click", () => {
+        catatanPage += 1;
+        renderCatatanTab();
+      });
+
+      // Modal Catat / Edit Keuangan Umum
+      const btnTipeMasuk = document.getElementById("btn-tipe-masuk");
+      const btnTipeKeluar = document.getElementById("btn-tipe-keluar");
+      const inputCatatanTipe = document.getElementById("catatan-tipe");
+
+      function setCatatanTipe(tipe) {
+        const isMasuk = tipe === "masuk";
+        inputCatatanTipe.value = isMasuk ? "masuk" : "keluar";
+        btnTipeMasuk.className = isMasuk ? "tipe-btn active-masuk" : "tipe-btn";
+        btnTipeKeluar.className = !isMasuk ? "tipe-btn active-keluar" : "tipe-btn";
+      }
+
+      btnTipeMasuk.addEventListener("click", () => setCatatanTipe("masuk"));
+      btnTipeKeluar.addEventListener("click", () => setCatatanTipe("keluar"));
+
+      // Format ribuan otomatis saat mengetik Nominal
+      const inputCatatanNominal = document.getElementById("catatan-nominal");
+      inputCatatanNominal.addEventListener("input", () => {
+        inputCatatanNominal.value = formatThousandsString(inputCatatanNominal.value);
+      });
+
+      // Chip kategori cepat + manual
+      function selectCatatanKategoriChip(katValue) {
+        selectedCatatanKategori = katValue;
+        const customInput = document.getElementById("catatan-kategori-custom");
+        const chips = document.querySelectorAll("[data-kat-chip]");
+        let matchedChip = false;
+
+        chips.forEach((chip) => {
+          const val = chip.getAttribute("data-kat-chip");
+          if (val === katValue) {
+            chip.classList.add("active");
+            matchedChip = true;
+          } else {
+            chip.classList.remove("active");
+          }
+        });
+
+        if (katValue === "__MANUAL__" || (!matchedChip && katValue)) {
+          chips.forEach((c) => {
+            if (c.getAttribute("data-kat-chip") === "__MANUAL__") c.classList.add("active");
+          });
+          customInput.style.display = "block";
+          if (katValue !== "__MANUAL__") customInput.value = katValue;
+          else customInput.focus();
+        } else {
+          customInput.style.display = "none";
+          customInput.value = "";
+        }
+      }
+
+      document.querySelectorAll("[data-kat-chip]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          selectCatatanKategoriChip(chip.getAttribute("data-kat-chip"));
+        });
+      });
+
+      document.getElementById("btn-toggle-catatan-extra").addEventListener("click", () => {
+        const panel = document.getElementById("catatan-extra-panel");
+        const isOpen = panel.classList.toggle("open");
+        document.getElementById("btn-toggle-catatan-extra").textContent = isOpen
+          ? "- Sembunyikan Opsi Tambahan"
+          : "+ Opsi Tambahan";
+      });
+
+      function openCatatanFormModal(item = null) {
+        const isEdit = Boolean(item);
+        const nowIso = new Date().toISOString();
+
+        document.getElementById("modal-catatan-title").textContent = isEdit
+          ? "Edit Catatan Keuangan"
+          : "Catat Keuangan Baru";
+
+        document.getElementById("catatan-id").value = isEdit ? item.id : "";
+        document.getElementById("catatan-ref-kas-id").value = isEdit ? item.ref_kas_id || "" : "";
+        document.getElementById("catatan-kegiatan-tag").value = isEdit
+          ? item.kegiatan_tag || ""
+          : getActiveKegiatanTag();
+
+        setCatatanTipe(isEdit ? (item.tipe || "masuk") : "masuk");
+        inputCatatanNominal.value = isEdit ? formatThousandsString(item.nominal) : "";
+
+        const defaultKat = isEdit ? (item.kategori || "Operasional") : "Operasional";
+        selectCatatanKategoriChip(defaultKat);
+
+        const targetIso = isEdit ? (item.tanggal_iso || item.created_at || nowIso) : nowIso;
+        document.getElementById("catatan-tanggal-iso").value = targetIso;
+        document.getElementById("catatan-waktu-wib-display").textContent = formatFullWaktuWIB(targetIso);
+
+        document.getElementById("catatan-keterangan").value = isEdit ? (item.keterangan || "") : "";
+        if (isEdit && item.keterangan) {
+          document.getElementById("catatan-extra-panel").classList.add("open");
+          document.getElementById("btn-toggle-catatan-extra").textContent = "- Sembunyikan Opsi Tambahan";
+        } else {
+          document.getElementById("catatan-extra-panel").classList.remove("open");
+          document.getElementById("btn-toggle-catatan-extra").textContent = "+ Opsi Tambahan";
+        }
+
+        openModal("modal-catatan");
+      }
+
+      document.getElementById("btn-close-modal-catatan").addEventListener("click", () => closeModal("modal-catatan"));
+      document.getElementById("btn-cancel-catatan").addEventListener("click", () => closeModal("modal-catatan"));
+      document.getElementById("modal-catatan").addEventListener("click", (e) => {
+        if (e.target.id === "modal-catatan") closeModal("modal-catatan");
+      });
+
+      document.getElementById("form-catatan").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nominal = parseFormattedNumber(inputCatatanNominal.value);
+        if (nominal <= 0) {
+          SigmaUtils.showToast("Masukkan nominal transaksi lebih dari 0.", "warn");
+          return;
+        }
+
+        let kategoriFinal = selectedCatatanKategori;
+        if (selectedCatatanKategori === "__MANUAL__") {
+          kategoriFinal = document.getElementById("catatan-kategori-custom").value.trim();
+          if (!kategoriFinal) {
+            SigmaUtils.showToast("Ketik nama kategori terlebih dahulu.", "warn");
+            return;
+          }
+        }
+
+        const btnSave = document.getElementById("btn-save-catatan");
+        btnSave.disabled = true;
+        btnSave.textContent = "Menyimpan...";
+
+        try {
+          const existingId = document.getElementById("catatan-id").value.trim();
+          const keteranganInput = document.getElementById("catatan-keterangan").value.trim();
+          const tanggalIso = existingId
+            ? document.getElementById("catatan-tanggal-iso").value
+            : new Date().toISOString();
+
+          const row = {
+            id: existingId || SigmaUtils.uid("KEU"),
+            tanggal_iso: tanggalIso,
+            tipe: inputCatatanTipe.value,
+            kategori: kategoriFinal,
+            nominal: nominal,
+            keterangan: keteranganInput || kategoriFinal,
+            kegiatan_tag: document.getElementById("catatan-kegiatan-tag").value,
+            ref_kas_id: document.getElementById("catatan-ref-kas-id").value
+          };
+
+          await upsertRow("Keuangan", row);
+          closeModal("modal-catatan");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Catatan keuangan berhasil disimpan.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan catatan.", "error");
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Catatan";
+        }
+      });
+
+      // ======================================================================
+      // 4. MENU 2 — BUKU KAS (KHUSUS UANG KAS GURU, PENGATURAN, STRUK PNG)
+      // ======================================================================
+      function renderBukuKasTab() {
+        // 1. Kartu Ringkasan Global (100% Sinkron dengan Sheet Keuangan)
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        (store.Keuangan || []).forEach((t) => {
+          const nom = Number(t.nominal || 0);
+          const tipe = String(t.tipe || "").trim().toLowerCase();
+          if (tipe === "masuk") totalMasuk += nom;
+          else if (tipe === "keluar") totalKeluar += nom;
+        });
+
+        const saldoAkhir = totalMasuk - totalKeluar;
+        document.getElementById("bukukas-total-masuk").textContent = SigmaUtils.formatRupiah(totalMasuk);
+        document.getElementById("bukukas-total-keluar").textContent = SigmaUtils.formatRupiah(totalKeluar);
+        document.getElementById("bukukas-saldo-akhir").textContent = SigmaUtils.formatRupiah(saldoAkhir);
+
+        // 2. Info Tarif & Bulan Awal
+        const settings = getSettingsMap();
+        const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+        const mulaiYM = settings.kas_mulai_bulan || SigmaUtils.getCurrentYM();
+
+        document.getElementById("label-tarif-kas").textContent = SigmaUtils.formatRupiah(iuranPerBulan);
+        document.getElementById("label-mulai-kas").textContent = SigmaUtils.formatBulanIndo(mulaiYM);
+
+        // 3. Evaluasi Status Kas Seluruh Guru
+        const sortedGuru = [...(store.DataGuru || [])].sort((a, b) =>
+          String(a.nama || "").localeCompare(String(b.nama || ""))
+        );
+
+        const evaluatedList = sortedGuru.map((g) => {
+          const statusKas = SigmaUtils.hitungStatusKasGuru(g.id, store.KasLog, store.Pengaturan);
+          const activeKodeObj = (store.KasKodeUnik || []).find(
+            (k) =>
+              String(k.guru_id || "").trim() === String(g.id).trim() &&
+              String(k.status || "").trim().toLowerCase() === "aktif"
+          );
+          return {
+            guru: g,
+            statusKas,
+            activeKodeObj
+          };
+        });
+
+        const lunasTotal = evaluatedList.filter((x) => x.statusKas.isLunas).length;
+        const belumTotal = evaluatedList.filter((x) => !x.statusKas.isLunas).length;
+
+        document.getElementById("chip-kas-semua").textContent = `Semua (${evaluatedList.length})`;
+        document.getElementById("chip-kas-lunas").textContent = `Lunas (${lunasTotal})`;
+        document.getElementById("chip-kas-belum").textContent = `Belum Lunas (${belumTotal})`;
+
+        const keyword = document.getElementById("search-bukukas-guru").value.trim().toLowerCase();
+        const filtered = evaluatedList.filter(({ guru, statusKas }) => {
+          if (activeBukuKasFilter === "lunas" && !statusKas.isLunas) return false;
+          if (activeBukuKasFilter === "belum" && statusKas.isLunas) return false;
+          if (!keyword) return true;
+          return (
+            String(guru.nama || "").toLowerCase().includes(keyword) ||
+            String(guru.sekolah || "").toLowerCase().includes(keyword)
+          );
+        });
+
+        const listEl = document.getElementById("bukukas-guru-list");
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Data Guru Tidak Ditemukan</div>
+              <div class="empty-state-desc">Ubah kata kunci pencarian atau filter status pembayaran kas.</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map(({ guru, statusKas, activeKodeObj }) => {
+            const paidLabels = statusKas.paidMonths.length
+              ? statusKas.paidMonths.map((ym) => SigmaUtils.formatBulanIndo(ym)).join(", ")
+              : "Belum ada bulan terbayar";
+
+            const unpaidLabels = statusKas.unpaidMonths
+              .map((ym) => SigmaUtils.formatBulanIndo(ym))
+              .join(", ");
+
+            const statusBadge = statusKas.isLunas
+              ? `<span class="badge badge-success">LUNAS</span>`
+              : `<span class="badge badge-danger">Tunggakan ${statusKas.jumlahBulanTunggakan} bln - ${SigmaUtils.formatRupiah(statusKas.totalTunggakan)}</span>`;
+
+            const kodeTag =
+              statusKas.isLunas && activeKodeObj && activeKodeObj.kode_4digit
+                ? `<span class="badge badge-gold">Kode Aktif: ${SigmaUtils.escapeHTML(activeKodeObj.kode_4digit)}</span>`
+                : "";
+
+            // Tombol Generate Kode 4 Digit / Lihat Struk HANYA aktif jika status LUNAS s.d. bulan berjalan
+            const generateBtnHTML = statusKas.isLunas
+              ? `<button type="button" class="btn btn-outline btn-sm" data-gen-struk="${SigmaUtils.escapeHTML(guru.id)}">
+                   ${activeKodeObj ? "Lihat Struk / Kode" : "Generate Kode 4 Digit"}
+                 </button>`
+              : `<button type="button" class="btn btn-outline btn-sm" disabled title="Harus lunas hingga bulan berjalan">
+                   Generate Kode 4 Digit
+                 </button>`;
+
+            const lockReasonHTML = !statusKas.isLunas
+              ? `<div class="text-xs text-danger" style="margin-top:6px;">
+                   Kode unik terkunci: masih menunggak ${statusKas.jumlahBulanTunggakan} bulan (${SigmaUtils.escapeHTML(unpaidLabels)}) sebesar ${SigmaUtils.formatRupiah(statusKas.totalTunggakan)}.
+                 </div>`
+              : "";
+
+            return `
+              <div class="list-item">
+                <div class="list-item-body">
+                  <div class="list-item-title">${SigmaUtils.escapeHTML(guru.nama || "-")}</div>
+                  <div class="list-item-sub">${SigmaUtils.escapeHTML(guru.sekolah || "-")}</div>
+                  <div class="list-item-meta">
+                    ${statusBadge}
+                    ${kodeTag}
+                  </div>
+                  <div class="text-xs text-muted" style="margin-top:5px;">
+                    <strong>Bulan lunas:</strong> ${SigmaUtils.escapeHTML(paidLabels)}
+                  </div>
+                  ${lockReasonHTML}
+                  <div class="action-row-inline">
+                    <button type="button" class="btn btn-primary btn-sm" data-bayar-guru="${SigmaUtils.escapeHTML(guru.id)}">
+                      Catat Bayar Kas
+                    </button>
+                    ${generateBtnHTML}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-bayar-guru]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openBayarKasModal(btn.getAttribute("data-bayar-guru"));
+          });
+        });
+
+        listEl.querySelectorAll("[data-gen-struk]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            handleGenerateAndOpenStruk(btn.getAttribute("data-gen-struk"), false);
+          });
+        });
+      }
+
+      document.getElementById("search-bukukas-guru").addEventListener("input", renderBukuKasTab);
+
+      document.querySelectorAll("[data-kas-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          document.querySelectorAll("[data-kas-filter]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeBukuKasFilter = chip.getAttribute("data-kas-filter");
+          renderBukuKasTab();
+        });
+      });
+
+      document.getElementById("btn-top-catat-kas").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        openBayarKasModal("");
+      });
+
+      // ======================================================================
+      // MODAL PENGATURAN KAS (TARIF & BULAN MULAI)
+      // ======================================================================
+      const inputSetIuran = document.getElementById("set-iuran-bulanan");
+      inputSetIuran.addEventListener("input", () => {
+        inputSetIuran.value = formatThousandsString(inputSetIuran.value);
+      });
+
+      document.getElementById("btn-open-pengaturan-kas").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        const settings = getSettingsMap();
+        inputSetIuran.value = formatThousandsString(settings.iuran_bulanan || 20000);
+        document.getElementById("set-kas-mulai-bulan").value =
+          settings.kas_mulai_bulan || SigmaUtils.getCurrentYM();
+        openModal("modal-pengaturan-kas");
+      });
+
+      document.getElementById("btn-close-pengaturan-kas").addEventListener("click", () => closeModal("modal-pengaturan-kas"));
+      document.getElementById("btn-cancel-pengaturan-kas").addEventListener("click", () => closeModal("modal-pengaturan-kas"));
+      document.getElementById("modal-pengaturan-kas").addEventListener("click", (e) => {
+        if (e.target.id === "modal-pengaturan-kas") closeModal("modal-pengaturan-kas");
+      });
+
+      document.getElementById("form-pengaturan-kas").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nominalBaru = parseFormattedNumber(inputSetIuran.value);
+        const bulanMulaiBaru = document.getElementById("set-kas-mulai-bulan").value.trim();
+
+        if (nominalBaru <= 0 || !/^\d{4}-\d{2}$/.test(bulanMulaiBaru)) {
+          SigmaUtils.showToast("Isi nominal iuran dan bulan mulai yang valid.", "warn");
+          return;
+        }
+
+        const btnSave = document.getElementById("btn-save-pengaturan-kas");
+        btnSave.disabled = true;
+        btnSave.textContent = "Menyimpan...";
+
+        try {
+          const existingIuran = (store.Pengaturan || []).find(
+            (p) => String(p.key).trim() === "iuran_bulanan"
+          );
+          const existingMulai = (store.Pengaturan || []).find(
+            (p) => String(p.key).trim() === "kas_mulai_bulan"
+          );
+
+          await upsertRow("Pengaturan", {
+            id: existingIuran ? existingIuran.id : SigmaUtils.uid("SET"),
+            key: "iuran_bulanan",
+            value: String(nominalBaru),
+            keterangan: "Tarif iuran uang kas bulanan anggota"
+          });
+
+          await upsertRow("Pengaturan", {
+            id: existingMulai ? existingMulai.id : SigmaUtils.uid("SET"),
+            key: "kas_mulai_bulan",
+            value: bulanMulaiBaru,
+            keterangan: "Bulan awal mulai kewajiban uang kas"
+          });
+
+          closeModal("modal-pengaturan-kas");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Pengaturan uang kas berhasil diperbarui.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan pengaturan kas.", "error");
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Pengaturan";
+        }
+      });
+
+      // ======================================================================
+      // MODAL CATAT BAYAR UANG KAS (BULAN LALU, BERJALAN, S.D. +12 BULAN)
+      // ======================================================================
+      function buildSelectableMonthsYM() {
+        const settings = getSettingsMap();
+        const curYM = SigmaUtils.getCurrentYM();
+        const startSettingYM = settings.kas_mulai_bulan || curYM;
+
+        // Mulai dari yang paling awal antara kas_mulai_bulan dan 1 bulan lalu
+        const [curY, curM] = curYM.split("-").map(Number);
+        const prevMonthDate = new Date(curY, curM - 2, 1);
+        const prevYM = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, "0")}`;
+
+        const earliestYM = startSettingYM < prevYM ? startSettingYM : prevYM;
+        const [startY, startM] = earliestYM.split("-").map(Number);
+
+        // Hingga 12 bulan ke depan dari bulan berjalan
+        const endDate = new Date(curY, curM - 1 + 12, 1);
+        const endYM = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}`;
+
+        const list = [];
+        let y = startY;
+        let m = startM;
+        while (`${y}-${String(m).padStart(2, "0")}` <= endYM) {
+          const ym = `${y}-${String(m).padStart(2, "0")}`;
+          list.push(ym);
+          m += 1;
+          if (m > 12) {
+            m = 1;
+            y += 1;
+          }
+        }
+        return list;
+      }
+
+      function renderBayarKasMonthsCheckboxes(guruId) {
+        const gridEl = document.getElementById("bayar-kas-months-grid");
+        const settings = getSettingsMap();
+        const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+        const curYM = SigmaUtils.getCurrentYM();
+
+        document.getElementById("bayar-kas-rate-badge").textContent =
+          `${SigmaUtils.formatRupiah(iuranPerBulan)}/bln`;
+
+        if (!guruId) {
+          gridEl.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1;">Pilih nama guru terlebih dahulu untuk melihat daftar bulan.</div>`;
+          recalculateBayarKasTotal();
+          return;
+        }
+
+        const statusKas = SigmaUtils.hitungStatusKasGuru(guruId, store.KasLog, store.Pengaturan);
+        const paidSet = new Set(statusKas.paidMonths || []);
+        const months = buildSelectableMonthsYM();
+
+        gridEl.innerHTML = months
+          .map((ym) => {
+            const isPaid = paidSet.has(ym);
+            const isCurrent = ym === curYM;
+            const labelBulan = SigmaUtils.formatBulanIndo(ym);
+
+            if (isPaid) {
+              return `
+                <label class="month-check-item is-paid" title="Sudah Lunas">
+                  <input type="checkbox" checked disabled />
+                  <span>${SigmaUtils.escapeHTML(labelBulan)} (Lunas)</span>
+                </label>
+              `;
+            }
+
+            return `
+              <label class="month-check-item">
+                <input type="checkbox" name="bayar_bulan_ym" value="${SigmaUtils.escapeHTML(ym)}" />
+                <span>${SigmaUtils.escapeHTML(labelBulan)}${isCurrent ? " *" : ""}</span>
+              </label>
+            `;
+          })
+          .join("");
+
+        gridEl.querySelectorAll('input[name="bayar_bulan_ym"]').forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const parent = cb.closest(".month-check-item");
+            if (parent) parent.classList.toggle("is-selected", cb.checked);
+            recalculateBayarKasTotal();
+          });
+        });
+
+        recalculateBayarKasTotal();
+      }
+
+      function recalculateBayarKasTotal() {
+        const settings = getSettingsMap();
+        const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+        const checkedBoxes = document.querySelectorAll('input[name="bayar_bulan_ym"]:checked');
+        const count = checkedBoxes.length;
+        const total = count * iuranPerBulan;
+
+        document.getElementById("bayar-kas-count-selected").textContent = String(count);
+        document.getElementById("bayar-kas-total-display").textContent = SigmaUtils.formatRupiah(total);
+      }
+
+      function openBayarKasModal(preselectedGuruId = "") {
+        const selectEl = document.getElementById("bayar-kas-guru-select");
+        const sortedGuru = [...(store.DataGuru || [])].sort((a, b) =>
+          String(a.nama || "").localeCompare(String(b.nama || ""))
+        );
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Guru --</option>` +
+          sortedGuru
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}" ${String(g.id) === String(preselectedGuruId) ? "selected" : ""}>${SigmaUtils.escapeHTML(g.nama)} (${SigmaUtils.escapeHTML(g.sekolah || "-")})</option>`
+            )
+            .join("");
+
+        document.getElementById("bayar-kas-keterangan").value = "";
+        renderBayarKasMonthsCheckboxes(selectEl.value);
+        openModal("modal-bayar-kas");
+      }
+
+      document.getElementById("bayar-kas-guru-select").addEventListener("change", (e) => {
+        renderBayarKasMonthsCheckboxes(e.target.value);
+      });
+
+      document.getElementById("btn-close-bayar-kas").addEventListener("click", () => closeModal("modal-bayar-kas"));
+      document.getElementById("btn-cancel-bayar-kas").addEventListener("click", () => closeModal("modal-bayar-kas"));
+      document.getElementById("modal-bayar-kas").addEventListener("click", (e) => {
+        if (e.target.id === "modal-bayar-kas") closeModal("modal-bayar-kas");
+      });
+
+      document.getElementById("form-bayar-kas").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const guruId = document.getElementById("bayar-kas-guru-select").value.trim();
+        if (!guruId) {
+          SigmaUtils.showToast("Pilih nama guru terlebih dahulu.", "warn");
+          return;
+        }
+
+        const selectedMonths = Array.from(
+          document.querySelectorAll('input[name="bayar_bulan_ym"]:checked')
+        ).map((cb) => cb.value);
+
+        if (!selectedMonths.length) {
+          SigmaUtils.showToast("Centang minimal 1 bulan pembayaran uang kas.", "warn");
+          return;
+        }
+
+        if (!navigator.onLine) {
+          SigmaUtils.showToast("Pencatatan pembayaran uang kas memerlukan koneksi internet agar sinkron dengan Buku Kas & Keuangan.", "warn");
+          return;
+        }
+
+        const guruObj = (store.DataGuru || []).find((g) => String(g.id).trim() === guruId) || {};
+        const settings = getSettingsMap();
+        const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+        const totalNominal = selectedMonths.length * iuranPerBulan;
+        const keterangan = document.getElementById("bayar-kas-keterangan").value.trim();
+
+        const btnSubmit = document.getElementById("btn-submit-bayar-kas");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Menyimpan...";
+
+        try {
+          const session = getActiveBenSession();
+          await SigmaSync.apiCall(
+            "saveKasPayment",
+            {
+              guru_id: guruId,
+              nama_guru: guruObj.nama || "",
+              bulan_list: selectedMonths,
+              nominal_per_bulan: iuranPerBulan,
+              total_nominal: totalNominal,
+              keterangan: keterangan,
+              kegiatan_tag: getActiveKegiatanTag()
+            },
+            session
+          );
+
+          // Tarik pembaruan KasLog dan Keuangan agar 100% sinkron
+          await syncData(true);
+
+          closeModal("modal-bayar-kas");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast(
+            `Pembayaran kas ${guruObj.nama || "guru"} (${selectedMonths.length} bulan) tersimpan!`,
+            "success"
+          );
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan pembayaran kas.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Simpan Pembayaran Kas";
+        }
+      });
+
+      // ======================================================================
+      // GENERATE KODE 4 DIGIT & MODAL STRUK PEMBAYARAN KAS (.PNG)
+      // ======================================================================
+      async function handleGenerateAndOpenStruk(guruId, forceReset = false) {
+        const guruObj = (store.DataGuru || []).find((g) => String(g.id).trim() === String(guruId).trim());
+        if (!guruObj) return;
+
+        const statusKas = SigmaUtils.hitungStatusKasGuru(guruObj.id, store.KasLog, store.Pengaturan);
+        if (!statusKas.isLunas) {
+          SigmaUtils.showToast(
+            `Tidak dapat membuat kode: masih ada tunggakan ${statusKas.jumlahBulanTunggakan} bulan.`,
+            "warn"
+          );
+          return;
+        }
+
+        if (!navigator.onLine) {
+          SigmaUtils.showToast("Generate kode unik memerlukan koneksi internet.", "warn");
+          return;
+        }
+
+        try {
+          SigmaUtils.showToast(
+            forceReset ? "Mereset kode unik 4 digit..." : "Menyiapkan kode & struk pembayaran kas...",
+            "info"
+          );
+
+          const session = getActiveBenSession();
+          const res = await SigmaSync.apiCall(
+            "generateKodeUnik",
+            {
+              guru_id: guruObj.id,
+              nama_guru: guruObj.nama,
+              force_reset: Boolean(forceReset)
+            },
+            session
+          );
+
+          const kode4 = (res.data && res.data.kode_4digit) || "";
+          if (!kode4) {
+            throw new Error("Server tidak mengembalikan kode unik 4 digit.");
+          }
+
+          // Segarkan KasKodeUnik di store lokal
+          await syncData(true);
+
+          const settings = getSettingsMap();
+          const iuranPerBulan = Number(settings.iuran_bulanan || 20000);
+          const paidLabels = statusKas.paidMonths.map((ym) => SigmaUtils.formatBulanIndo(ym));
+          const totalDibayar = paidLabels.length * iuranPerBulan;
+
+          const bendaharaGuru = (store.DataGuru || []).find(
+            (g) => String(g.jabatan || "").trim().toLowerCase() === "bendahara"
+          );
+
+          const strukPayload = {
+            nama_guru: guruObj.nama,
+            nip: guruObj.nip || "-",
+            sekolah: guruObj.sekolah || "-",
+            kode_unik: kode4,
+            kode_4digit: kode4,
+            bulan_lunas: paidLabels,
+            daftar_bulan: paidLabels.join(", "),
+            nominal_per_bulan: iuranPerBulan,
+            total_dibayar: totalDibayar,
+            tanggal_cetak: formatFullWaktuWIB(new Date()),
+            bendahara_nama: bendaharaGuru ? bendaharaGuru.nama : "Bendahara MGMP"
+          };
+
+          const pngDataUrl = await DocEngine.generateStrukPNG(strukPayload);
+
+          activeStrukState = {
+            guru: guruObj,
+            kodeUnik: kode4,
+            pngDataUrl,
+            statusKas
+          };
+
+          document.getElementById("modal-struk-title").textContent = `Struk Kas — ${guruObj.nama}`;
+          document.getElementById("struk-png-preview").src = pngDataUrl;
+
+          SigmaUtils.playSound("success");
+          openModal("modal-struk-kas");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal membuat kode unik / struk kas.", "error");
+        }
+      }
+
+      document.getElementById("btn-close-struk-kas").addEventListener("click", () => closeModal("modal-struk-kas"));
+      document.getElementById("modal-struk-kas").addEventListener("click", (e) => {
+        if (e.target.id === "modal-struk-kas") closeModal("modal-struk-kas");
+      });
+
+      // Tombol Unduh PNG
+      document.getElementById("btn-download-struk-png").addEventListener("click", () => {
+        if (!activeStrukState.pngDataUrl || !activeStrukState.guru) return;
+        const safeName = String(activeStrukState.guru.nama || "Guru").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const link = document.createElement("a");
+        link.href = activeStrukState.pngDataUrl;
+        link.download = `Struk-Kas-${safeName}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        SigmaUtils.showToast("Struk PNG berhasil diunduh.", "success");
+      });
+
+      // Tombol Kirim ke WhatsApp (Web Share File PNG jika didukung, fallback wa.me teks lengkap)
+      document.getElementById("btn-share-struk-wa").addEventListener("click", async () => {
+        if (!activeStrukState.guru) return;
+        const guru = activeStrukState.guru;
+        const kode = activeStrukState.kodeUnik;
+        const paidList = (activeStrukState.statusKas?.paidMonths || [])
+          .map((ym) => SigmaUtils.formatBulanIndo(ym))
+          .join(", ");
+
+        const captionText =
+          `*BUKTI PEMBAYARAN UANG KAS & KODE AKSES PORTAL SIGMA R-2*\n\n` +
+          `Nama Guru : *${guru.nama}*\n` +
+          `Sekolah : ${guru.sekolah || "-"}\n` +
+          `Status Kas : *LUNAS* (${paidList || "Bulan Berjalan"})\n` +
+          `Kode Unik Portal : *${kode}*\n\n` +
+          `Gunakan nama Anda dan 4 digit kode unik di atas untuk masuk ke Portal SIGMA R-2.`;
+
+        try {
+          if (activeStrukState.pngDataUrl && navigator.share && navigator.canShare) {
+            const resp = await fetch(activeStrukState.pngDataUrl);
+            const blob = await resp.blob();
+            const safeName = String(guru.nama || "Guru").replace(/[^a-zA-Z0-9_-]+/g, "_");
+            const file = new File([blob], `Struk-Kas-${safeName}.png`, { type: "image/png" });
+
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: `Struk Kas ${guru.nama}`,
+                text: captionText,
+                files: [file]
+              });
+              return;
+            }
+          }
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") return;
+        }
+
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(captionText)}`;
+        window.open(waUrl, "_blank", "noopener");
+      });
+
+      // Tombol Reset Kode Unik 4 Digit
+      document.getElementById("btn-reset-kode-unik").addEventListener("click", async () => {
+        if (!activeStrukState.guru) return;
+        const ok = confirm(
+          `Reset kode unik 4 digit untuk ${activeStrukState.guru.nama}?\n\nKode lama tidak akan berlaku lagi dan digantikan kode 4 digit baru.`
+        );
+        if (!ok) return;
+        await handleGenerateAndOpenStruk(activeStrukState.guru.id, true);
+      });
+
+      // ======================================================================
+      // 5. SINKRONISASI DELTA & BRIDGE UNTUK TAHAP 6B (bendahara-recap.js)
+      // ======================================================================
+      function renderAllTabs() {
+        renderCatatanTab();
+        renderBukuKasTab();
+        if (registeredModules.recap && typeof registeredModules.recap.render === "function") {
+          registeredModules.recap.render();
+        }
+      }
+
+      async function syncData(force = false) {
+        const fetched = await SigmaSync.pullSheets(BENDAHARA_SHEETS, force);
+        BENDAHARA_SHEETS.forEach((s) => {
+          if (Array.isArray(fetched[s])) {
+            store[s] = fetched[s];
+          }
+        });
+        populateLoginPengurusDropdown();
+        if (getActiveBenSession()) {
+          renderAllTabs();
+        }
+      }
+
+      window.addEventListener("sigma:data-updated", (e) => {
+        if (e.detail && e.detail.data) {
+          BENDAHARA_SHEETS.forEach((s) => {
+            if (Array.isArray(e.detail.data[s])) {
+              store[s] = e.detail.data[s];
+            }
+          });
+          populateLoginPengurusDropdown();
+          if (getActiveBenSession()) {
+            renderAllTabs();
+          }
+        }
+      });
+
+      // Expose Bridge Resmi untuk js/bendahara-recap.js
+      window.BendaharaApp = {
+        getStore: () => store,
+        getSettingsMap,
+        getSession: getActiveBenSession,
+        syncData,
+        upsertRow,
+        deleteRow,
+        formatFullWaktuWIB,
+        openModal,
+        closeModal,
+        registerModule(name, handlers) {
+          registeredModules[name] = handlers || {};
+          if (getActiveBenSession() && handlers && typeof handlers.render === "function") {
+            handlers.render();
+          }
+        }
+      };
+
+      SigmaUtils.initPullToRefresh(() => syncData(true));
+
+      if (getActiveBenSession()) {
+        showAppView();
+      } else {
+        showLoginView();
+      }
+
+      syncData(false);
+    })();
+  </script>
+
+  <!-- Modul Eksternal Tahap 6B (Recap Keuangan Bendahara) -->
+  <script src="./js/bendahara-recap.js"></script>
+</body>
+</html>

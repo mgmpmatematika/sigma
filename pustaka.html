@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="Ruang Pustaka Digital - SIGMA R-2 MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <title>Ruang Pustaka | SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo-sigma-r2.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* ========================================================================
+     * RUANG PUSTAKA STYLES (LOGIN GATE, DAFTAR BERKAS & DUAL UPLOAD MODAL)
+     * ======================================================================== */
+    .login-gate-wrap {
+      min-height: calc(100dvh - var(--header-height) - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .login-hero-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-hero-logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    .pustaka-pane {
+      display: none;
+    }
+
+    .pustaka-pane.active {
+      display: block;
+    }
+
+    /* Segmented Toggle Kelompok & Metode Upload */
+    .segmented-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .seg-btn.active-gold {
+      background: #FEF9E7;
+      border-color: var(--accent);
+      color: #8A690A;
+    }
+
+    /* Dropzone Upload File Drive */
+    .file-dropzone {
+      position: relative;
+      border: 1.5px dashed var(--primary);
+      background: var(--surface-warm);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .file-dropzone:hover,
+    .file-dropzone.is-dragover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .file-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-selected-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Peringatan File > 4 MB */
+    .size-warning-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: var(--danger-bg);
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    /* Progress Bar Upload Drive */
+    .upload-progress-wrap {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .upload-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .upload-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Kartu Item Dokumen & Switch Portal */
+    .doc-item-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .portal-toggle-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .portal-toggle-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .portal-toggle-box.is-on {
+      background: var(--success-bg);
+      border-color: #B7E4C7;
+    }
+
+    .portal-toggle-box.is-on .portal-toggle-label {
+      color: var(--success);
+    }
+
+    .action-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .switch-row-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+    }
+
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .fab-add {
+      bottom: calc(var(--bottom-nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER SERAGAM SIGMA R-2
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-brand">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Logo SIGMA R-2" class="header-logo" />
+        <div class="header-titles">
+          <div class="header-title">SIGMA R-2</div>
+          <div class="header-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="sync-badge is-online" title="Status Sinkronisasi">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Online</span>
+        </span>
+        <button type="button" id="btn-pus-lock" class="btn-header-nav" style="display:none;" title="Kunci Sesi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="./index.html" class="btn-header-nav" title="Kembali ke Beranda">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VIEW 1: LAYAR LOGIN RUANG PUSTAKA (IDLE LOCK 5 MENIT)
+       ====================================================================== -->
+  <main id="pus-login-screen" class="main-container no-bottom-nav">
+    <div class="login-gate-wrap">
+      <div class="login-hero-box">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Ruang Pustaka SIGMA R-2" class="login-hero-logo" />
+        <h1 class="h1">Ruang Pustaka Digital</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Khusus Ketua, Pengurus, dan Guru Berizin</p>
+      </div>
+
+      <form id="form-pus-login" class="flat-panel" autocomplete="off">
+        <div class="form-group">
+          <label for="pus-login-guru" class="form-label">Nama Pengurus / Guru Berizin</label>
+          <select id="pus-login-guru" class="form-control" required>
+            <option value="">Memuat daftar pengelola...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="pus-login-pass" class="form-label">Kode Akses Ruang Pustaka</label>
+          <input
+            type="password"
+            id="pus-login-pass"
+            class="form-control"
+            placeholder="Masukkan kode akses Ruang Pustaka"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-pus-login-submit" class="btn btn-primary btn-block">
+          Buka Ruang Pustaka
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: KONTEN UTAMA RUANG PUSTAKA (PERANGKAT AJAR & BANK SOAL)
+       ====================================================================== -->
+  <main id="pus-app-screen" class="main-container" style="display:none;">
+
+    <!-- Bilah Pencarian & Filter Format Global -->
+    <div class="form-group" style="margin-bottom:10px;">
+      <input
+        type="search"
+        id="search-pustaka"
+        class="form-control"
+        placeholder="Cari judul berkas, deskripsi, atau pengunggah..."
+      />
+    </div>
+
+    <div id="pustaka-format-chips" class="chip-bar" role="tablist" aria-label="Filter Format Berkas">
+      <button type="button" class="chip active" data-format-filter="semua">Semua Format</button>
+      <button type="button" class="chip" data-format-filter="PDF">PDF</button>
+      <button type="button" class="chip" data-format-filter="DOCX">DOCX</button>
+      <button type="button" class="chip" data-format-filter="PPTX">PPTX</button>
+      <button type="button" class="chip" data-format-filter="XLSX">XLSX</button>
+      <button type="button" class="chip" data-format-filter="ZIP">ZIP</button>
+      <button type="button" class="chip" data-format-filter="Gambar">Gambar</button>
+      <button type="button" class="chip" data-format-filter="Link">Link</button>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: PERANGKAT AJAR
+         ==================================================================== -->
+    <section id="tab-perangkat" class="pustaka-pane active" aria-label="Menu Perangkat Ajar">
+      <div class="section-header">
+        <h2 class="h2">Perangkat Ajar</h2>
+        <span id="badge-count-perangkat" class="badge badge-navy">0 Berkas</span>
+      </div>
+
+      <div id="list-perangkat" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: BANK SOAL
+         ==================================================================== -->
+    <section id="tab-banksoal" class="pustaka-pane" aria-label="Menu Bank Soal">
+      <div class="section-header">
+        <h2 class="h2">Bank Soal</h2>
+        <span id="badge-count-banksoal" class="badge badge-navy">0 Berkas</span>
+      </div>
+
+      <div id="list-banksoal" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FLOATING ACTION BUTTON (+ TAMBAH BERKAS)
+       ====================================================================== -->
+  <button type="button" id="fab-tambah-berkas" class="fab-add" style="display:none;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>Tambah Berkas</span>
+  </button>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION 2 MENU UTAMA (PERANGKAT AJAR, BANK SOAL)
+       ====================================================================== -->
+  <nav id="pus-bottom-nav" class="bottom-nav" style="display:none;" aria-label="Navigasi Ruang Pustaka">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item active" data-tab-target="tab-perangkat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Perangkat Ajar</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-banksoal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <span>Bank Soal</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MODAL TAMBAH / EDIT BERKAS (DUAL MODE: UPLOAD FILE DRIVE & UPLOAD LINK)
+       ====================================================================== -->
+  <div id="modal-berkas" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-berkas-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-berkas-title" class="sheet-title">Tambah Berkas Pustaka</div>
+        <button type="button" id="btn-close-modal-berkas" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+
+      <form id="form-berkas" class="sheet-body">
+        <input type="hidden" id="berkas-id" />
+        <input type="hidden" id="berkas-kelompok" value="Perangkat Ajar" />
+        <input type="hidden" id="berkas-metode" value="drive" />
+        <input type="hidden" id="berkas-existing-file-id" />
+        <input type="hidden" id="berkas-existing-url" />
+        <input type="hidden" id="berkas-existing-download-url" />
+        <input type="hidden" id="berkas-existing-sumber" />
+        <input type="hidden" id="berkas-existing-format" />
+        <input type="hidden" id="berkas-existing-ukuran" />
+        <input type="hidden" id="berkas-existing-tanggal" />
+
+        <!-- Pilihan Kelompok: Perangkat Ajar / Bank Soal -->
+        <div class="form-group">
+          <label class="form-label">Kelompok Dokumen</label>
+          <div class="segmented-grid-2">
+            <button type="button" id="btn-kelompok-perangkat" class="seg-btn active">
+              Perangkat Ajar
+            </button>
+            <button type="button" id="btn-kelompok-banksoal" class="seg-btn">
+              Bank Soal
+            </button>
+          </div>
+        </div>
+
+        <!-- Judul Berkas -->
+        <div class="form-group">
+          <label for="berkas-judul" class="form-label">Judul Berkas / Dokumen</label>
+          <input
+            type="text"
+            id="berkas-judul"
+            class="form-control"
+            placeholder="Contoh: Modul Ajar Aljabar Kelas VII Fase D"
+            required
+          />
+        </div>
+
+        <!-- Pilihan Metode Upload (Dual Mode) -->
+        <div class="form-group">
+          <label class="form-label">Metode Unggah</label>
+          <div class="segmented-grid-2">
+            <button type="button" id="btn-metode-drive" class="seg-btn active-gold">
+              Upload File ke Google Drive
+            </button>
+            <button type="button" id="btn-metode-link" class="seg-btn">
+              Upload Link (Untuk File Besar)
+            </button>
+          </div>
+        </div>
+
+        <!-- Info berkas tersimpan saat mode Edit -->
+        <div id="berkas-edit-current-info" class="flat-panel-warm text-xs" style="display:none; margin-bottom:12px;">
+          <div class="fw-bold text-primary">Berkas Tersimpan Saat Ini:</div>
+          <div id="berkas-edit-current-detail" class="text-muted" style="margin-top:2px; word-break:break-all;">-</div>
+          <div class="text-muted" style="margin-top:4px;">Biarkan kosong jika tidak ingin mengganti berkas/tautan utama.</div>
+        </div>
+
+        <!-- PANEL A: UPLOAD FILE KE GOOGLE DRIVE (MAKS 4 MB) -->
+        <div id="panel-metode-drive" class="form-group">
+          <div id="berkas-dropzone" class="file-dropzone">
+            <input
+              type="file"
+              id="berkas-file-input"
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg,.webp,application/pdf,application/zip,image/*"
+            />
+            <div class="fw-bold text-sm text-primary">Ketuk untuk Memilih Berkas</div>
+            <div class="text-xs text-muted" style="margin-top:4px;">
+              Mendukung PDF, DOCX, PPTX, XLSX, ZIP, Gambar (Maksimal 4 MB)
+            </div>
+          </div>
+
+          <!-- Kartu Info File Terpilih -->
+          <div id="berkas-selected-card" class="file-selected-card" style="display:none;">
+            <div style="min-width:0; flex:1;">
+              <div id="berkas-selected-name" class="fw-bold text-xs text-primary" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>
+              <div id="berkas-selected-meta" class="text-xs text-muted" style="margin-top:2px;">-</div>
+            </div>
+            <button type="button" id="btn-clear-selected-file" class="btn btn-ghost btn-sm">Ganti</button>
+          </div>
+
+          <!-- Peringatan Otomatis jika File > 4 MB -->
+          <div id="berkas-size-warning" class="size-warning-box" style="display:none;">
+            <div class="fw-bold">Ukuran file melebihi batas aman 4 MB (<span id="berkas-oversize-label">0 MB</span>).</div>
+            <div style="margin-top:3px;">
+              Unggah file besar ke Google Drive pribadi/MGMP Anda terlebih dahulu, lalu gunakan tab <strong>Upload Link</strong> agar proses penyimpanan cepat dan anti-gagal.
+            </div>
+            <button type="button" id="btn-switch-to-link-tab" class="btn btn-outline btn-sm" style="margin-top:8px; background:#FFFFFF;">
+              Pindah ke Tab Upload Link &rarr;
+            </button>
+          </div>
+
+          <!-- Bar Progres Upload ke Folder Pustaka_Dokumen -->
+          <div id="berkas-upload-progress" class="upload-progress-wrap" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="berkas-progress-status" class="text-xs fw-bold text-primary">Mengunggah ke folder Pustaka_Dokumen...</span>
+              <span id="berkas-progress-pct" class="text-xs fw-bold text-primary">0%</span>
+            </div>
+            <div class="upload-progress-track">
+              <div id="berkas-progress-fill" class="upload-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: UPLOAD LINK (UNTUK FILE BESAR / TAUTAN EKSTERNAL) -->
+        <div id="panel-metode-link" class="form-group" style="display:none;">
+          <label for="berkas-link-url" class="form-label">Tautan Google Drive / URL Eksternal (https://...)</label>
+          <input
+            type="url"
+            id="berkas-link-url"
+            class="form-control"
+            placeholder="https://drive.google.com/file/d/..."
+          />
+          <div class="text-xs text-muted" style="margin-top:4px;">
+            Pastikan tautan diawali <strong>https://</strong> dan izin akses Google Drive disetel ke <em>Siapa saja yang memiliki link</em>.
+          </div>
+
+          <div style="margin-top:10px;">
+            <label for="berkas-link-format" class="form-label">Jenis Format Berkas (Opsional)</label>
+            <select id="berkas-link-format" class="form-control">
+              <option value="Link">Otomatis / Tautan Web</option>
+              <option value="PDF">Dokumen PDF</option>
+              <option value="DOCX">Dokumen Word (DOCX)</option>
+              <option value="PPTX">Presentasi (PPTX)</option>
+              <option value="XLSX">Spreadsheet (XLSX)</option>
+              <option value="ZIP">Arsip Paket (ZIP)</option>
+              <option value="Gambar">Gambar (JPG / PNG)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Toggle + Opsi Tambahan untuk Deskripsi Singkat -->
+        <button type="button" id="btn-toggle-berkas-extra" class="disclosure-toggle">
+          + Opsi Tambahan
+        </button>
+
+        <div id="berkas-extra-panel" class="disclosure-panel">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="berkas-deskripsi" class="form-label">Deskripsi Singkat Berkas</label>
+            <textarea
+              id="berkas-deskripsi"
+              class="form-control"
+              rows="3"
+              placeholder="Ringkasan materi, jenjang kelas, semester, atau catatan penggunaan..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Switch Tampil di Portal Sigma (Default ON) -->
+        <div class="switch-row-panel">
+          <div>
+            <div class="fw-bold text-sm text-primary">Tampil di Portal Sigma</div>
+            <div class="text-xs text-muted">Izinkan seluruh anggota melihat &amp; mengunduh berkas ini</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="berkas-tampil-portal" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </form>
+
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-berkas" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-berkas" id="btn-save-berkas" class="btn btn-primary">
+          Simpan Berkas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const PUSTAKA_SHEETS = ["Pengaturan", "DataGuru", "DokumenUmum"];
+      const MAX_DRIVE_UPLOAD_BYTES = 4 * 1024 * 1024; // Batas aman maksimal 4 MB
+      const DRIVE_FOLDER_NAME = "Pustaka_Dokumen";
+
+      const store = {
+        Pengaturan: [],
+        DataGuru: [],
+        DokumenUmum: []
+      };
+
+      let activeTabId = "tab-perangkat";
+      let activeFormatFilter = "semua";
+      let selectedUploadFile = null;
+      let isOversizedFile = false;
+
+      // ======================================================================
+      // 1. HELPER UTILITAS, DETEKSI DRIVE & FORMATTER WIB
+      // ======================================================================
+      function getSettingsMap() {
+        const map = {};
+        (store.Pengaturan || []).forEach((r) => {
+          if (r && r.key) {
+            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
+          }
+        });
+        return map;
+      }
+
+      function getActivePustakaSession() {
+        return SigmaAuth.getSession("pustaka") || SigmaAuth.getSession("ketua") || null;
+      }
+
+      function formatWaktuWIB(dateInput) {
+        const dt = dateInput ? new Date(dateInput) : new Date();
+        const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+        const formatted = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).format(validDt);
+        return `${formatted} WIB`;
+      }
+
+      function formatBytes(bytes) {
+        const n = Number(bytes || 0);
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function detectFormatFromFileName(name, mime = "") {
+        const lowerName = String(name || "").toLowerCase();
+        const lowerMime = String(mime || "").toLowerCase();
+
+        if (lowerName.endsWith(".pdf") || lowerMime.includes("pdf")) return "PDF";
+        if (lowerName.endsWith(".docx") || lowerName.endsWith(".doc") || lowerMime.includes("word")) return "DOCX";
+        if (lowerName.endsWith(".pptx") || lowerName.endsWith(".ppt") || lowerMime.includes("presentation")) return "PPTX";
+        if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerMime.includes("spreadsheet") || lowerMime.includes("excel")) return "XLSX";
+        if (lowerName.endsWith(".zip") || lowerName.endsWith(".rar") || lowerMime.includes("zip")) return "ZIP";
+        if (/\.(png|jpe?g|webp|gif|bmp)$/i.test(lowerName) || lowerMime.startsWith("image/")) return "Gambar";
+        return "PDF";
+      }
+
+      function extractDriveFileId(rawUrlOrId) {
+        const str = String(rawUrlOrId || "").trim();
+        if (!str) return "";
+        if (/^[a-zA-Z0-9_-]{20,}$/.test(str) && !str.includes("/")) {
+          return str;
+        }
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]+)/i,
+          /\/document\/d\/([a-zA-Z0-9_-]+)/i,
+          /\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/i,
+          /\/presentation\/d\/([a-zA-Z0-9_-]+)/i,
+          /[?&]id=([a-zA-Z0-9_-]+)/i,
+          /\/d\/([a-zA-Z0-9_-]+)/i
+        ];
+        for (const rx of patterns) {
+          const match = str.match(rx);
+          if (match && match[1]) return match[1];
+        }
+        return "";
+      }
+
+      function isTampilPortal(doc) {
+        const val = doc ? doc.tampil_portal : false;
+        if (typeof val === "boolean") return val;
+        const norm = String(val == null ? "" : val).trim().toLowerCase();
+        return norm === "true" || norm === "1" || norm === "ya" || norm === "aktif" || norm === "on";
+      }
+
+      function normalizeKelompok(doc) {
+        const raw = String((doc && (doc.kategori || doc.kelompok)) || "").trim().toLowerCase();
+        if (raw.includes("soal")) return "Bank Soal";
+        return "Perangkat Ajar";
+      }
+
+      function resolveDocLinks(doc) {
+        const rawUrl = String((doc && (doc.url || doc.file_url)) || "").trim();
+        const rawDownload = String((doc && doc.download_url) || "").trim();
+        const fileId =
+          String((doc && doc.file_id) || "").trim() ||
+          extractDriveFileId(rawDownload) ||
+          extractDriveFileId(rawUrl);
+
+        const isDriveSource =
+          Boolean(fileId) ||
+          String((doc && doc.sumber) || "").trim().toLowerCase() === "drive" ||
+          rawUrl.includes("drive.google.com") ||
+          rawUrl.includes("docs.google.com");
+
+        if (fileId) {
+          const directDownloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+          const viewUrl = rawUrl || `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
+          return {
+            isDrive: true,
+            fileId,
+            downloadUrl: directDownloadUrl,
+            openUrl: viewUrl
+          };
+        }
+
+        return {
+          isDrive: isDriveSource,
+          fileId: "",
+          downloadUrl: rawDownload || rawUrl,
+          openUrl: rawUrl || rawDownload
+        };
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      async function upsertDokumenRow(rowObj, options = {}) {
+        const record = { ...rowObj };
+        if (!record.id) {
+          record.id = SigmaUtils.uid("DOC");
+        }
+        const now = new Date().toISOString();
+        if (!record.created_at) record.created_at = now;
+        if (!record.tanggal_iso) record.tanggal_iso = now;
+
+        await SigmaSync.enqueueAndSync(
+          "upsertRow",
+          { sheet: "DokumenUmum", row: record, insertOnly: Boolean(options.insertOnly) },
+          async (db) => {
+            await db.patchSheet("DokumenUmum", (rows) => {
+              const list = Array.isArray(rows) ? [...rows] : [];
+              const idx = list.findIndex((x) => String(x.id).trim() === String(record.id).trim());
+              if (idx >= 0) {
+                list[idx] = { ...list[idx], ...record };
+              } else {
+                list.unshift(record);
+              }
+              store.DokumenUmum = list;
+              return list;
+            });
+          }
+        );
+
+        renderAllLists();
+        return record;
+      }
+
+      async function deleteDokumenRow(targetId) {
+        await SigmaSync.enqueueAndSync(
+          "deleteRow",
+          { sheet: "DokumenUmum", id: targetId },
+          async (db) => {
+            await db.patchSheet("DokumenUmum", (rows) => {
+              const next = (rows || []).filter((x) => String(x.id).trim() !== String(targetId).trim());
+              store.DokumenUmum = next;
+              return next;
+            });
+          }
+        );
+        renderAllLists();
+      }
+
+      // ======================================================================
+      // 2. AUTENTIKASI RUANG PUSTAKA (IDLE LOCK 5 MENIT)
+      // ======================================================================
+      const loginScreen = document.getElementById("pus-login-screen");
+      const appScreen = document.getElementById("pus-app-screen");
+      const bottomNav = document.getElementById("pus-bottom-nav");
+      const btnLock = document.getElementById("btn-pus-lock");
+      const fabBtn = document.getElementById("fab-tambah-berkas");
+
+      function showLoginView() {
+        loginScreen.style.display = "block";
+        appScreen.style.display = "none";
+        bottomNav.style.display = "none";
+        btnLock.style.display = "none";
+        fabBtn.style.display = "none";
+        document.getElementById("pus-login-pass").value = "";
+      }
+
+      function showAppView() {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+        bottomNav.style.display = "block";
+        btnLock.style.display = "inline-flex";
+        fabBtn.style.display = "inline-flex";
+        renderAllLists();
+      }
+
+      SigmaAuth.initIdleMonitor(() => {
+        showLoginView();
+      });
+
+      btnLock.addEventListener("click", () => {
+        SigmaAuth.clearAllSessions();
+        SigmaUtils.playSound("lock");
+        SigmaUtils.showToast("Sesi Ruang Pustaka dikunci.", "info");
+        showLoginView();
+      });
+
+      function populateLoginPustakaDropdown() {
+        const selectEl = document.getElementById("pus-login-guru");
+        const prevVal = selectEl.value;
+        const settings = getSettingsMap();
+
+        let aksesList = [];
+        try {
+          const parsed = JSON.parse(settings.akses_pustaka || "[]");
+          if (Array.isArray(parsed)) {
+            aksesList = parsed.map((x) => String(x).trim().toLowerCase());
+          }
+        } catch (_) {
+          aksesList = [];
+        }
+
+        const eligible = (store.DataGuru || [])
+          .filter((g) => {
+            const jab = String(g.jabatan || "").trim().toLowerCase();
+            const gId = String(g.id || "").trim().toLowerCase();
+            const gNama = String(g.nama || "").trim().toLowerCase();
+
+            // Ketua, Pengurus (non-anggota biasa), atau guru yang diberi akses di Pengaturan.akses_pustaka
+            const isPengurusRole =
+              jab !== "" && jab !== "anggota" && jab !== "guru";
+
+            return (
+              jab === "ketua" ||
+              jab === "pengurus" ||
+              isPengurusRole ||
+              aksesList.includes(gId) ||
+              aksesList.includes(gNama)
+            );
+          })
+          .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+
+        if (!eligible.length) {
+          selectEl.innerHTML = `<option value="__KETUA_INIT__" data-jabatan="Ketua">Ketua MGMP (Inisialisasi Awal)</option>`;
+          return;
+        }
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Pengelola Pustaka --</option>` +
+          eligible
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}" data-nama="${SigmaUtils.escapeHTML(g.nama)}" data-jabatan="${SigmaUtils.escapeHTML(g.jabatan || "")}">${SigmaUtils.escapeHTML(g.nama)} (${SigmaUtils.escapeHTML(g.jabatan || "Guru Berizin")})</option>`
+            )
+            .join("");
+
+        if (prevVal && eligible.some((g) => String(g.id) === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      document.getElementById("form-pus-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const selectEl = document.getElementById("pus-login-guru");
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const guruId = selectEl.value.trim();
+        const rawPass = document.getElementById("pus-login-pass").value.trim();
+
+        if (!guruId || !rawPass) {
+          SigmaUtils.showToast("Pilih nama pengelola dan masukkan kode akses.", "warn");
+          return;
+        }
+
+        const guruNama = selectedOpt ? selectedOpt.getAttribute("data-nama") || "" : "";
+        const guruJabatan = selectedOpt ? (selectedOpt.getAttribute("data-jabatan") || "").toLowerCase() : "";
+
+        const btnSubmit = document.getElementById("btn-pus-login-submit");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memverifikasi...";
+
+        try {
+          let authRes = null;
+
+          if (guruId === "__KETUA_INIT__") {
+            authRes = await SigmaSync.apiCall("authVerify", {
+              role: "ketua",
+              passcode: rawPass
+            });
+            SigmaAuth.setSession("ketua", authRes.data);
+          } else {
+            try {
+              authRes = await SigmaSync.apiCall("authVerify", {
+                role: "pustaka",
+                guru_id: guruId,
+                nama_guru: guruNama,
+                passcode: rawPass
+              });
+              SigmaAuth.setSession("pustaka", authRes.data);
+            } catch (pusErr) {
+              if (guruJabatan === "ketua") {
+                authRes = await SigmaSync.apiCall("authVerify", {
+                  role: "ketua",
+                  guru_id: guruId,
+                  nama_guru: guruNama,
+                  passcode: rawPass
+                });
+                SigmaAuth.setSession("ketua", authRes.data);
+              } else {
+                throw pusErr;
+              }
+            }
+          }
+
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Akses Ruang Pustaka dibuka.", "success");
+          showAppView();
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Kode akses Ruang Pustaka tidak valid.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Buka Ruang Pustaka";
+        }
+      });
+
+      // ======================================================================
+      // 3. NAVIGASI 2 MENU UTAMA (PERANGKAT AJAR & BANK SOAL)
+      // ======================================================================
+      document.querySelectorAll("[data-tab-target]").forEach((navBtn) => {
+        navBtn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activeTabId = navBtn.getAttribute("data-tab-target");
+
+          document.querySelectorAll("[data-tab-target]").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".pustaka-pane").forEach((p) => p.classList.remove("active"));
+
+          navBtn.classList.add("active");
+          const pane = document.getElementById(activeTabId);
+          if (pane) pane.classList.add("active");
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Filter Format Chip
+      document.querySelectorAll("[data-format-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          document.querySelectorAll("[data-format-filter]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeFormatFilter = chip.getAttribute("data-format-filter") || "semua";
+          renderAllLists();
+        });
+      });
+
+      document.getElementById("search-pustaka").addEventListener("input", renderAllLists);
+
+      // ======================================================================
+      // 4. RENDER DAFTAR DOKUMEN (PERANGKAT AJAR & BANK SOAL)
+      // ======================================================================
+      function renderAllLists() {
+        const keyword = document.getElementById("search-pustaka").value.trim().toLowerCase();
+        const allDocs = [...(store.DokumenUmum || [])].sort((a, b) =>
+          String(b.tanggal_iso || b.created_at || "").localeCompare(
+            String(a.tanggal_iso || a.created_at || "")
+          )
+        );
+
+        const perangkatDocs = [];
+        const bankSoalDocs = [];
+
+        allDocs.forEach((doc) => {
+          const kelompok = normalizeKelompok(doc);
+          const links = resolveDocLinks(doc);
+          const formatStr = String(
+            doc.format_file || (links.isDrive ? detectFormatFromFileName(doc.judul) : "Link")
+          ).trim();
+
+          // Filter Format
+          if (activeFormatFilter !== "semua") {
+            if (formatStr.toLowerCase() !== activeFormatFilter.toLowerCase()) return;
+          }
+
+          // Filter Pencarian Judul / Deskripsi / Pengunggah
+          if (keyword) {
+            const matchTitle = String(doc.judul || "").toLowerCase().includes(keyword);
+            const matchDesc = String(doc.deskripsi || "").toLowerCase().includes(keyword);
+            const matchUploader = String(doc.uploader_nama || "").toLowerCase().includes(keyword);
+            if (!matchTitle && !matchDesc && !matchUploader) return;
+          }
+
+          if (kelompok === "Bank Soal") {
+            bankSoalDocs.push(doc);
+          } else {
+            perangkatDocs.push(doc);
+          }
+        });
+
+        document.getElementById("badge-count-perangkat").textContent = `${perangkatDocs.length} Berkas`;
+        document.getElementById("badge-count-banksoal").textContent = `${bankSoalDocs.length} Berkas`;
+
+        renderDokumenGroup("list-perangkat", perangkatDocs, "Perangkat Ajar");
+        renderDokumenGroup("list-banksoal", bankSoalDocs, "Bank Soal");
+      }
+
+      function renderDokumenGroup(containerId, docs, groupTitle) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (!docs.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Berkas ${SigmaUtils.escapeHTML(groupTitle)}</div>
+              <div class="empty-state-desc">Tekan tombol + Tambah Berkas di kanan bawah untuk mengunggah file atau menambahkan tautan.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = docs
+          .map((doc) => {
+            const kelompok = normalizeKelompok(doc);
+            const links = resolveDocLinks(doc);
+            const sumberLabel = links.isDrive ? "Drive" : "Link Eksternal";
+            const formatLabel = String(doc.format_file || (links.isDrive ? "File" : "Link")).trim();
+            const isPortalOn = isTampilPortal(doc);
+            const tglUpload = formatWaktuWIB(doc.tanggal_iso || doc.created_at);
+            const deskripsi = String(doc.deskripsi || "").trim();
+            const ukuran = String(doc.ukuran_file || "").trim();
+
+            return `
+              <div class="list-item">
+                <div class="list-item-body">
+                  <div class="doc-item-header">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(doc.judul || "Dokumen Tanpa Judul")}</div>
+                    <div class="portal-toggle-box ${isPortalOn ? "is-on" : ""}" title="Tampilkan di Portal Sigma">
+                      <span class="portal-toggle-label">${isPortalOn ? "Portal ON" : "Portal OFF"}</span>
+                      <label class="switch" style="transform:scale(0.84); transform-origin:right center;">
+                        <input type="checkbox" data-toggle-portal="${SigmaUtils.escapeHTML(doc.id)}" ${isPortalOn ? "checked" : ""} />
+                        <span class="switch-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="list-item-meta">
+                    <span class="badge badge-navy">${SigmaUtils.escapeHTML(kelompok)}</span>
+                    <span class="badge ${links.isDrive ? "badge-gold" : "badge-success"}">${SigmaUtils.escapeHTML(formatLabel)} &bull; ${SigmaUtils.escapeHTML(sumberLabel)}</span>
+                    ${ukuran ? `<span class="badge badge-navy">${SigmaUtils.escapeHTML(ukuran)}</span>` : ""}
+                  </div>
+
+                  ${deskripsi ? `<div class="list-item-sub" style="margin-top:5px;">${SigmaUtils.escapeHTML(deskripsi)}</div>` : ""}
+
+                  <div class="text-xs text-muted" style="margin-top:5px;">
+                    Diunggah: ${SigmaUtils.escapeHTML(tglUpload)}${doc.uploader_nama ? ` &bull; Oleh: ${SigmaUtils.escapeHTML(doc.uploader_nama)}` : ""}
+                  </div>
+
+                  <div class="action-row-inline">
+                    <button type="button" class="btn btn-primary btn-sm" data-download-doc="${SigmaUtils.escapeHTML(doc.id)}">
+                      ${links.isDrive ? "Unduh" : "Unduh / Buka"}
+                    </button>
+                    ${links.isDrive ? `<button type="button" class="btn btn-outline btn-sm" data-open-doc="${SigmaUtils.escapeHTML(doc.id)}">Buka</button>` : ""}
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-doc="${SigmaUtils.escapeHTML(doc.id)}">Edit</button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" data-delete-doc="${SigmaUtils.escapeHTML(doc.id)}">Hapus</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // Bind Switch Tampil di Portal Sigma
+        container.querySelectorAll("[data-toggle-portal]").forEach((chk) => {
+          chk.addEventListener("change", async () => {
+            const id = chk.getAttribute("data-toggle-portal");
+            const doc = (store.DokumenUmum || []).find((x) => String(x.id) === id);
+            if (!doc) return;
+
+            const nextVal = chk.checked;
+            SigmaUtils.playSound("click");
+            await upsertDokumenRow({
+              ...doc,
+              tampil_portal: nextVal
+            });
+            SigmaUtils.showToast(
+              nextVal
+                ? `"${doc.judul}" ditampilkan di Portal Sigma.`
+                : `"${doc.judul}" disembunyikan dari Portal Sigma.`,
+              "info"
+            );
+          });
+        });
+
+        // Bind Tombol Unduh (Drive uc?export=download & Tautan Eksternal)
+        container.querySelectorAll("[data-download-doc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-download-doc");
+            const doc = (store.DokumenUmum || []).find((x) => String(x.id) === id);
+            if (!doc) return;
+            triggerDownloadDocument(doc);
+          });
+        });
+
+        // Bind Tombol Buka Pratinjau Drive
+        container.querySelectorAll("[data-open-doc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-open-doc");
+            const doc = (store.DokumenUmum || []).find((x) => String(x.id) === id);
+            if (!doc) return;
+            const links = resolveDocLinks(doc);
+            if (links.openUrl) {
+              window.open(links.openUrl, "_blank", "noopener");
+            }
+          });
+        });
+
+        // Bind Tombol Edit
+        container.querySelectorAll("[data-edit-doc]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-edit-doc");
+            const doc = (store.DokumenUmum || []).find((x) => String(x.id) === id);
+            if (doc) openBerkasModal(doc);
+          });
+        });
+
+        // Bind Tombol Hapus
+        container.querySelectorAll("[data-delete-doc]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-delete-doc");
+            const doc = (store.DokumenUmum || []).find((x) => String(x.id) === id);
+            if (!doc) return;
+            if (!confirm(`Hapus berkas "${doc.judul}" dari Ruang Pustaka?`)) return;
+
+            await deleteDokumenRow(doc.id);
+            SigmaUtils.showToast("Berkas berhasil dihapus.", "info");
+          });
+        });
+      }
+
+      function triggerDownloadDocument(doc) {
+        const links = resolveDocLinks(doc);
+        const targetUrl = links.downloadUrl || links.openUrl;
+        if (!targetUrl) {
+          SigmaUtils.showToast("Tautan unduhan berkas tidak tersedia.", "warn");
+          return;
+        }
+
+        SigmaUtils.playSound("click");
+
+        if (links.isDrive && links.fileId) {
+          // Gunakan tautan langsung uc?export=download&id=... untuk Google Drive
+          const dlUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(links.fileId)}`;
+          const a = document.createElement("a");
+          a.href = dlUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          SigmaUtils.showToast("Memulai unduhan dari Google Drive...", "info");
+        } else {
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
+        }
+      }
+
+      // ======================================================================
+      // 5. MODAL + TAMBAH / EDIT BERKAS (DUAL MODE UPLOAD)
+      // ======================================================================
+      const btnKelompokPerangkat = document.getElementById("btn-kelompok-perangkat");
+      const btnKelompokBankSoal = document.getElementById("btn-kelompok-banksoal");
+      const inputKelompok = document.getElementById("berkas-kelompok");
+
+      function setKelompokModal(kelompok) {
+        const isBankSoal = kelompok === "Bank Soal";
+        inputKelompok.value = isBankSoal ? "Bank Soal" : "Perangkat Ajar";
+        btnKelompokPerangkat.className = !isBankSoal ? "seg-btn active" : "seg-btn";
+        btnKelompokBankSoal.className = isBankSoal ? "seg-btn active" : "seg-btn";
+      }
+
+      btnKelompokPerangkat.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        setKelompokModal("Perangkat Ajar");
+      });
+
+      btnKelompokBankSoal.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        setKelompokModal("Bank Soal");
+      });
+
+      const btnMetodeDrive = document.getElementById("btn-metode-drive");
+      const btnMetodeLink = document.getElementById("btn-metode-link");
+      const inputMetode = document.getElementById("berkas-metode");
+      const panelDrive = document.getElementById("panel-metode-drive");
+      const panelLink = document.getElementById("panel-metode-link");
+
+      function setMetodeUploadModal(metode) {
+        const isLink = metode === "link";
+        inputMetode.value = isLink ? "link" : "drive";
+        btnMetodeDrive.className = !isLink ? "seg-btn active-gold" : "seg-btn";
+        btnMetodeLink.className = isLink ? "seg-btn active-gold" : "seg-btn";
+        panelDrive.style.display = !isLink ? "block" : "none";
+        panelLink.style.display = isLink ? "block" : "none";
+      }
+
+      btnMetodeDrive.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        setMetodeUploadModal("drive");
+      });
+
+      btnMetodeLink.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        setMetodeUploadModal("link");
+      });
+
+      document.getElementById("btn-switch-to-link-tab").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        setMetodeUploadModal("link");
+        document.getElementById("berkas-link-url").focus();
+      });
+
+      // Penanganan Pemilihan File & Validasi Batas Aman Maksimal 4 MB
+      const fileInputEl = document.getElementById("berkas-file-input");
+      const dropzoneEl = document.getElementById("berkas-dropzone");
+      const selectedCardEl = document.getElementById("berkas-selected-card");
+      const sizeWarningEl = document.getElementById("berkas-size-warning");
+
+      function clearSelectedFileState() {
+        selectedUploadFile = null;
+        isOversizedFile = false;
+        fileInputEl.value = "";
+        selectedCardEl.style.display = "none";
+        sizeWarningEl.style.display = "none";
+        document.getElementById("berkas-upload-progress").style.display = "none";
+      }
+
+      function handleFileChosen(file) {
+        if (!file) {
+          clearSelectedFileState();
+          return;
+        }
+
+        selectedUploadFile = file;
+        const sizeStr = formatBytes(file.size);
+        const fmtStr = detectFormatFromFileName(file.name, file.type);
+
+        selectedCardEl.style.display = "flex";
+        document.getElementById("berkas-selected-name").textContent = file.name;
+        document.getElementById("berkas-selected-meta").textContent = `Ukuran: ${sizeStr} • Format: ${fmtStr}`;
+
+        // Auto-isi judul jika masih kosong
+        const judulInput = document.getElementById("berkas-judul");
+        if (!judulInput.value.trim()) {
+          const cleanTitle = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+          judulInput.value = cleanTitle;
+        }
+
+        if (file.size > MAX_DRIVE_UPLOAD_BYTES) {
+          isOversizedFile = true;
+          document.getElementById("berkas-oversize-label").textContent = sizeStr;
+          sizeWarningEl.style.display = "block";
+          SigmaUtils.playSound("warn");
+          SigmaUtils.showToast("Ukuran file lebih dari 4 MB. Gunakan tab Upload Link.", "warn");
+        } else {
+          isOversizedFile = false;
+          sizeWarningEl.style.display = "none";
+        }
+      }
+
+      fileInputEl.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+        handleFileChosen(file);
+      });
+
+      dropzoneEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzoneEl.classList.add("is-dragover");
+      });
+
+      dropzoneEl.addEventListener("dragleave", () => {
+        dropzoneEl.classList.remove("is-dragover");
+      });
+
+      dropzoneEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzoneEl.classList.remove("is-dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFileChosen(file);
+      });
+
+      document.getElementById("btn-clear-selected-file").addEventListener("click", () => {
+        clearSelectedFileState();
+      });
+
+      // Toggle + Opsi Tambahan
+      document.getElementById("btn-toggle-berkas-extra").addEventListener("click", () => {
+        const panel = document.getElementById("berkas-extra-panel");
+        const isOpen = panel.classList.toggle("open");
+        document.getElementById("btn-toggle-berkas-extra").textContent = isOpen
+          ? "- Sembunyikan Opsi Tambahan"
+          : "+ Opsi Tambahan";
+      });
+
+      function openBerkasModal(doc = null) {
+        const isEdit = Boolean(doc);
+        clearSelectedFileState();
+
+        document.getElementById("modal-berkas-title").textContent = isEdit
+          ? "Edit Berkas Pustaka"
+          : "Tambah Berkas Pustaka";
+
+        document.getElementById("berkas-id").value = isEdit ? doc.id : "";
+        document.getElementById("berkas-judul").value = isEdit ? (doc.judul || "") : "";
+
+        const defaultKelompok = isEdit
+          ? normalizeKelompok(doc)
+          : activeTabId === "tab-banksoal"
+          ? "Bank Soal"
+          : "Perangkat Ajar";
+        setKelompokModal(defaultKelompok);
+
+        const editInfoBox = document.getElementById("berkas-edit-current-info");
+        if (isEdit) {
+          const links = resolveDocLinks(doc);
+          document.getElementById("berkas-existing-file-id").value = links.fileId || doc.file_id || "";
+          document.getElementById("berkas-existing-url").value = doc.url || doc.file_url || "";
+          document.getElementById("berkas-existing-download-url").value = doc.download_url || "";
+          document.getElementById("berkas-existing-sumber").value = doc.sumber || (links.isDrive ? "Drive" : "Link Eksternal");
+          document.getElementById("berkas-existing-format").value = doc.format_file || "";
+          document.getElementById("berkas-existing-ukuran").value = doc.ukuran_file || "";
+          document.getElementById("berkas-existing-tanggal").value = doc.tanggal_iso || doc.created_at || "";
+
+          editInfoBox.style.display = "block";
+          document.getElementById("berkas-edit-current-detail").textContent =
+            `${doc.sumber || (links.isDrive ? "Drive" : "Link Eksternal")} (${doc.format_file || "-"}) — ${links.openUrl || "-"}`;
+
+          if (!links.isDrive) {
+            setMetodeUploadModal("link");
+            document.getElementById("berkas-link-url").value = links.openUrl || "";
+            document.getElementById("berkas-link-format").value = doc.format_file || "Link";
+          } else {
+            setMetodeUploadModal("drive");
+            document.getElementById("berkas-link-url").value = "";
+            document.getElementById("berkas-link-format").value = "Link";
+          }
+        } else {
+          document.getElementById("berkas-existing-file-id").value = "";
+          document.getElementById("berkas-existing-url").value = "";
+          document.getElementById("berkas-existing-download-url").value = "";
+          document.getElementById("berkas-existing-sumber").value = "";
+          document.getElementById("berkas-existing-format").value = "";
+          document.getElementById("berkas-existing-ukuran").value = "";
+          document.getElementById("berkas-existing-tanggal").value = "";
+          editInfoBox.style.display = "none";
+
+          setMetodeUploadModal("drive");
+          document.getElementById("berkas-link-url").value = "";
+          document.getElementById("berkas-link-format").value = "Link";
+        }
+
+        // Deskripsi di balik + Opsi Tambahan
+        const descVal = isEdit ? (doc.deskripsi || "") : "";
+        document.getElementById("berkas-deskripsi").value = descVal;
+        if (descVal) {
+          document.getElementById("berkas-extra-panel").classList.add("open");
+          document.getElementById("btn-toggle-berkas-extra").textContent = "- Sembunyikan Opsi Tambahan";
+        } else {
+          document.getElementById("berkas-extra-panel").classList.remove("open");
+          document.getElementById("btn-toggle-berkas-extra").textContent = "+ Opsi Tambahan";
+        }
+
+        // Default Switch Tampil di Portal Sigma aktif (ON)
+        document.getElementById("berkas-tampil-portal").checked = isEdit ? isTampilPortal(doc) : true;
+
+        openModal("modal-berkas");
+      }
+
+      fabBtn.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        openBerkasModal(null);
+      });
+
+      document.getElementById("btn-close-modal-berkas").addEventListener("click", () => closeModal("modal-berkas"));
+      document.getElementById("btn-cancel-berkas").addEventListener("click", () => closeModal("modal-berkas"));
+      document.getElementById("modal-berkas").addEventListener("click", (e) => {
+        if (e.target.id === "modal-berkas") closeModal("modal-berkas");
+      });
+
+      function readFileAsBase64(file, onReadProgress) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onprogress = (evt) => {
+            if (evt.lengthComputable && typeof onReadProgress === "function") {
+              onReadProgress(Math.round((evt.loaded / evt.total) * 100));
+            }
+          };
+          reader.onload = () => {
+            const result = String(reader.result || "");
+            const commaIdx = result.indexOf(",");
+            resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+          };
+          reader.onerror = () => reject(new Error("Gagal membaca berkas dari perangkat."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function updateUploadProgressBar(pct, labelText) {
+        const wrap = document.getElementById("berkas-upload-progress");
+        const fill = document.getElementById("berkas-progress-fill");
+        const pctEl = document.getElementById("berkas-progress-pct");
+        const statusEl = document.getElementById("berkas-progress-status");
+
+        wrap.style.display = "block";
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        fill.style.width = `${clamped}%`;
+        pctEl.textContent = `${clamped}%`;
+        if (labelText) statusEl.textContent = labelText;
+      }
+
+      function validateHttpsUrl(rawUrl) {
+        const trimmed = String(rawUrl || "").trim();
+        if (!/^https:\/\/.+/i.test(trimmed)) return false;
+        try {
+          const parsed = new URL(trimmed);
+          return parsed.protocol === "https:" && Boolean(parsed.hostname);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      document.getElementById("form-berkas").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const existingId = document.getElementById("berkas-id").value.trim();
+        const isEdit = Boolean(existingId);
+        const judul = document.getElementById("berkas-judul").value.trim();
+        const kelompok = inputKelompok.value;
+        const metode = inputMetode.value;
+        const deskripsi = document.getElementById("berkas-deskripsi").value.trim();
+        const tampilPortal = document.getElementById("berkas-tampil-portal").checked;
+
+        if (!judul) {
+          SigmaUtils.showToast("Judul berkas wajib diisi.", "warn");
+          return;
+        }
+
+        const session = getActivePustakaSession();
+        const uploaderNama = (session && (session.nama_guru || session.nama)) || "Pengurus MGMP";
+
+        const btnSave = document.getElementById("btn-save-berkas");
+        btnSave.disabled = true;
+        btnSave.textContent = "Memproses...";
+
+        let progressTimer = null;
+
+        try {
+          let finalFileId = document.getElementById("berkas-existing-file-id").value.trim();
+          let finalUrl = document.getElementById("berkas-existing-url").value.trim();
+          let finalDownloadUrl = document.getElementById("berkas-existing-download-url").value.trim();
+          let finalSumber = document.getElementById("berkas-existing-sumber").value.trim();
+          let finalFormat = document.getElementById("berkas-existing-format").value.trim();
+          let finalUkuran = document.getElementById("berkas-existing-ukuran").value.trim();
+
+          if (metode === "drive") {
+            if (!selectedUploadFile && !isEdit) {
+              SigmaUtils.showToast("Pilih berkas yang akan diunggah ke Google Drive.", "warn");
+              return;
+            }
+
+            if (selectedUploadFile) {
+              if (selectedUploadFile.size > MAX_DRIVE_UPLOAD_BYTES) {
+                SigmaUtils.showToast("File melebihi batas 4 MB. Gunakan tab Upload Link.", "warn");
+                return;
+              }
+
+              if (!navigator.onLine) {
+                SigmaUtils.showToast("Upload file ke Google Drive memerlukan koneksi internet.", "warn");
+                return;
+              }
+
+              updateUploadProgressBar(12, "Membaca berkas lokal...");
+              const base64Data = await readFileAsBase64(selectedUploadFile, (readPct) => {
+                updateUploadProgressBar(10 + readPct * 0.25, "Menyiapkan data unggahan...");
+              });
+
+              let simPct = 38;
+              updateUploadProgressBar(simPct, `Mengunggah ke folder ${DRIVE_FOLDER_NAME}...`);
+              progressTimer = setInterval(() => {
+                if (simPct < 88) {
+                  simPct += 4;
+                  updateUploadProgressBar(simPct, `Mengunggah ke folder ${DRIVE_FOLDER_NAME}...`);
+                }
+              }, 350);
+
+              const uploadRes = await SigmaSync.apiCall(
+                "uploadFile",
+                {
+                  folder: DRIVE_FOLDER_NAME,
+                  folder_name: DRIVE_FOLDER_NAME,
+                  filename: selectedUploadFile.name,
+                  file_name: selectedUploadFile.name,
+                  mimeType: selectedUploadFile.type || "application/octet-stream",
+                  mime_type: selectedUploadFile.type || "application/octet-stream",
+                  base64: base64Data
+                },
+                session
+              );
+
+              if (progressTimer) {
+                clearInterval(progressTimer);
+                progressTimer = null;
+              }
+              updateUploadProgressBar(100, "Unggahan Google Drive selesai!");
+
+              const upData = uploadRes.data || {};
+              const uploadedFileId =
+                String(upData.file_id || upData.id || "").trim() ||
+                extractDriveFileId(upData.url || upData.file_url || upData.webViewLink || "");
+
+              finalFileId = uploadedFileId;
+              finalUrl =
+                upData.url ||
+                upData.file_url ||
+                upData.webViewLink ||
+                (uploadedFileId ? `https://drive.google.com/file/d/${encodeURIComponent(uploadedFileId)}/view` : "");
+              finalDownloadUrl = uploadedFileId
+                ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(uploadedFileId)}`
+                : upData.download_url || finalUrl;
+              finalSumber = "Drive";
+              finalFormat = detectFormatFromFileName(selectedUploadFile.name, selectedUploadFile.type);
+              finalUkuran = formatBytes(selectedUploadFile.size);
+            }
+          } else {
+            // Metode Upload Link (Untuk File Besar)
+            const linkUrl = document.getElementById("berkas-link-url").value.trim();
+            if (!linkUrl) {
+              SigmaUtils.showToast("Masukkan tautan URL berkas terlebih dahulu.", "warn");
+              return;
+            }
+            if (!validateHttpsUrl(linkUrl)) {
+              SigmaUtils.showToast("Format URL tidak valid. Wajib diawali dengan https://", "warn");
+              return;
+            }
+
+            const chosenFormat = document.getElementById("berkas-link-format").value;
+            const detectedDriveId = extractDriveFileId(linkUrl);
+
+            finalFileId = detectedDriveId;
+            finalUrl = linkUrl;
+            finalDownloadUrl = detectedDriveId
+              ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(detectedDriveId)}`
+              : linkUrl;
+            finalSumber = detectedDriveId ? "Drive" : "Link Eksternal";
+            finalFormat =
+              chosenFormat !== "Link"
+                ? chosenFormat
+                : detectFormatFromFileName(linkUrl) !== "PDF" || linkUrl.toLowerCase().endsWith(".pdf")
+                ? detectFormatFromFileName(linkUrl)
+                : "Link";
+            if (!isEdit) finalUkuran = "";
+          }
+
+          const nowIso = new Date().toISOString();
+          const rowPayload = {
+            id: existingId || SigmaUtils.uid("DOC"),
+            judul,
+            kategori: kelompok,
+            kelompok,
+            format_file: finalFormat || "Link",
+            sumber: finalSumber || "Link Eksternal",
+            file_id: finalFileId,
+            url: finalUrl,
+            download_url: finalDownloadUrl,
+            ukuran_file: finalUkuran,
+            deskripsi,
+            tampil_portal: tampilPortal,
+            uploader_nama: uploaderNama,
+            tanggal_iso: isEdit
+              ? document.getElementById("berkas-existing-tanggal").value || nowIso
+              : nowIso
+          };
+
+          await upsertDokumenRow(rowPayload);
+          closeModal("modal-berkas");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast(
+            isEdit ? "Perubahan berkas berhasil disimpan." : "Berkas berhasil ditambahkan ke Ruang Pustaka!",
+            "success"
+          );
+        } catch (err) {
+          if (progressTimer) clearInterval(progressTimer);
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan berkas.", "error");
+        } finally {
+          if (progressTimer) clearInterval(progressTimer);
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Berkas";
+        }
+      });
+
+      // ======================================================================
+      // 6. SINKRONISASI SELECTIVE SHEET FETCH
+      // ======================================================================
+      async function syncData(force = false) {
+        const fetched = await SigmaSync.pullSheets(PUSTAKA_SHEETS, force);
+        PUSTAKA_SHEETS.forEach((s) => {
+          if (Array.isArray(fetched[s])) {
+            store[s] = fetched[s];
+          }
+        });
+        populateLoginPustakaDropdown();
+        if (getActivePustakaSession()) {
+          renderAllLists();
+        }
+      }
+
+      window.addEventListener("sigma:data-updated", (e) => {
+        if (e.detail && e.detail.data) {
+          PUSTAKA_SHEETS.forEach((s) => {
+            if (Array.isArray(e.detail.data[s])) {
+              store[s] = e.detail.data[s];
+            }
+          });
+          populateLoginPustakaDropdown();
+          if (getActivePustakaSession()) {
+            renderAllLists();
+          }
+        }
+      });
+
+      SigmaUtils.initPullToRefresh(() => syncData(true));
+
+      if (getActivePustakaSession()) {
+        showAppView();
+      } else {
+        showLoginView();
+      }
+
+      syncData(false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="Jejak Kehadiran Digital - SIGMA R-2 MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <title>Jejak Kehadiran | SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo-sigma-r2.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* ========================================================================
+     * JEJAK KEHADIRAN STYLES (LOGIN GATE, WAKTU, GPS RADIUS, KAMERA 3:4, FORM)
+     * ======================================================================== */
+    .login-gate-wrap {
+      min-height: calc(100dvh - var(--header-height) - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .login-hero-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-hero-logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    .kehadiran-pane {
+      display: none;
+    }
+
+    .kehadiran-pane.active {
+      display: block;
+    }
+
+    /* Header Info Kegiatan */
+    .kegiatan-hero-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #24477A 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .kegiatan-hero-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FDE68A;
+      margin-bottom: 3px;
+    }
+
+    .kegiatan-hero-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #FFFFFF;
+    }
+
+    .kegiatan-hero-place {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #E2E8F0;
+      margin-top: 6px;
+    }
+
+    /* Blok 1: Waktu WIB Real-Time */
+    .clock-live-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clock-date-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .clock-time-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #FEF9E7;
+      border: 1px solid var(--accent);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Blok 2: Tag Lokasi GPS & Indikator Radius */
+    .gps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .gps-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .gps-coords-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .radius-status-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .radius-status-banner.is-inside {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #B7E4C7;
+    }
+
+    .radius-status-banner.is-outside {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .radius-status-banner.is-searching {
+      background: #FEF9E7;
+      color: #8A690A;
+      border: 1px solid #FDE68A;
+    }
+
+    /* Blok 3: Kamera Live Rasio 3:4 Portrait (Anti-Galeri) */
+    .camera-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .camera-viewport-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      margin: 8px auto 10px;
+      aspect-ratio: 3 / 4;
+      background: #0F172A;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--primary);
+    }
+
+    .camera-viewport-wrap video,
+    .camera-viewport-wrap img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-viewport-wrap video.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .camera-overlay-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+
+    .camera-overlay-badge.is-captured {
+      background: rgba(21, 128, 61, 0.9);
+    }
+
+    .camera-fallback-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      color: #F8FAFC;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      background: #0F172A;
+      z-index: 3;
+    }
+
+    .camera-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    /* Blok 4: Form Isian Presensi */
+    .status-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-choice-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .status-choice-btn.active-hadir {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .status-choice-btn.active-sakit {
+      background: #FEF9E7;
+      border-color: var(--accent);
+      color: #8A690A;
+    }
+
+    .status-choice-btn.active-izin {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .substatus-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .substatus-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .substatus-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .presensi-alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .presensi-today-pill-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER SERAGAM SIGMA R-2
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-brand">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Logo SIGMA R-2" class="header-logo" />
+        <div class="header-titles">
+          <div class="header-title">SIGMA R-2</div>
+          <div class="header-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="sync-badge is-online" title="Status Sinkronisasi">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Online</span>
+        </span>
+        <button type="button" id="btn-keh-lock" class="btn-header-nav" style="display:none;" title="Kunci Sesi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="./index.html" class="btn-header-nav" title="Kembali ke Beranda">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VIEW 1: LAYAR LOGIN JEJAK KEHADIRAN (IDLE LOCK 5 MENIT)
+       ====================================================================== -->
+  <main id="keh-login-screen" class="main-container no-bottom-nav">
+    <div class="login-gate-wrap">
+      <div class="login-hero-box">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Jejak Kehadiran SIGMA R-2" class="login-hero-logo" />
+        <h1 class="h1">Jejak Kehadiran</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Presensi Digital Berbasis Lokasi GPS &amp; Kamera Live</p>
+      </div>
+
+      <form id="form-keh-login" class="flat-panel" autocomplete="off">
+        <div class="form-group">
+          <label for="keh-login-pass" class="form-label">Kode Akses Jejak Kehadiran</label>
+          <input
+            type="password"
+            id="keh-login-pass"
+            class="form-control"
+            placeholder="Masukkan kode akses kegiatan"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-keh-login-submit" class="btn btn-primary btn-block">
+          Buka Jejak Kehadiran
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: KONTEN UTAMA 3 MENU JEJAK KEHADIRAN (PRESENSI, GALERI, REKAP)
+       ====================================================================== -->
+  <main id="keh-app-screen" class="main-container" style="display:none;">
+
+    <!-- ====================================================================
+         TAB 1: PRESENSI (URUTAN WAJIB: WAKTU -> LOKASI -> KAMERA -> FORM)
+         ==================================================================== -->
+    <section id="tab-presensi" class="kehadiran-pane active" aria-label="Menu Presensi">
+
+      <!-- HEADER INFO KEGIATAN OTOMATIS DARI PENGATURAN -->
+      <div class="kegiatan-hero-banner">
+        <div class="kegiatan-hero-label">Kegiatan Aktif MGMP Rayon 2</div>
+        <div id="presensi-kegiatan-nama" class="kegiatan-hero-title">Memuat nama kegiatan...</div>
+        <div class="kegiatan-hero-place">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span id="presensi-kegiatan-tempat">Memuat lokasi kegiatan...</span>
+        </div>
+      </div>
+
+      <!-- BLOK 1 — WAKTU WIB REAL-TIME (DETAK TIAP DETIK) -->
+      <div class="clock-live-card" aria-label="Waktu WIB Real-Time">
+        <div>
+          <div class="text-xs text-muted fw-semibold">Waktu Server / Perangkat (WIB)</div>
+          <div id="presensi-wib-date" class="clock-date-text">-</div>
+        </div>
+        <div id="presensi-wib-clock" class="clock-time-pill">00:00:00 WIB</div>
+      </div>
+
+      <!-- BLOK 2 — TAG LOKASI GPS OTOMATIS & INDIKATOR RADIUS -->
+      <div class="gps-card" aria-label="Tag Lokasi GPS Otomatis">
+        <div class="gps-card-top">
+          <div>
+            <div class="fw-bold text-sm text-primary">Tag Lokasi GPS Otomatis</div>
+            <div class="text-xs text-muted">Titik pusat radius ditetapkan oleh Ketua</div>
+          </div>
+          <button type="button" id="btn-refresh-gps" class="btn btn-outline btn-sm">
+            Refresh GPS
+          </button>
+        </div>
+
+        <div class="gps-coords-box">
+          <span>Koordinat:</span>
+          <span id="presensi-gps-coords">Mencari sinyal GPS...</span>
+        </div>
+
+        <div id="presensi-radius-badge" class="radius-status-banner is-searching">
+          <span>Menghitung jarak lokasi ke titik kegiatan...</span>
+        </div>
+      </div>
+
+      <!-- BLOK 3 — KAMERA LIVE RASIO 3:4 PORTRAIT (ANTI-GALERI) -->
+      <div class="camera-card" aria-label="Kamera Live Rasio 3:4 Portrait">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="fw-bold text-sm text-primary">Kamera Live (Rasio 3:4 Portrait)</div>
+            <div class="text-xs text-muted">Wajib foto langsung di lokasi (anti-galeri)</div>
+          </div>
+          <button type="button" id="btn-switch-camera" class="btn btn-outline btn-sm">
+            Ganti Kamera
+          </button>
+        </div>
+
+        <div class="camera-viewport-wrap">
+          <span id="camera-status-pill" class="camera-overlay-badge">Kamera Depan &bull; 3:4</span>
+          <video id="presensi-video" class="is-mirrored" autoplay playsinline muted></video>
+          <img id="presensi-photo-preview" alt="Hasil Foto Presensi 3:4" style="display:none;" />
+          <div id="camera-error-overlay" class="camera-fallback-msg" style="display:none;">
+            <div id="camera-error-text" style="margin-bottom:10px;">Mengaktifkan kamera perangkat...</div>
+            <button type="button" id="btn-retry-camera" class="btn btn-gold btn-sm">Aktifkan Kamera</button>
+          </div>
+        </div>
+
+        <canvas id="presensi-crop-canvas" width="720" height="960" style="display:none;"></canvas>
+
+        <div class="camera-controls-row">
+          <button type="button" id="btn-capture-photo" class="btn btn-primary" style="flex:1;">
+            Ambil Foto
+          </button>
+          <button type="button" id="btn-retake-photo" class="btn btn-outline" style="flex:1; display:none;">
+            Ulangi
+          </button>
+        </div>
+      </div>
+
+      <!-- BLOK 4 — FORM ISIAN PRESENSI -->
+      <form id="form-presensi" class="flat-panel" autocomplete="off">
+        <div class="section-header" style="margin-bottom:10px;">
+          <h2 class="h2">Form Isian Kehadiran</h2>
+        </div>
+
+        <!-- Dropdown Nama Guru (Urut Abjad + Pencarian) -->
+        <div class="form-group">
+          <label for="presensi-search-guru" class="form-label">Cari &amp; Pilih Nama Guru</label>
+          <input
+            type="search"
+            id="presensi-search-guru"
+            class="form-control"
+            placeholder="Ketik nama guru atau asal sekolah..."
+            style="margin-bottom:6px;"
+          />
+          <select id="presensi-select-guru" class="form-control" required>
+            <option value="">-- Memuat daftar guru --</option>
+          </select>
+          <div id="presensi-guru-today-info" class="presensi-today-pill-box" style="display:none;"></div>
+        </div>
+
+        <!-- Pilihan Status: Hadir, Sakit, Izin -->
+        <div class="form-group">
+          <label class="form-label">Status Kehadiran</label>
+          <div class="status-grid-3">
+            <button type="button" id="btn-status-hadir" class="status-choice-btn active-hadir" data-status-val="Hadir">
+              Hadir
+            </button>
+            <button type="button" id="btn-status-sakit" class="status-choice-btn" data-status-val="Sakit">
+              Sakit
+            </button>
+            <button type="button" id="btn-status-izin" class="status-choice-btn" data-status-val="Izin">
+              Izin
+            </button>
+          </div>
+        </div>
+
+        <!-- Opsi Sub-Status Hadir: Datang / Pulang -->
+        <div id="wrap-hadir-substatus" class="form-group">
+          <label class="form-label">Sesi Kehadiran</label>
+          <div class="substatus-grid-2">
+            <button type="button" id="btn-sub-datang" class="substatus-btn active" data-sub-val="Datang">
+              Datang
+            </button>
+            <button type="button" id="btn-sub-pulang" class="substatus-btn" data-sub-val="Pulang">
+              Pulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Keterangan Sakit (Wajib jika status Sakit) -->
+        <div id="wrap-ket-sakit" class="form-group" style="display:none;">
+          <label for="input-ket-sakit" class="form-label">Keterangan Sakit (Wajib Diisi)</label>
+          <input
+            type="text"
+            id="input-ket-sakit"
+            class="form-control"
+            placeholder="Contoh: Demam / dirawat jalan sesuai surat dokter"
+          />
+        </div>
+
+        <!-- Input Keterangan Izin (Wajib jika status Izin) -->
+        <div id="wrap-ket-izin" class="form-group" style="display:none;">
+          <label for="input-ket-izin" class="form-label">Keterangan Izin (Wajib Diisi)</label>
+          <input
+            type="text"
+            id="input-ket-izin"
+            class="form-control"
+            placeholder="Contoh: Tugas dinas sekolah / keperluan keluarga mendesak"
+          />
+        </div>
+
+        <!-- Peringatan Validasi Radius / Duplikasi / Anti-Kombinasi -->
+        <div id="presensi-validation-warning" class="presensi-alert-box" style="display:none;"></div>
+
+        <button type="submit" id="btn-submit-presensi" class="btn btn-primary btn-block">
+          Kirim Presensi Kehadiran
+        </button>
+      </form>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: GALERI (Wadah HTML Lengkap untuk js/kehadiran-media.js Tahap 8B)
+         ==================================================================== -->
+    <section id="tab-galeri" class="kehadiran-pane" aria-label="Menu Galeri Foto Kehadiran">
+      <div class="section-header">
+        <h2 class="h2">Galeri Foto Kehadiran</h2>
+        <span id="galeri-count-badge" class="badge badge-navy">0 Foto</span>
+      </div>
+
+      <div class="form-group" style="margin-bottom:8px;">
+        <input
+          type="search"
+          id="search-galeri"
+          class="form-control"
+          placeholder="Cari nama guru, sekolah, atau kegiatan..."
+        />
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="galeri-filter-tanggal" class="form-label">Filter Tanggal</label>
+          <input type="date" id="galeri-filter-tanggal" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="galeri-filter-kegiatan" class="form-label">Filter Kegiatan</label>
+          <select id="galeri-filter-kegiatan" class="form-control">
+            <option value="">Semua Kegiatan</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="galeri-filter-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-galeri-sesi="semua">Semua Foto</button>
+        <button type="button" class="chip" data-galeri-sesi="Datang">Hadir Datang</button>
+        <button type="button" class="chip" data-galeri-sesi="Pulang">Hadir Pulang</button>
+      </div>
+
+      <div id="galeri-grid" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: REKAP (Wadah HTML Lengkap untuk js/kehadiran-media.js Tahap 8B)
+         ==================================================================== -->
+    <section id="tab-rekap" class="kehadiran-pane" aria-label="Menu Rekapitulasi Kehadiran">
+      <div class="section-header">
+        <h2 class="h2">Rekapitulasi Kehadiran</h2>
+        <span id="rekap-kehadiran-badge" class="badge badge-navy">0 Data</span>
+      </div>
+
+      <div class="form-grid-2" style="margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="rekap-kehadiran-tanggal" class="form-label">Tanggal Kegiatan</label>
+          <input type="date" id="rekap-kehadiran-tanggal" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="rekap-kehadiran-kegiatan" class="form-label">Nama Kegiatan</label>
+          <select id="rekap-kehadiran-kegiatan" class="form-control">
+            <option value="">Semua Kegiatan</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="rekap-kehadiran-status-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-rekap-status="semua">Semua</button>
+        <button type="button" class="chip" data-rekap-status="Hadir">Hadir</button>
+        <button type="button" class="chip" data-rekap-status="Sakit">Sakit</button>
+        <button type="button" class="chip" data-rekap-status="Izin">Izin</button>
+        <button type="button" class="chip" data-rekap-status="Belum">Belum Presensi</button>
+      </div>
+
+      <!-- Statistik Ringkas Kehadiran -->
+      <div id="rekap-kehadiran-stats" class="stat-strip"></div>
+
+      <!-- Bar Tombol Ekspor Laporan Kehadiran (PDF A4, XLSX, Share WA) -->
+      <div id="rekap-kehadiran-export-bar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <button type="button" id="btn-kehadiran-print-pdf" class="btn btn-primary btn-sm" style="flex:1; min-width:125px;">
+          Cetak PDF A4
+        </button>
+        <button type="button" id="btn-kehadiran-download-xlsx" class="btn btn-outline btn-sm" style="flex:1; min-width:125px;">
+          Unduh Excel (.xlsx)
+        </button>
+        <button type="button" id="btn-kehadiran-share-wa" class="btn btn-gold btn-sm" style="flex:1; min-width:130px;">
+          Bagikan Rekap WA
+        </button>
+      </div>
+
+      <!-- Daftar / Tabel Rekap Kehadiran Anggota -->
+      <div id="rekap-kehadiran-list" class="list-group"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL PRATINJAU FOTO GALERI & STORY (UNTUK js/kehadiran-media.js)
+       ====================================================================== -->
+  <div id="modal-galeri-preview" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-galeri-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-galeri-title" class="sheet-title">Detail Foto Presensi</div>
+        <button type="button" id="btn-close-galeri-preview" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div class="sheet-body">
+        <div style="max-width:340px; margin:0 auto 10px; aspect-ratio:3/4; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border); background:#0F172A;">
+          <img id="galeri-modal-img" alt="Pratinjau Foto Presensi" style="width:100%; height:100%; object-fit:cover;" />
+        </div>
+        <div id="galeri-modal-meta" class="flat-panel-warm text-xs"></div>
+      </div>
+      <div class="sheet-footer" style="flex-wrap:wrap; justify-content:space-between; gap:6px;">
+        <button type="button" id="btn-galeri-delete-item" class="btn btn-danger-outline btn-sm">
+          Hapus Foto
+        </button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="btn-galeri-share-story" class="btn btn-gold btn-sm">
+            Bagikan Story
+          </button>
+          <button type="button" id="btn-galeri-download-jpg" class="btn btn-primary btn-sm">
+            Unduh Foto
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION 3 MENU (PRESENSI, GALERI, REKAP)
+       ====================================================================== -->
+  <nav id="keh-bottom-nav" class="bottom-nav" style="display:none;" aria-label="Navigasi Jejak Kehadiran">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item active" data-tab-target="tab-presensi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Presensi</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-galeri">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>Galeri</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-rekap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Rekap</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/doc-engine.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONTRAK ID ELEMEN & BRIDGE UNTUK TAHAP 8B:
+     *   - ./js/kehadiran-media.js
+     * =========================================================================
+     *
+     * SHARED BRIDGE: window.KehadiranApp
+     *   - getStore()                     -> Mengembalikan objek state semua sheet
+     *   - getSettingsMap()               -> Mengembalikan map key->value dari Pengaturan
+     *   - getSession()                   -> Mengembalikan sesi auth aktif ('kehadiran')
+     *   - syncData(force)                -> Memicu pullSheets untuk KEHADIRAN_SHEETS
+     *   - deleteRow(sheet, id)           -> Hapus Optimistic UI + Outbox Queue
+     *   - getTodayWIB()                  -> Mengembalikan tanggal WIB hari ini (YYYY-MM-DD)
+     *   - formatFullWaktuWIB(dateInput)  -> Format lengkap WIB
+     *   - openModal(id) / closeModal(id) -> Buka/tutup modal backdrop
+     *   - registerModule(name, handlers) -> Registrasi { render() } untuk 'galeri' & 'rekap'
+     *
+     * KONTRAK ID TAB 2 (#tab-galeri) & TAB 3 (#tab-rekap) — js/kehadiran-media.js:
+     *   - Galeri : #tab-galeri, #galeri-count-badge, #search-galeri,
+     *              #galeri-filter-tanggal, #galeri-filter-kegiatan,
+     *              #galeri-filter-chips, #galeri-grid, #modal-galeri-preview
+     *   - Rekap  : #tab-rekap, #rekap-kehadiran-badge, #rekap-kehadiran-tanggal,
+     *              #rekap-kehadiran-kegiatan, #rekap-kehadiran-status-chips,
+     *              #rekap-kehadiran-stats, #rekap-kehadiran-export-bar,
+     *              #btn-kehadiran-print-pdf, #btn-kehadiran-download-xlsx,
+     *              #btn-kehadiran-share-wa, #rekap-kehadiran-list
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const KEHADIRAN_SHEETS = ["Pengaturan", "DataGuru", "Presensi", "KasLog"];
+
+      const store = {
+        Pengaturan: [],
+        DataGuru: [],
+        Presensi: [],
+        KasLog: []
+      };
+
+      const registeredModules = {};
+      let activeTabId = "tab-presensi";
+
+      // State GPS Real-Time
+      const gpsState = {
+        watchId: null,
+        lat: null,
+        lng: null,
+        accuracy: null,
+        distanceMeters: null,
+        maxRadiusMeters: 100,
+        hasCenterConfig: false,
+        isWithinRadius: false,
+        errorMsg: ""
+      };
+
+      // State Kamera Live 3:4 Portrait
+      const cameraState = {
+        stream: null,
+        facingMode: "user", // 'user' (depan) | 'environment' (belakang)
+        capturedDataUrl: "",
+        isReady: false
+      };
+
+      // State Form Isian Presensi
+      const formState = {
+        status: "Hadir", // 'Hadir' | 'Sakit' | 'Izin'
+        subStatus: "Datang" // 'Datang' | 'Pulang'
+      };
+
+      let clockTimerId = null;
+
+      // ======================================================================
+      // 1. HELPER WAKTU WIB & HAVERSINE GEOLOCATION
+      // ======================================================================
+      function getSettingsMap() {
+        const map = {};
+        (store.Pengaturan || []).forEach((r) => {
+          if (r && r.key) {
+            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
+          }
+        });
+        return map;
+      }
+
+      function getTodayWIB(dateInput) {
+        const dt = dateInput ? new Date(dateInput) : new Date();
+        const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+        return new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Jakarta",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(validDt);
+      }
+
+      function formatFullWaktuWIB(dateInput) {
+        const dt = dateInput ? new Date(dateInput) : new Date();
+        const validDt = isNaN(dt.getTime()) ? new Date() : dt;
+        const datePart = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(validDt);
+        const timePart = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        })
+          .format(validDt)
+          .replace(/\./g, ":");
+        return `${datePart}, ${timePart} WIB`;
+      }
+
+      function calculateHaversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) *
+            Math.cos(toRad(lat2)) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return Math.round(R * c);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function getActiveKehadiranSession() {
+        return SigmaAuth.getSession("kehadiran") || null;
+      }
+
+      async function deleteRow(sheetName, targetId) {
+        await SigmaSync.enqueueAndSync(
+          "deleteRow",
+          { sheet: sheetName, id: targetId },
+          async (db) => {
+            await db.patchSheet(sheetName, (rows) => {
+              const next = (rows || []).filter((x) => String(x.id).trim() !== String(targetId).trim());
+              store[sheetName] = next;
+              return next;
+            });
+          }
+        );
+        renderAllModules();
+      }
+
+      // ======================================================================
+      // 2. AUTENTIKASI JEJAK KEHADIRAN (IDLE LOCK 5 MENIT)
+      // ======================================================================
+      const loginScreen = document.getElementById("keh-login-screen");
+      const appScreen = document.getElementById("keh-app-screen");
+      const bottomNav = document.getElementById("keh-bottom-nav");
+      const btnLock = document.getElementById("btn-keh-lock");
+
+      function showLoginView() {
+        stopLiveCamera();
+        stopGpsWatcher();
+        if (clockTimerId) {
+          clearInterval(clockTimerId);
+          clockTimerId = null;
+        }
+        loginScreen.style.display = "block";
+        appScreen.style.display = "none";
+        bottomNav.style.display = "none";
+        btnLock.style.display = "none";
+        document.getElementById("keh-login-pass").value = "";
+      }
+
+      function showAppView() {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+        bottomNav.style.display = "block";
+        btnLock.style.display = "inline-flex";
+
+        renderKegiatanHeader();
+        startRealtimeWIBClock();
+        startGpsWatcher();
+        if (activeTabId === "tab-presensi" && !cameraState.capturedDataUrl) {
+          startLiveCamera();
+        }
+        populateGuruDropdown();
+        evaluatePresensiFormValidation();
+        renderAllModules();
+      }
+
+      SigmaAuth.initIdleMonitor(() => {
+        showLoginView();
+      });
+
+      btnLock.addEventListener("click", () => {
+        SigmaAuth.clearAllSessions();
+        SigmaUtils.playSound("lock");
+        SigmaUtils.showToast("Sesi Jejak Kehadiran dikunci.", "info");
+        showLoginView();
+      });
+
+      document.getElementById("form-keh-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rawPass = document.getElementById("keh-login-pass").value.trim();
+        if (!rawPass) {
+          SigmaUtils.showToast("Masukkan kode akses Jejak Kehadiran.", "warn");
+          return;
+        }
+
+        const btnSubmit = document.getElementById("btn-keh-login-submit");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memverifikasi...";
+
+        try {
+          const authRes = await SigmaSync.apiCall("authVerify", {
+            role: "kehadiran",
+            passcode: rawPass
+          });
+          SigmaAuth.setSession("kehadiran", authRes.data);
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Akses Jejak Kehadiran dibuka.", "success");
+          showAppView();
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Kode akses Jejak Kehadiran tidak valid.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Buka Jejak Kehadiran";
+        }
+      });
+
+      // ======================================================================
+      // 3. NAVIGASI 3 MENU (PRESENSI, GALERI, REKAP)
+      // ======================================================================
+      document.querySelectorAll("[data-tab-target]").forEach((navBtn) => {
+        navBtn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activeTabId = navBtn.getAttribute("data-tab-target");
+
+          document.querySelectorAll("[data-tab-target]").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".kehadiran-pane").forEach((p) => p.classList.remove("active"));
+
+          navBtn.classList.add("active");
+          const targetPane = document.getElementById(activeTabId);
+          if (targetPane) targetPane.classList.add("active");
+
+          if (activeTabId === "tab-presensi") {
+            if (!cameraState.capturedDataUrl) startLiveCamera();
+          } else {
+            stopLiveCamera();
+            renderAllModules();
+          }
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // ======================================================================
+      // 4. HEADER KEGIATAN & BLOK 1 — WAKTU WIB REAL-TIME (DETAK TIAP DETIK)
+      // ======================================================================
+      function renderKegiatanHeader() {
+        const settings = getSettingsMap();
+        const namaKegiatan =
+          settings.kegiatan_aktif || "Pertemuan Rutin MGMP Matematika Rayon 2";
+        const namaTempat =
+          settings.tempat_kegiatan ||
+          settings.nama_tempat ||
+          settings.lokasi_kegiatan ||
+          "SMP Negeri Rayon 2 Kabupaten Pandeglang";
+
+        document.getElementById("presensi-kegiatan-nama").textContent = namaKegiatan;
+        document.getElementById("presensi-kegiatan-tempat").textContent = namaTempat;
+      }
+
+      function updateWIBClockTick() {
+        const now = new Date();
+        const dateStr = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(now);
+
+        const timeStr = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        })
+          .format(now)
+          .replace(/\./g, ":");
+
+        const dateEl = document.getElementById("presensi-wib-date");
+        const clockEl = document.getElementById("presensi-wib-clock");
+        if (dateEl) dateEl.textContent = dateStr;
+        if (clockEl) clockEl.textContent = `${timeStr} WIB`;
+      }
+
+      function startRealtimeWIBClock() {
+        updateWIBClockTick();
+        if (clockTimerId) clearInterval(clockTimerId);
+        clockTimerId = setInterval(updateWIBClockTick, 1000);
+      }
+
+      // ======================================================================
+      // 5. BLOK 2 — TAG LOKASI GPS OTOMATIS & INDIKATOR RADIUS (HAVERSINE)
+      // ======================================================================
+      function evaluateGpsAgainstCenter() {
+        const settings = getSettingsMap();
+        const centerLat = parseFloat(String(settings.center_lat || "").replace(",", "."));
+        const centerLng = parseFloat(String(settings.center_lng || "").replace(",", "."));
+        const maxRadius = Number(
+          settings.radius_meter || settings.radius_maks || settings.max_radius || 100
+        );
+
+        gpsState.maxRadiusMeters = maxRadius > 0 ? maxRadius : 100;
+        gpsState.hasCenterConfig = !isNaN(centerLat) && !isNaN(centerLng);
+
+        const coordsEl = document.getElementById("presensi-gps-coords");
+        const badgeEl = document.getElementById("presensi-radius-badge");
+
+        if (gpsState.lat !== null && gpsState.lng !== null) {
+          // Format koordinat desimal titik murni lat.toFixed(6), lng.toFixed(6)
+          coordsEl.textContent = `${gpsState.lat.toFixed(6)}, ${gpsState.lng.toFixed(6)}`;
+        } else if (gpsState.errorMsg) {
+          coordsEl.textContent = gpsState.errorMsg;
+        } else {
+          coordsEl.textContent = "Mencari sinyal GPS...";
+        }
+
+        if (!gpsState.hasCenterConfig) {
+          gpsState.distanceMeters = null;
+          gpsState.isWithinRadius = false;
+          badgeEl.className = "radius-status-banner is-outside";
+          badgeEl.innerHTML = `<span>Titik koordinat pusat kegiatan belum diatur oleh Ketua.</span>`;
+          evaluatePresensiFormValidation();
+          return;
+        }
+
+        if (gpsState.lat === null || gpsState.lng === null) {
+          gpsState.distanceMeters = null;
+          gpsState.isWithinRadius = false;
+          badgeEl.className = "radius-status-banner is-searching";
+          badgeEl.innerHTML = `<span>${SigmaUtils.escapeHTML(gpsState.errorMsg || "Menunggu kunci koordinat GPS perangkat...")}</span>`;
+          evaluatePresensiFormValidation();
+          return;
+        }
+
+        const dist = calculateHaversineMeters(
+          gpsState.lat,
+          gpsState.lng,
+          centerLat,
+          centerLng
+        );
+        gpsState.distanceMeters = dist;
+        gpsState.isWithinRadius = dist <= gpsState.maxRadiusMeters;
+
+        if (gpsState.isWithinRadius) {
+          badgeEl.className = "radius-status-banner is-inside";
+          badgeEl.innerHTML = `<span>Dalam Radius (${dist} m / maks ${gpsState.maxRadiusMeters} m)</span>`;
+        } else {
+          badgeEl.className = "radius-status-banner is-outside";
+          badgeEl.innerHTML = `<span>Anda berada di luar radius (${dist} m)</span>`;
+        }
+
+        evaluatePresensiFormValidation();
+      }
+
+      function handleGpsSuccess(position) {
+        gpsState.lat = Number(position.coords.latitude);
+        gpsState.lng = Number(position.coords.longitude);
+        gpsState.accuracy = Math.round(Number(position.coords.accuracy || 0));
+        gpsState.errorMsg = "";
+        evaluateGpsAgainstCenter();
+      }
+
+      function handleGpsError(err) {
+        let msg = "Gagal membaca lokasi GPS.";
+        if (err && err.code === 1) {
+          msg = "Izin lokasi GPS ditolak browser. Aktifkan izin lokasi lalu tekan Refresh GPS.";
+        } else if (err && err.code === 2) {
+          msg = "Sinyal GPS tidak tersedia. Pastikan GPS perangkat aktif.";
+        } else if (err && err.code === 3) {
+          msg = "Waktu pencarian GPS habis. Tekan Refresh GPS untuk mencoba lagi.";
+        }
+        gpsState.errorMsg = msg;
+        evaluateGpsAgainstCenter();
+      }
+
+      function stopGpsWatcher() {
+        if (gpsState.watchId !== null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(gpsState.watchId);
+          gpsState.watchId = null;
+        }
+      }
+
+      function startGpsWatcher() {
+        if (!("geolocation" in navigator)) {
+          gpsState.errorMsg = "Perangkat ini tidak mendukung sensor GPS.";
+          evaluateGpsAgainstCenter();
+          return;
+        }
+
+        stopGpsWatcher();
+        const geoOptions = {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 15000
+        };
+
+        navigator.geolocation.getCurrentPosition(handleGpsSuccess, handleGpsError, geoOptions);
+        gpsState.watchId = navigator.geolocation.watchPosition(
+          handleGpsSuccess,
+          handleGpsError,
+          geoOptions
+        );
+      }
+
+      document.getElementById("btn-refresh-gps").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        gpsState.errorMsg = "";
+        document.getElementById("presensi-gps-coords").textContent = "Memperbarui koordinat GPS...";
+        startGpsWatcher();
+        SigmaUtils.showToast("Memperbarui posisi GPS...", "info");
+      });
+
+      // ======================================================================
+      // 6. BLOK 3 — KAMERA LIVE RASIO 3:4 PORTRAIT (ANTI-GALERI)
+      // ======================================================================
+      const videoEl = document.getElementById("presensi-video");
+      const previewImgEl = document.getElementById("presensi-photo-preview");
+      const cameraErrorOverlay = document.getElementById("camera-error-overlay");
+      const cameraErrorText = document.getElementById("camera-error-text");
+      const cameraStatusPill = document.getElementById("camera-status-pill");
+      const btnCapturePhoto = document.getElementById("btn-capture-photo");
+      const btnRetakePhoto = document.getElementById("btn-retake-photo");
+      const btnSwitchCamera = document.getElementById("btn-switch-camera");
+
+      function stopLiveCamera() {
+        if (cameraState.stream) {
+          cameraState.stream.getTracks().forEach((track) => {
+            try {
+              track.stop();
+            } catch (_) {}
+          });
+          cameraState.stream = null;
+        }
+        cameraState.isReady = false;
+        if (videoEl) videoEl.srcObject = null;
+      }
+
+      async function startLiveCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraErrorText.textContent = "Browser tidak mendukung akses kamera live.";
+          cameraErrorOverlay.style.display = "flex";
+          return;
+        }
+
+        stopLiveCamera();
+        cameraErrorOverlay.style.display = "none";
+        previewImgEl.style.display = "none";
+        videoEl.style.display = "block";
+
+        const isFront = cameraState.facingMode === "user";
+        videoEl.classList.toggle("is-mirrored", isFront);
+        cameraStatusPill.className = "camera-overlay-badge";
+        cameraStatusPill.textContent = `${isFront ? "Kamera Depan" : "Kamera Belakang"} • 3:4`;
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: cameraState.facingMode
+            },
+            audio: false
+          });
+
+          cameraState.stream = stream;
+          videoEl.srcObject = stream;
+          await videoEl.play();
+          cameraState.isReady = true;
+        } catch (err) {
+          cameraState.isReady = false;
+          cameraErrorText.textContent =
+            "Akses kamera diblokir atau tidak tersedia. Izinkan akses kamera di browser Anda.";
+          cameraErrorOverlay.style.display = "flex";
+        }
+      }
+
+      btnSwitchCamera.addEventListener("click", async () => {
+        SigmaUtils.playSound("click");
+        cameraState.capturedDataUrl = "";
+        btnCapturePhoto.style.display = "inline-flex";
+        btnRetakePhoto.style.display = "none";
+        cameraState.facingMode = cameraState.facingMode === "user" ? "environment" : "user";
+        await startLiveCamera();
+        evaluatePresensiFormValidation();
+      });
+
+      document.getElementById("btn-retry-camera").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        startLiveCamera();
+      });
+
+      btnCapturePhoto.addEventListener("click", () => {
+        if (!cameraState.isReady || !videoEl.videoWidth || !videoEl.videoHeight) {
+          SigmaUtils.showToast("Kamera belum siap. Tunggu gambar tampil terlebih dahulu.", "warn");
+          return;
+        }
+
+        const canvas = document.getElementById("presensi-crop-canvas");
+        const targetW = 720;
+        const targetH = 960;
+        const targetRatio = 3 / 4;
+
+        canvas.width = targetW;
+        canvas.height = targetH;
+
+        const vw = videoEl.videoWidth;
+        const vh = videoEl.videoHeight;
+        const videoRatio = vw / vh;
+
+        let sx = 0;
+        let sy = 0;
+        let sw = vw;
+        let sh = vh;
+
+        if (videoRatio > targetRatio) {
+          sw = Math.round(vh * targetRatio);
+          sx = Math.round((vw - sw) / 2);
+        } else if (videoRatio < targetRatio) {
+          sh = Math.round(vw / targetRatio);
+          sy = Math.round((vh - sh) / 2);
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        if (cameraState.facingMode === "user") {
+          ctx.translate(targetW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        ctx.restore();
+
+        // Kompres JPEG kualitas 0.80 tepat rasio 3:4 portrait (720x960 px)
+        const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.80);
+        cameraState.capturedDataUrl = jpegDataUrl;
+
+        previewImgEl.src = jpegDataUrl;
+        previewImgEl.style.display = "block";
+        videoEl.style.display = "none";
+
+        cameraStatusPill.className = "camera-overlay-badge is-captured";
+        cameraStatusPill.textContent = "Foto Live Terkunci (3:4)";
+
+        btnCapturePhoto.style.display = "none";
+        btnRetakePhoto.style.display = "inline-flex";
+
+        stopLiveCamera();
+        SigmaUtils.playSound("success");
+        evaluatePresensiFormValidation();
+      });
+
+      btnRetakePhoto.addEventListener("click", async () => {
+        SigmaUtils.playSound("click");
+        cameraState.capturedDataUrl = "";
+        previewImgEl.src = "";
+        previewImgEl.style.display = "none";
+        btnCapturePhoto.style.display = "inline-flex";
+        btnRetakePhoto.style.display = "none";
+        await startLiveCamera();
+        evaluatePresensiFormValidation();
+      });
+
+      // ======================================================================
+      // 7. BLOK 4 — FORM ISIAN, VALIDASI RADIUS, DUPLIKASI & ANTI-KOMBINASI
+      // ======================================================================
+      function populateGuruDropdown() {
+        const selectEl = document.getElementById("presensi-select-guru");
+        const keyword = document.getElementById("presensi-search-guru").value.trim().toLowerCase();
+        const prevVal = selectEl.value;
+
+        const sortedGuru = [...(store.DataGuru || [])]
+          .filter((g) => {
+            if (!keyword) return true;
+            return (
+              String(g.nama || "").toLowerCase().includes(keyword) ||
+              String(g.sekolah || "").toLowerCase().includes(keyword)
+            );
+          })
+          .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Guru (${sortedGuru.length}) --</option>` +
+          sortedGuru
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}">${SigmaUtils.escapeHTML(g.nama)} — ${SigmaUtils.escapeHTML(g.sekolah || "-")}</option>`
+            )
+            .join("");
+
+        if (prevVal && sortedGuru.some((g) => String(g.id) === prevVal)) {
+          selectEl.value = prevVal;
+        }
+
+        renderSelectedGuruTodaySummary();
+      }
+
+      document.getElementById("presensi-search-guru").addEventListener("input", () => {
+        populateGuruDropdown();
+        evaluatePresensiFormValidation();
+      });
+
+      function getTodayPresensiForGuru(guruId) {
+        if (!guruId) return [];
+        const todayWIB = getTodayWIB(new Date());
+        return (store.Presensi || []).filter((p) => {
+          const pGuruId = String(p.guru_id || "").trim();
+          const pDateWIB = String(p.tanggal_wib || "").trim() || getTodayWIB(p.tanggal_iso || p.created_at);
+          return pGuruId === String(guruId).trim() && pDateWIB === todayWIB;
+        });
+      }
+
+      function validateDuplicateAndCombination(guruId, status, subStatus) {
+        if (!guruId) return { valid: true, message: "" };
+        const todayRecords = getTodayPresensiForGuru(guruId);
+        if (!todayRecords.length) return { valid: true, message: "" };
+
+        let hasDatang = false;
+        let hasPulang = false;
+        let hasSakit = false;
+        let hasIzin = false;
+
+        todayRecords.forEach((rec) => {
+          const st = String(rec.status || "").trim().toLowerCase();
+          const sub = String(rec.sub_status || rec.jenis_hadir || rec.sesi || "").trim().toLowerCase();
+          if (st === "hadir") {
+            if (sub === "pulang") hasPulang = true;
+            else hasDatang = true;
+          } else if (st === "sakit") {
+            hasSakit = true;
+          } else if (st === "izin") {
+            hasIzin = true;
+          }
+        });
+
+        const hasAnyHadir = hasDatang || hasPulang;
+
+        if (status === "Hadir") {
+          if (hasSakit || hasIzin) {
+            return {
+              valid: false,
+              message: `Kombinasi ditolak: Guru ini sudah tercatat ${hasSakit ? "Sakit" : "Izin"} hari ini.`
+            };
+          }
+          if (subStatus === "Datang" && hasDatang) {
+            return {
+              valid: false,
+              message: "Duplikasi ditolak: Guru ini sudah melakukan presensi Hadir (Datang) hari ini."
+            };
+          }
+          if (subStatus === "Pulang" && hasPulang) {
+            return {
+              valid: false,
+              message: "Duplikasi ditolak: Guru ini sudah melakukan presensi Hadir (Pulang) hari ini."
+            };
+          }
+        } else if (status === "Sakit") {
+          if (hasAnyHadir) {
+            return {
+              valid: false,
+              message: "Kombinasi ditolak: Guru ini sudah tercatat Hadir hari ini."
+            };
+          }
+          if (hasSakit) {
+            return {
+              valid: false,
+              message: "Duplikasi ditolak: Guru ini sudah tercatat Sakit hari ini (maksimal 1x)."
+            };
+          }
+          if (hasIzin) {
+            return {
+              valid: false,
+              message: "Kombinasi ditolak: Guru ini sudah tercatat Izin hari ini."
+            };
+          }
+        } else if (status === "Izin") {
+          if (hasAnyHadir) {
+            return {
+              valid: false,
+              message: "Kombinasi ditolak: Guru ini sudah tercatat Hadir hari ini."
+            };
+          }
+          if (hasIzin) {
+            return {
+              valid: false,
+              message: "Duplikasi ditolak: Guru ini sudah tercatat Izin hari ini (maksimal 1x)."
+            };
+          }
+          if (hasSakit) {
+            return {
+              valid: false,
+              message: "Kombinasi ditolak: Guru ini sudah tercatat Sakit hari ini."
+            };
+          }
+        }
+
+        return { valid: true, message: "" };
+      }
+
+      function renderSelectedGuruTodaySummary() {
+        const guruId = document.getElementById("presensi-select-guru").value.trim();
+        const infoBox = document.getElementById("presensi-guru-today-info");
+        if (!guruId) {
+          infoBox.style.display = "none";
+          return;
+        }
+
+        const todayRecords = getTodayPresensiForGuru(guruId);
+        if (!todayRecords.length) {
+          infoBox.style.display = "block";
+          infoBox.textContent = "Catatan hari ini: Belum ada presensi tercatat.";
+          return;
+        }
+
+        const labels = todayRecords.map((r) => {
+          const st = String(r.status || "");
+          const sub = String(r.sub_status || r.jenis_hadir || r.sesi || "");
+          return sub ? `${st} (${sub})` : st;
+        });
+        infoBox.style.display = "block";
+        infoBox.innerHTML = `<strong>Catatan hari ini:</strong> ${SigmaUtils.escapeHTML(labels.join(", "))}`;
+      }
+
+      function setStatusChoice(nextStatus) {
+        formState.status = nextStatus;
+
+        const btnHadir = document.getElementById("btn-status-hadir");
+        const btnSakit = document.getElementById("btn-status-sakit");
+        const btnIzin = document.getElementById("btn-status-izin");
+
+        btnHadir.className = nextStatus === "Hadir" ? "status-choice-btn active-hadir" : "status-choice-btn";
+        btnSakit.className = nextStatus === "Sakit" ? "status-choice-btn active-sakit" : "status-choice-btn";
+        btnIzin.className = nextStatus === "Izin" ? "status-choice-btn active-izin" : "status-choice-btn";
+
+        document.getElementById("wrap-hadir-substatus").style.display =
+          nextStatus === "Hadir" ? "block" : "none";
+        document.getElementById("wrap-ket-sakit").style.display =
+          nextStatus === "Sakit" ? "block" : "none";
+        document.getElementById("wrap-ket-izin").style.display =
+          nextStatus === "Izin" ? "block" : "none";
+
+        evaluatePresensiFormValidation();
+      }
+
+      function setSubStatusChoice(nextSub) {
+        formState.subStatus = nextSub;
+        document.getElementById("btn-sub-datang").className =
+          nextSub === "Datang" ? "substatus-btn active" : "substatus-btn";
+        document.getElementById("btn-sub-pulang").className =
+          nextSub === "Pulang" ? "substatus-btn active" : "substatus-btn";
+
+        evaluatePresensiFormValidation();
+      }
+
+      document.querySelectorAll("[data-status-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          setStatusChoice(btn.getAttribute("data-status-val"));
+        });
+      });
+
+      document.querySelectorAll("[data-sub-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          setSubStatusChoice(btn.getAttribute("data-sub-val"));
+        });
+      });
+
+      document.getElementById("presensi-select-guru").addEventListener("change", () => {
+        renderSelectedGuruTodaySummary();
+        evaluatePresensiFormValidation();
+      });
+
+      function evaluatePresensiFormValidation() {
+        const guruId = document.getElementById("presensi-select-guru").value.trim();
+        const warningBox = document.getElementById("presensi-validation-warning");
+        const submitBtn = document.getElementById("btn-submit-presensi");
+
+        let blockingError = "";
+
+        // 1. Jika Hadir -> wajib cek radius lokasi kegiatan
+        if (formState.status === "Hadir") {
+          if (!gpsState.hasCenterConfig) {
+            blockingError = "Titik pusat lokasi kegiatan belum diatur oleh Ketua.";
+          } else if (gpsState.lat === null || gpsState.lng === null) {
+            blockingError = "Lokasi GPS belum terkunci. Pastikan GPS aktif dan berada di lokasi kegiatan.";
+          } else if (!gpsState.isWithinRadius) {
+            blockingError = `Anda di luar radius lokasi kegiatan (${gpsState.distanceMeters} m / maks ${gpsState.maxRadiusMeters} m).`;
+          }
+        }
+
+        // 2. Validasi Duplikasi & Anti-Kombinasi
+        if (!blockingError && guruId) {
+          const dupCheck = validateDuplicateAndCombination(
+            guruId,
+            formState.status,
+            formState.subStatus
+          );
+          if (!dupCheck.valid) {
+            blockingError = dupCheck.message;
+          }
+        }
+
+        if (blockingError) {
+          warningBox.style.display = "block";
+          warningBox.textContent = blockingError;
+          submitBtn.disabled = true;
+        } else {
+          warningBox.style.display = "none";
+          warningBox.textContent = "";
+          submitBtn.disabled = false;
+        }
+
+        return { valid: !blockingError, message: blockingError };
+      }
+
+      document.getElementById("form-presensi").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const guruId = document.getElementById("presensi-select-guru").value.trim();
+        if (!guruId) {
+          SigmaUtils.showToast("Pilih nama guru terlebih dahulu.", "warn");
+          return;
+        }
+
+        const validation = evaluatePresensiFormValidation();
+        if (!validation.valid) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(validation.message, "error");
+          return;
+        }
+
+        // Validasi khusus per status
+        let keteranganFinal = "";
+        if (formState.status === "Hadir") {
+          if (!cameraState.capturedDataUrl) {
+            SigmaUtils.playSound("warn");
+            SigmaUtils.showToast("Wajib mengambil foto live kamera terlebih dahulu sebelum mengirim presensi Hadir.", "warn");
+            return;
+          }
+          keteranganFinal = `Hadir (${formState.subStatus})`;
+        } else if (formState.status === "Sakit") {
+          keteranganFinal = document.getElementById("input-ket-sakit").value.trim();
+          if (!keteranganFinal) {
+            SigmaUtils.playSound("warn");
+            SigmaUtils.showToast("Keterangan Sakit wajib diisi.", "warn");
+            document.getElementById("input-ket-sakit").focus();
+            return;
+          }
+        } else if (formState.status === "Izin") {
+          keteranganFinal = document.getElementById("input-ket-izin").value.trim();
+          if (!keteranganFinal) {
+            SigmaUtils.playSound("warn");
+            SigmaUtils.showToast("Keterangan Izin wajib diisi.", "warn");
+            document.getElementById("input-ket-izin").focus();
+            return;
+          }
+        }
+
+        if (!navigator.onLine) {
+          SigmaUtils.showToast("Pengiriman presensi memerlukan koneksi internet untuk validasi server dan penyimpanan.", "warn");
+          return;
+        }
+
+        const guruObj = (store.DataGuru || []).find((g) => String(g.id).trim() === guruId) || {};
+        const settings = getSettingsMap();
+        const now = new Date();
+        const nowIso = now.toISOString();
+        const todayWIB = getTodayWIB(now);
+        const fullWaktuWIB = formatFullWaktuWIB(now);
+
+        const kegiatanNama =
+          settings.kegiatan_aktif || "Pertemuan Rutin MGMP Matematika Rayon 2";
+        const tempatNama =
+          settings.tempat_kegiatan ||
+          settings.nama_tempat ||
+          settings.lokasi_kegiatan ||
+          "SMP Negeri Rayon 2 Kabupaten Pandeglang";
+
+        const latStr = gpsState.lat !== null ? gpsState.lat.toFixed(6) : "";
+        const lngStr = gpsState.lng !== null ? gpsState.lng.toFixed(6) : "";
+
+        const base64Clean = cameraState.capturedDataUrl
+          ? cameraState.capturedDataUrl.replace(/^data:image\/jpeg;base64,/i, "")
+          : "";
+
+        const safeGuruName = String(guruObj.nama || "Guru").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const fotoFileName = base64Clean
+          ? `Presensi_${todayWIB}_${formState.status}_${formState.status === "Hadir" ? formState.subStatus : "Ket"}_${safeGuruName}.jpg`
+          : "";
+
+        const payload = {
+          id: SigmaUtils.uid("PRS"),
+          tanggal_wib: todayWIB,
+          tanggal_iso: nowIso,
+          waktu_wib: fullWaktuWIB,
+          guru_id: guruId,
+          nama_guru: guruObj.nama || "",
+          sekolah: guruObj.sekolah || "",
+          status: formState.status,
+          sub_status: formState.status === "Hadir" ? formState.subStatus : "",
+          jenis_hadir: formState.status === "Hadir" ? formState.subStatus : "",
+          keterangan: keteranganFinal,
+          kegiatan: kegiatanNama,
+          tempat: tempatNama,
+          lat: latStr,
+          lng: lngStr,
+          koordinat: latStr && lngStr ? `${latStr}, ${lngStr}` : "",
+          jarak_meter: gpsState.distanceMeters !== null ? gpsState.distanceMeters : "",
+          dalam_radius: formState.status === "Hadir" ? gpsState.isWithinRadius : true,
+          foto_base64: base64Clean,
+          mime_type: base64Clean ? "image/jpeg" : "",
+          filename: fotoFileName
+        };
+
+        const submitBtn = document.getElementById("btn-submit-presensi");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Mengirim Presensi...";
+
+        try {
+          const session = getActiveKehadiranSession();
+          await SigmaSync.apiCall("submitPresensi", payload, session);
+
+          // Segarkan sheet Presensi agar rekap & galeri langsung sinkron
+          await syncData(true);
+
+          // Reset form & siapkan kamera kembali untuk guru berikutnya
+          document.getElementById("input-ket-sakit").value = "";
+          document.getElementById("input-ket-izin").value = "";
+          cameraState.capturedDataUrl = "";
+          previewImgEl.src = "";
+          previewImgEl.style.display = "none";
+          btnCapturePhoto.style.display = "inline-flex";
+          btnRetakePhoto.style.display = "none";
+
+          if (activeTabId === "tab-presensi") {
+            await startLiveCamera();
+          }
+
+          renderSelectedGuruTodaySummary();
+          evaluatePresensiFormValidation();
+
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast(
+            `Presensi ${formState.status}${formState.status === "Hadir" ? " (" + formState.subStatus + ")" : ""} untuk ${guruObj.nama || "Guru"} berhasil tercatat!`,
+            "success"
+          );
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal mengirim presensi.", "error");
+        } finally {
+          submitBtn.textContent = "Kirim Presensi Kehadiran";
+          evaluatePresensiFormValidation();
+        }
+      });
+
+      // ======================================================================
+      // 8. SINKRONISASI DELTA & BRIDGE UNTUK TAHAP 8B (kehadiran-media.js)
+      // ======================================================================
+      function renderAllModules() {
+        Object.keys(registeredModules).forEach((key) => {
+          const mod = registeredModules[key];
+          if (mod && typeof mod.render === "function") {
+            mod.render();
+          }
+        });
+      }
+
+      async function syncData(force = false) {
+        const fetched = await SigmaSync.pullSheets(KEHADIRAN_SHEETS, force);
+        KEHADIRAN_SHEETS.forEach((s) => {
+          if (Array.isArray(fetched[s])) {
+            store[s] = fetched[s];
+          }
+        });
+
+        if (getActiveKehadiranSession()) {
+          renderKegiatanHeader();
+          evaluateGpsAgainstCenter();
+          populateGuruDropdown();
+          evaluatePresensiFormValidation();
+          renderAllModules();
+        }
+      }
+
+      window.addEventListener("sigma:data-updated", (e) => {
+        if (e.detail && e.detail.data) {
+          KEHADIRAN_SHEETS.forEach((s) => {
+            if (Array.isArray(e.detail.data[s])) {
+              store[s] = e.detail.data[s];
+            }
+          });
+          if (getActiveKehadiranSession()) {
+            renderKegiatanHeader();
+            evaluateGpsAgainstCenter();
+            populateGuruDropdown();
+            evaluatePresensiFormValidation();
+            renderAllModules();
+          }
+        }
+      });
+
+      // Expose Bridge Resmi untuk js/kehadiran-media.js
+      window.KehadiranApp = {
+        getStore: () => store,
+        getSettingsMap,
+        getSession: getActiveKehadiranSession,
+        syncData,
+        deleteRow,
+        getTodayWIB: () => getTodayWIB(new Date()),
+        formatFullWaktuWIB,
+        openModal,
+        closeModal,
+        registerModule(name, handlers) {
+          registeredModules[name] = handlers || {};
+          if (getActiveKehadiranSession() && handlers && typeof handlers.render === "function") {
+            handlers.render();
+          }
+        }
+      };
+
+      SigmaUtils.initPullToRefresh(() => syncData(true));
+
+      if (getActiveKehadiranSession()) {
+        showAppView();
+      } else {
+        showLoginView();
+      }
+
+      syncData(false);
+    })();
+  </script>
+
+  <!-- Modul Eksternal Tahap 8B (Galeri & Rekap Jejak Kehadiran) -->
+  <script src="./js/kehadiran-media.js"></script>
+</body>
+</html>

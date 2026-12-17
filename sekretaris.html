@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B365D" />
+  <meta name="description" content="Administrasi Sekretaris - SIGMA R-2 MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <title>Administrasi Sekretaris | SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/logo-sigma-r2.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <style>
+    /* ========================================================================
+     * ADMINISTRASI SEKRETARIS STYLES (5-TAB BOTTOM NAV 360PX SAFE)
+     * ======================================================================== */
+    .login-gate-wrap {
+      min-height: calc(100dvh - var(--header-height) - 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+
+    .login-hero-box {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .login-hero-logo {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      object-fit: contain;
+    }
+
+    /* 5-Tab Bottom Navigation dioptimalkan agar tidak bertumpuk di layar 360px */
+    .bottom-nav-5 .bottom-nav-inner {
+      padding: 4px 2px;
+      gap: 2px;
+    }
+
+    .bottom-nav-5 .bottom-nav-item {
+      padding: 4px 1px;
+      font-size: clamp(0.62rem, 2.5vw, 0.72rem);
+      gap: 2px;
+    }
+
+    .bottom-nav-5 .bottom-nav-item svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .sekretaris-pane {
+      display: none;
+    }
+
+    .sekretaris-pane.active {
+      display: block;
+    }
+
+    /* Segmented Sub-Tab (Papan Informasi / Kotak Saran) */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .segmented-btn {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .segmented-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .sub-pane {
+      display: none;
+    }
+
+    .sub-pane.active {
+      display: block;
+    }
+
+    /* Catatan Luas Nyaman di HP */
+    .textarea-note {
+      min-height: 170px;
+      line-height: 1.55;
+    }
+
+    /* Thumbnail & File Preview */
+    .info-thumb-sm {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      flex-shrink: 0;
+    }
+
+    .upload-preview-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-row-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .saran-quote-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      border-left: 3px solid var(--accent);
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .dokumen-gen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER SERAGAM SIGMA R-2
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-brand">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Logo SIGMA R-2" class="header-logo" />
+        <div class="header-titles">
+          <div class="header-title">SIGMA R-2</div>
+          <div class="header-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="sync-badge is-online" title="Status Sinkronisasi">
+          <span class="sync-dot"></span>
+          <span class="sync-label">Online</span>
+        </span>
+        <button type="button" id="btn-sek-lock" class="btn-header-nav" style="display:none;" title="Kunci Sesi">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Kunci</span>
+        </button>
+        <a href="./index.html" class="btn-header-nav" title="Kembali ke Beranda">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Beranda</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VIEW 1: LAYAR LOGIN ADMINISTRASI SEKRETARIS
+       ====================================================================== -->
+  <main id="sek-login-screen" class="main-container no-bottom-nav">
+    <div class="login-gate-wrap">
+      <div class="login-hero-box">
+        <img src="./assets/logo-sigma-r2.png" data-asset="LOGO_SIGMA" alt="Administrasi Sekretaris" class="login-hero-logo" />
+        <h1 class="h1">Administrasi Sekretaris</h1>
+        <p class="text-sm text-muted" style="margin-top:4px;">Khusus Ketua, Sekretaris, dan Guru Berizin</p>
+      </div>
+
+      <form id="form-sek-login" class="flat-panel" autocomplete="off">
+        <div class="form-group">
+          <label for="sek-login-guru" class="form-label">Nama Pengurus</label>
+          <select id="sek-login-guru" class="form-control" required>
+            <option value="">Memuat daftar pengurus...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sek-login-pass" class="form-label">Kode Akses Sekretaris</label>
+          <input
+            type="password"
+            id="sek-login-pass"
+            class="form-control"
+            placeholder="Masukkan kode akses"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btn-sek-login-submit" class="btn btn-primary btn-block">
+          Buka Administrasi
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       VIEW 2: KONTEN UTAMA 5 TAB ADMINISTRASI SEKRETARIS
+       ====================================================================== -->
+  <main id="sek-app-screen" class="main-container" style="display:none;">
+
+    <!-- ====================================================================
+         TAB 1: SURAT (Wadah HTML Lengkap untuk js/sekretaris-surat.js)
+         ==================================================================== -->
+    <section id="tab-surat" class="sekretaris-pane active" aria-label="Menu Surat">
+      <div class="section-header">
+        <h2 class="h2">Persuratan Resmi</h2>
+        <span id="surat-count-badge" class="badge badge-navy">0 Surat</span>
+      </div>
+
+      <div id="surat-stats-strip" class="stat-strip"></div>
+
+      <div id="surat-filter-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-surat-filter="semua">Semua</button>
+        <button type="button" class="chip" data-surat-filter="keluar">Surat Keluar</button>
+        <button type="button" class="chip" data-surat-filter="masuk">Surat Masuk</button>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-surat"
+          class="form-control"
+          placeholder="Cari nomor surat, perihal, atau tujuan..."
+        />
+      </div>
+
+      <div id="surat-list" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: NOTULENSI (Diimplementasikan Penuh di sekretaris.html)
+         ==================================================================== -->
+    <section id="tab-notulensi" class="sekretaris-pane" aria-label="Menu Notulensi">
+      <div class="section-header">
+        <h2 class="h2">Notulensi Kegiatan</h2>
+        <span id="notulensi-count-badge" class="badge badge-navy">0 Catatan</span>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-notulensi"
+          class="form-control"
+          placeholder="Cari nama kegiatan, tempat, atau isi notulensi..."
+        />
+      </div>
+
+      <div id="notulensi-list" class="list-group"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: PESAN — PAPAN INFORMASI & KOTAK SARAN (Penuh di sekretaris.html)
+         ==================================================================== -->
+    <section id="tab-pesan" class="sekretaris-pane" aria-label="Menu Pesan">
+      <div class="section-header">
+        <h2 class="h2">Pesan &amp; Informasi</h2>
+        <button type="button" id="btn-top-add-info" class="btn btn-primary btn-sm">+ Tambah Info</button>
+      </div>
+
+      <div class="segmented-tabs">
+        <button type="button" class="segmented-btn active" data-pesan-sub="sub-info" id="btn-sub-info">
+          Papan Informasi (0)
+        </button>
+        <button type="button" class="segmented-btn" data-pesan-sub="sub-saran" id="btn-sub-saran">
+          Kotak Saran (0)
+        </button>
+      </div>
+
+      <!-- Sub-tab 3A: Papan Informasi -->
+      <div id="sub-info" class="sub-pane active">
+        <div class="form-group">
+          <input
+            type="search"
+            id="search-informasi"
+            class="form-control"
+            placeholder="Cari judul atau isi informasi..."
+          />
+        </div>
+        <div id="sek-info-list" class="list-group"></div>
+      </div>
+
+      <!-- Sub-tab 3B: Kotak Saran Masuk -->
+      <div id="sub-saran" class="sub-pane">
+        <div id="sek-saran-list" class="list-group"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: DATA GURU (Master Data Anggota — Penuh di sekretaris.html)
+         ==================================================================== -->
+    <section id="tab-guru" class="sekretaris-pane" aria-label="Menu Data Guru">
+      <div class="section-header">
+        <h2 class="h2">Master Data Guru</h2>
+        <span id="guru-count-badge" class="badge badge-navy">0 Guru</span>
+      </div>
+
+      <div id="guru-stats-strip" class="stat-strip"></div>
+
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-guru"
+          class="form-control"
+          placeholder="Cari nama, NIP, sekolah, atau jabatan..."
+        />
+      </div>
+
+      <div id="guru-filter-chips" class="chip-bar">
+        <button type="button" class="chip active" data-guru-filter="semua">Semua</button>
+        <button type="button" class="chip" data-guru-filter="pengurus">Pengurus Inti</button>
+        <button type="button" class="chip" data-guru-filter="Anggota">Anggota</button>
+      </div>
+
+      <div id="guru-list" class="list-group"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: DOKUMEN & LAPORAN (Wadah HTML Lengkap untuk js/sekretaris-dokumen.js)
+         ==================================================================== -->
+    <section id="tab-dokumen" class="sekretaris-pane" aria-label="Menu Dokumen">
+      <div class="section-header">
+        <h2 class="h2">Arsip &amp; Generator Dokumen</h2>
+        <span id="dokumen-count-badge" class="badge badge-navy">0 Berkas</span>
+      </div>
+
+      <!-- Bar Cepat Generator Dokumen Resmi -->
+      <div id="dokumen-generator-bar" class="dokumen-gen-grid">
+        <button type="button" id="btn-gen-proker" class="btn btn-outline btn-sm">
+          Buat Program Kerja
+        </button>
+        <button type="button" id="btn-gen-lpj" class="btn btn-outline btn-sm">
+          Buat LPJ Kegiatan
+        </button>
+        <button type="button" id="btn-gen-rekap-anggota" class="btn btn-outline btn-sm">
+          Ekspor Data Guru
+        </button>
+      </div>
+
+      <div id="dokumen-filter-chips" class="chip-bar" role="tablist">
+        <button type="button" class="chip active" data-dok-filter="semua">Semua</button>
+        <button type="button" class="chip" data-dok-filter="Program Kerja">Program Kerja</button>
+        <button type="button" class="chip" data-dok-filter="LPJ">LPJ</button>
+        <button type="button" class="chip" data-dok-filter="Perangkat Ajar">Perangkat Ajar</button>
+        <button type="button" class="chip" data-dok-filter="Bank Soal">Bank Soal</button>
+        <button type="button" class="chip" data-dok-filter="Lainnya">Lainnya</button>
+      </div>
+
+      <div class="form-group">
+        <input
+          type="search"
+          id="search-dokumen"
+          class="form-control"
+          placeholder="Cari judul dokumen atau deskripsi..."
+        />
+      </div>
+
+      <div id="dokumen-list" class="list-group">
+        <div style="padding:16px;">
+          <div class="skeleton skeleton-line medium"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       FLOATING ACTION BUTTON KONTEKSTUAL (+ TAMBAH)
+       ====================================================================== -->
+  <button type="button" id="fab-sekretaris" class="fab-add" style="display:none;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span id="fab-sekretaris-label">Tambah</span>
+  </button>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION BAR 5 MENU (360PX SAFE)
+       ====================================================================== -->
+  <nav id="sek-bottom-nav" class="bottom-nav bottom-nav-5" style="display:none;" aria-label="Navigasi Sekretaris">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item active" data-tab-target="tab-surat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          <polyline points="22,6 12,13 2,6"></polyline>
+        </svg>
+        <span>Surat</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-notulensi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        <span>Notulensi</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-pesan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Pesan</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-guru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Data Guru</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab-target="tab-dokumen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Dokumen</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MODAL TAB 1: TAMBAH / EDIT SURAT (Untuk js/sekretaris-surat.js)
+       ====================================================================== -->
+  <div id="modal-surat" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-surat-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-surat-title" class="sheet-title">Tambah Surat</div>
+        <button type="button" id="btn-close-modal-surat" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-surat" class="sheet-body">
+        <input type="hidden" id="surat-id" />
+        <input type="hidden" id="surat-file-url" />
+        <input type="hidden" id="surat-file-id" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="surat-jenis" class="form-label">Jenis Surat</label>
+            <select id="surat-jenis" class="form-control" required>
+              <option value="keluar">Surat Keluar</option>
+              <option value="masuk">Surat Masuk</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="surat-tanggal" class="form-label">Tanggal Surat</label>
+            <input type="date" id="surat-tanggal" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="surat-nomor" class="form-label">Nomor Surat</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="surat-nomor" class="form-control" placeholder="001/MGMP-MTK.R2/XII/2026" required />
+            <button type="button" id="btn-auto-nomor-surat" class="btn btn-outline btn-sm" style="flex-shrink:0;">Otomatis</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="surat-perihal" class="form-label">Perihal</label>
+          <input type="text" id="surat-perihal" class="form-control" placeholder="Undangan Rapat Koordinasi MGMP" required />
+        </div>
+
+        <div class="form-group">
+          <label for="surat-tujuan" class="form-label">Tujuan / Pengirim</label>
+          <input type="text" id="surat-tujuan" class="form-control" placeholder="Seluruh Anggota MGMP Matematika Rayon 2" required />
+        </div>
+
+        <div id="surat-template-wrap" class="form-group">
+          <label for="surat-template-select" class="form-label">Template Isi Cepat</label>
+          <select id="surat-template-select" class="form-control">
+            <option value="">-- Pilih Template (Opsional) --</option>
+            <option value="undangan">Undangan Pertemuan Rutin MGMP</option>
+            <option value="tugas">Surat Tugas / Delegasi</option>
+            <option value="pemberitahuan">Surat Pemberitahuan / Edaran</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="surat-isi-html" class="form-label">Isi Surat</label>
+          <textarea id="surat-isi-html" class="form-control textarea-note" placeholder="Tulis isi surat di sini..."></textarea>
+        </div>
+
+        <button type="button" id="btn-toggle-surat-extra" class="disclosure-toggle">
+          + Opsi Tambahan
+        </button>
+
+        <div id="surat-extra-panel" class="disclosure-panel">
+          <div class="form-group">
+            <label for="surat-file-input" class="form-label">Unggah Berkas Scan / Lampiran (Maks 5 MB)</label>
+            <input type="file" id="surat-file-input" class="form-control" accept=".pdf,.doc,.docx,image/*" />
+            <div id="surat-file-status" class="text-xs text-muted" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="switch">
+              <input type="checkbox" id="surat-tampil-portal" checked />
+              <span class="switch-slider"></span>
+              <span class="text-sm fw-semibold">Tampilkan di Arsip Portal Guru</span>
+            </label>
+          </div>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-surat-preview" class="btn btn-outline">Pratinjau PDF</button>
+        <button type="submit" form="form-surat" id="btn-surat-save" class="btn btn-primary">Simpan Surat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL & CETAK SURAT (Untuk js/sekretaris-surat.js) -->
+  <div id="modal-surat-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-surat-detail-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-surat-detail-title" class="sheet-title">Detail Surat</div>
+        <button type="button" id="btn-close-surat-detail" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div id="modal-surat-detail-body" class="sheet-body"></div>
+      <div class="sheet-footer" style="flex-wrap:wrap; justify-content:space-between;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-surat-edit-from-detail" class="btn btn-outline btn-sm">Ubah</button>
+          <button type="button" id="btn-surat-delete-from-detail" class="btn btn-danger-outline btn-sm">Hapus</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-surat-download-docx" class="btn btn-outline btn-sm">Unduh DOCX</button>
+          <button type="button" id="btn-surat-print-pdf" class="btn btn-primary btn-sm">Cetak PDF A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL TAB 2: TAMBAH / EDIT NOTULENSI
+       ====================================================================== -->
+  <div id="modal-notulensi" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-notulensi-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-notulensi-title" class="sheet-title">Tambah Notulensi</div>
+        <button type="button" id="btn-close-modal-notulensi" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-notulensi" class="sheet-body">
+        <input type="hidden" id="notulensi-id" />
+        <input type="hidden" id="notulensi-file-url" />
+        <input type="hidden" id="notulensi-file-id" />
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="notulensi-tanggal" class="form-label">Tanggal Kegiatan</label>
+            <input type="date" id="notulensi-tanggal" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="notulensi-tempat" class="form-label">Tempat</label>
+            <input type="text" id="notulensi-tempat" class="form-control" placeholder="SMPN 1 Mekarjaya" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="notulensi-kegiatan" class="form-label">Nama Kegiatan</label>
+          <input type="text" id="notulensi-kegiatan" class="form-control" placeholder="Rapat MGMP Matematika Rayon 2" required />
+        </div>
+
+        <div class="form-group">
+          <label for="notulensi-ringkasan" class="form-label">Ringkasan Singkat</label>
+          <input type="text" id="notulensi-ringkasan" class="form-control" placeholder="Pokok bahasan utama rapat..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="notulensi-catatan" class="form-label">Isi Catatan Notulensi</label>
+          <textarea id="notulensi-catatan" class="form-control textarea-note" placeholder="Catat jalannya rapat, poin keputusan, dan tindak lanjut..." required></textarea>
+        </div>
+
+        <button type="button" id="btn-toggle-notulensi-extra" class="disclosure-toggle">
+          + Opsi Tambahan
+        </button>
+
+        <div id="notulensi-extra-panel" class="disclosure-panel">
+          <div class="form-group">
+            <label for="notulensi-file-input" class="form-label">Unggah Berkas Lampiran ke Drive (Maks 5 MB)</label>
+            <input type="file" id="notulensi-file-input" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" />
+            <div id="notulensi-file-status" class="text-xs text-muted" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="switch">
+              <input type="checkbox" id="notulensi-tampil-portal" checked />
+              <span class="switch-slider"></span>
+              <span class="text-sm fw-semibold">Tampilkan di Portal Guru</span>
+            </label>
+          </div>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-notulensi" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-notulensi" id="btn-save-notulensi" class="btn btn-primary">Simpan Notulensi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL NOTULENSI -->
+  <div id="modal-notulensi-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-notulensi-detail-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-notulensi-detail-title" class="sheet-title">Detail Notulensi</div>
+        <button type="button" id="btn-close-notulensi-detail" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div id="modal-notulensi-detail-body" class="sheet-body"></div>
+      <div class="sheet-footer" style="flex-wrap:wrap; justify-content:space-between;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-notulensi-edit-detail" class="btn btn-outline btn-sm">Ubah</button>
+          <button type="button" id="btn-notulensi-delete-detail" class="btn btn-danger-outline btn-sm">Hapus</button>
+        </div>
+        <button type="button" id="btn-notulensi-print-pdf" class="btn btn-primary btn-sm">Cetak PDF A4</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL TAB 3A: TAMBAH / EDIT INFORMASI PAPAN PORTAL
+       ====================================================================== -->
+  <div id="modal-info" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-info-title" class="sheet-title">Tambah Informasi</div>
+        <button type="button" id="btn-close-modal-info" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-info" class="sheet-body">
+        <input type="hidden" id="info-id" />
+        <input type="hidden" id="info-sumber" value="admin" />
+        <input type="hidden" id="info-mention" />
+        <input type="hidden" id="info-balasan" />
+        <input type="hidden" id="info-gambar-url" />
+        <input type="hidden" id="info-gambar-id" />
+
+        <div class="form-group">
+          <label for="info-tanggal" class="form-label">Tanggal</label>
+          <input type="date" id="info-tanggal" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="info-judul" class="form-label">Judul Informasi</label>
+          <input type="text" id="info-judul" class="form-control" placeholder="Judul pengumuman atau agenda..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="info-ringkasan" class="form-label">Keterangan Singkat</label>
+          <input type="text" id="info-ringkasan" class="form-control" placeholder="Ringkasan 1 kalimat untuk kartu portal..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="info-isi" class="form-label">Isi Lengkap</label>
+          <textarea id="info-isi" class="form-control textarea-note" placeholder="Tulis detail lengkap pengumuman..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="switch">
+            <input type="checkbox" id="info-status-tampil" checked />
+            <span class="switch-slider"></span>
+            <span class="text-sm fw-semibold">Langsung Tampilkan di Portal Guru</span>
+          </label>
+        </div>
+
+        <button type="button" id="btn-toggle-info-extra" class="disclosure-toggle">
+          + Opsi Tambahan
+        </button>
+
+        <div id="info-extra-panel" class="disclosure-panel">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="info-gambar-input" class="form-label">Unggah Gambar Poster / Dokumentasi (ke Google Drive)</label>
+            <input type="file" id="info-gambar-input" class="form-control" accept="image/*" />
+            <div id="info-gambar-status" class="text-xs text-muted" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-info" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-info" id="btn-save-info" class="btn btn-primary">Simpan Informasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL TAB 3B: PUBLIKASIKAN SARAN KE PORTAL + BALASAN PENGURUS
+       ====================================================================== -->
+  <div id="modal-publish-saran" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-publish-saran-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-publish-saran-title" class="sheet-title">Publikasikan Saran ke Portal</div>
+        <button type="button" id="btn-close-publish-saran" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-publish-saran" class="sheet-body">
+        <input type="hidden" id="publish-saran-id" />
+        <div id="publish-saran-preview" class="saran-quote-box"></div>
+
+        <div class="form-group">
+          <label for="publish-saran-judul" class="form-label">Judul Tanggapan di Papan Informasi</label>
+          <input type="text" id="publish-saran-judul" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="publish-saran-balasan" class="form-label">Balasan Pengurus</label>
+          <textarea
+            id="publish-saran-balasan"
+            class="form-control"
+            rows="4"
+            placeholder="Tulis tanggapan resmi pengurus atas saran guru tersebut..."
+            required
+          ></textarea>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-publish-saran" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-publish-saran" id="btn-confirm-publish-saran" class="btn btn-primary">
+          Publikasikan ke Portal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL TAB 4: TAMBAH / EDIT MASTER DATA GURU
+       ====================================================================== -->
+  <div id="modal-guru" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-guru-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-guru-title" class="sheet-title">Tambah Data Guru</div>
+        <button type="button" id="btn-close-modal-guru" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-guru" class="sheet-body">
+        <input type="hidden" id="guru-id" />
+
+        <div class="form-group">
+          <label for="guru-nama" class="form-label">Nama Lengkap &amp; Gelar</label>
+          <input type="text" id="guru-nama" class="form-control" placeholder="Contoh: Elies Rosiana, S.Pd" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="guru-jk" class="form-label">Jenis Kelamin</label>
+            <select id="guru-jk" class="form-control" required>
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="guru-jabatan" class="form-label">Jabatan MGMP</label>
+            <select id="guru-jabatan" class="form-control" required>
+              <option value="Anggota">Anggota</option>
+              <option value="Pengurus">Pengurus</option>
+              <option value="Sekretaris">Sekretaris</option>
+              <option value="Bendahara">Bendahara</option>
+              <option value="Wakil Ketua">Wakil Ketua</option>
+              <option value="Ketua">Ketua</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="guru-nip" class="form-label">NIP</label>
+          <input type="text" id="guru-nip" class="form-control" placeholder="19881210 202221 2 006 (kosongkan jika non-ASN)" />
+        </div>
+
+        <div class="form-group">
+          <label for="guru-sekolah" class="form-label">Asal Sekolah</label>
+          <input type="text" id="guru-sekolah" class="form-control" placeholder="Contoh: SMPN 1 Mekarjaya" required />
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-guru" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-guru" id="btn-save-guru" class="btn btn-primary">Simpan Guru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL TAB 5: TAMBAH / EDIT DOKUMEN UMUM (Untuk js/sekretaris-dokumen.js)
+       ====================================================================== -->
+  <div id="modal-dokumen" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-dokumen-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-dokumen-title" class="sheet-title">Tambah Dokumen</div>
+        <button type="button" id="btn-close-modal-dokumen" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <form id="form-dokumen" class="sheet-body">
+        <input type="hidden" id="dokumen-id" />
+        <input type="hidden" id="dokumen-file-url" />
+        <input type="hidden" id="dokumen-file-id" />
+        <input type="hidden" id="dokumen-format-file" />
+
+        <div class="form-group">
+          <label for="dokumen-kategori" class="form-label">Kategori Dokumen</label>
+          <select id="dokumen-kategori" class="form-control" required>
+            <option value="Program Kerja">Program Kerja</option>
+            <option value="LPJ">LPJ</option>
+            <option value="Perangkat Ajar">Perangkat Ajar</option>
+            <option value="Bank Soal">Bank Soal</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="dokumen-judul" class="form-label">Judul Dokumen</label>
+          <input type="text" id="dokumen-judul" class="form-control" placeholder="Program Kerja MGMP Tahun 2026/2027" required />
+        </div>
+
+        <div class="form-group">
+          <label for="dokumen-deskripsi" class="form-label">Deskripsi Singkat</label>
+          <textarea id="dokumen-deskripsi" class="form-control" rows="3" placeholder="Keterangan isi dokumen..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="switch">
+            <input type="checkbox" id="dokumen-is-link" />
+            <span class="switch-slider"></span>
+            <span class="text-sm fw-semibold">Gunakan Tautan Eksternal (Google Drive / Web)</span>
+          </label>
+        </div>
+
+        <div id="dokumen-upload-wrap" class="form-group">
+          <label for="dokumen-file-input" class="form-label">Unggah Berkas ke Drive (Maks 5 MB)</label>
+          <input type="file" id="dokumen-file-input" class="form-control" />
+          <div id="dokumen-file-status" class="text-xs text-muted" style="margin-top:6px;"></div>
+        </div>
+
+        <div id="dokumen-link-wrap" class="form-group" style="display:none;">
+          <label for="dokumen-link-input" class="form-label">URL Tautan Dokumen</label>
+          <input type="url" id="dokumen-link-input" class="form-control" placeholder="https://..." />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="switch">
+            <input type="checkbox" id="dokumen-tampil-portal" checked />
+            <span class="switch-slider"></span>
+            <span class="text-sm fw-semibold">Tampilkan di Portal Guru</span>
+          </label>
+        </div>
+      </form>
+      <div class="sheet-footer">
+        <button type="button" id="btn-cancel-dokumen" class="btn btn-outline">Batal</button>
+        <button type="submit" form="form-dokumen" id="btn-dokumen-save" class="btn btn-primary">Simpan Dokumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GENERATOR DOKUMEN RESMI (PROKER / LPJ — Untuk js/sekretaris-dokumen.js) -->
+  <div id="modal-dokumen-generator" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-gen-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div id="modal-gen-title" class="sheet-title">Generator Dokumen Resmi</div>
+        <button type="button" id="btn-close-modal-gen" class="btn btn-ghost btn-sm">Tutup</button>
+      </div>
+      <div id="modal-gen-body" class="sheet-body"></div>
+      <div class="sheet-footer" style="flex-wrap:wrap;">
+        <button type="button" id="btn-gen-download-xlsx" class="btn btn-outline btn-sm" style="display:none;">Unduh XLSX</button>
+        <button type="button" id="btn-gen-download-docx" class="btn btn-outline btn-sm">Unduh DOCX</button>
+        <button type="button" id="btn-gen-print-pdf" class="btn btn-primary btn-sm">Cetak PDF A4</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/doc-engine.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONTRAK ID ELEMEN & BRIDGE UNTUK TAHAP 5B:
+     *   - ./js/sekretaris-surat.js
+     *   - ./js/sekretaris-dokumen.js
+     * =========================================================================
+     *
+     * SHARED BRIDGE: window.SekretarisApp
+     *   - getStore()                       -> Mengembalikan objek state semua sheet
+     *   - getSettingsMap()                 -> Mengembalikan map key->value dari Pengaturan
+     *   - getSession()                     -> Mengembalikan sesi auth aktif ('sekretaris' | 'ketua')
+     *   - syncData(force)                  -> Memicu pullSheets untuk semua SEKRETARIS_SHEETS
+     *   - upsertRow(sheet, row, opts)      -> Simpan Optimistic UI + Outbox Queue
+     *   - deleteRow(sheet, id)             -> Hapus Optimistic UI + Outbox Queue
+     *   - uploadFileToDrive(folderKey,file)-> Upload file (<=5MB) via GAS uploadFile
+     *   - formatTanggalIndo(str)           -> Format tanggal lokal Indonesia
+     *   - isTruthyFlag(val)                -> Normalisasi boolean/string flag tampil_portal/is_link
+     *   - openModal(id) / closeModal(id)   -> Buka/tutup modal backdrop
+     *   - registerModule(name, handlers)   -> Registrasi { render(), openCreateModal() }
+     *                                         name: "surat" | "dokumen"
+     *
+     * KONTRAK ID TAB 1 (#tab-surat) — js/sekretaris-surat.js:
+     *   - Container Tab       : #tab-surat
+     *   - Badge & Stats       : #surat-count-badge, #surat-stats-strip
+     *   - Filter & Search     : #surat-filter-chips (button[data-surat-filter="semua|keluar|masuk"]), #search-surat
+     *   - Daftar Surat        : #surat-list
+     *   - Modal Form          : #modal-surat, #modal-surat-title, #btn-close-modal-surat, #form-surat
+     *   - Input Form          : #surat-id, #surat-file-url, #surat-file-id, #surat-jenis, #surat-tanggal,
+     *                           #surat-nomor, #btn-auto-nomor-surat, #surat-perihal, #surat-tujuan,
+     *                           #surat-template-wrap, #surat-template-select, #surat-isi-html,
+     *                           #btn-toggle-surat-extra, #surat-extra-panel,
+     *                           #surat-file-input, #surat-file-status, #surat-tampil-portal
+     *   - Tombol Form         : #btn-surat-preview, #btn-surat-save
+     *   - Modal Detail        : #modal-surat-detail, #modal-surat-detail-title, #modal-surat-detail-body,
+     *                           #btn-close-surat-detail, #btn-surat-edit-from-detail,
+     *                           #btn-surat-delete-from-detail, #btn-surat-download-docx, #btn-surat-print-pdf
+     *
+     * KONTRAK ID TAB 5 (#tab-dokumen) — js/sekretaris-dokumen.js:
+     *   - Container Tab       : #tab-dokumen
+     *   - Badge & Generator   : #dokumen-count-badge, #dokumen-generator-bar,
+     *                           #btn-gen-proker, #btn-gen-lpj, #btn-gen-rekap-anggota
+     *   - Filter & Search     : #dokumen-filter-chips (button[data-dok-filter]), #search-dokumen
+     *   - Daftar Dokumen      : #dokumen-list
+     *   - Modal Form          : #modal-dokumen, #modal-dokumen-title, #btn-close-modal-dokumen, #form-dokumen
+     *   - Input Form          : #dokumen-id, #dokumen-file-url, #dokumen-file-id, #dokumen-format-file,
+     *                           #dokumen-kategori, #dokumen-judul, #dokumen-deskripsi,
+     *                           #dokumen-is-link, #dokumen-upload-wrap, #dokumen-file-input,
+     *                           #dokumen-file-status, #dokumen-link-wrap, #dokumen-link-input,
+     *                           #dokumen-tampil-portal
+     *   - Tombol Form         : #btn-cancel-dokumen, #btn-dokumen-save
+     *   - Modal Generator     : #modal-dokumen-generator, #modal-gen-title, #btn-close-modal-gen,
+     *                           #modal-gen-body, #btn-gen-download-xlsx, #btn-gen-download-docx, #btn-gen-print-pdf
+     * =========================================================================
+     */
+    (function () {
+      "use strict";
+
+      const SEKRETARIS_SHEETS = [
+        "Pengaturan",
+        "DataGuru",
+        "Surat",
+        "Notulensi",
+        "Informasi",
+        "KotakSaran",
+        "DokumenUmum",
+        "Keuangan",
+        "Presensi"
+      ];
+
+      const store = {
+        Pengaturan: [],
+        DataGuru: [],
+        Surat: [],
+        Notulensi: [],
+        Informasi: [],
+        KotakSaran: [],
+        DokumenUmum: [],
+        Keuangan: [],
+        Presensi: []
+      };
+
+      const registeredModules = {};
+      let activeTabId = "tab-surat";
+      let activePesanSub = "sub-info";
+      let activeGuruFilter = "semua";
+      let activeDetailNotulensiId = "";
+
+      // ======================================================================
+      // HELPER UTILITAS BERSAMA
+      // ======================================================================
+      function isTruthyFlag(val) {
+        if (val === true || val === 1) return true;
+        const s = String(val || "").trim().toLowerCase();
+        return s === "true" || s === "1" || s === "ya" || s === "tampil" || s === "aktif";
+      }
+
+      function getSettingsMap() {
+        const map = {};
+        (store.Pengaturan || []).forEach((r) => {
+          if (r && r.key) {
+            map[String(r.key).trim()] = r.value !== undefined && r.value !== null ? String(r.value) : "";
+          }
+        });
+        return map;
+      }
+
+      function formatTanggalIndo(dateStr) {
+        if (!dateStr) return "-";
+        const raw = String(dateStr).trim();
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+        if (m) {
+          const bulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+          ];
+          return `${parseInt(m[3], 10)} ${bulan[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
+        }
+        const dt = new Date(raw);
+        if (!isNaN(dt.getTime())) {
+          return SigmaUtils.formatWaktuWIB(dt, false).split(",")[0];
+        }
+        return raw;
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function getActiveSekSession() {
+        return SigmaAuth.getSession("sekretaris") || SigmaAuth.getSession("ketua") || null;
+      }
+
+      function fileToBase64DataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Gagal membaca file yang dipilih."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadFileToDrive(folderKey, file) {
+        if (!file) throw new Error("Tidak ada berkas yang dipilih.");
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Ukuran berkas melebihi batas maksimal 5 MB.");
+        }
+        if (!navigator.onLine) {
+          throw new Error("Unggah berkas ke Google Drive memerlukan koneksi internet.");
+        }
+
+        let base64Data = "";
+        let mimeType = file.type || "application/octet-stream";
+        let fileName = file.name || `berkas_${Date.now()}`;
+
+        if (mimeType.startsWith("image/")) {
+          base64Data = await SigmaUtils.compressImageToDataURL(file, 1280, 0.82);
+          mimeType = "image/jpeg";
+        } else {
+          base64Data = await fileToBase64DataURL(file);
+        }
+
+        const session = getActiveSekSession();
+        const res = await SigmaSync.apiCall(
+          "uploadFile",
+          { folderKey, fileName, mimeType, base64Data },
+          session
+        );
+        return res.data;
+      }
+
+      async function upsertRow(sheetName, rowObj, options = {}) {
+        const record = { ...rowObj };
+        if (!record.id) {
+          record.id = SigmaUtils.uid(sheetName.substring(0, 3).toUpperCase());
+        }
+        const now = new Date().toISOString();
+        if (!record.created_at) record.created_at = now;
+        if (sheetName === "DataGuru") record.updated_at = now;
+
+        await SigmaSync.enqueueAndSync(
+          "upsertRow",
+          { sheet: sheetName, row: record, insertOnly: Boolean(options.insertOnly) },
+          async (db) => {
+            await db.patchSheet(sheetName, (rows) => {
+              const list = Array.isArray(rows) ? [...rows] : [];
+              const idx = list.findIndex((x) => String(x.id).trim() === String(record.id).trim());
+              if (idx >= 0) {
+                list[idx] = { ...list[idx], ...record };
+              } else {
+                list.unshift(record);
+              }
+              store[sheetName] = list;
+              return list;
+            });
+          }
+        );
+
+        renderAllTabs();
+        return record;
+      }
+
+      async function deleteRow(sheetName, targetId) {
+        await SigmaSync.enqueueAndSync(
+          "deleteRow",
+          { sheet: sheetName, id: targetId },
+          async (db) => {
+            await db.patchSheet(sheetName, (rows) => {
+              const next = (rows || []).filter((x) => String(x.id).trim() !== String(targetId).trim());
+              store[sheetName] = next;
+              return next;
+            });
+          }
+        );
+        renderAllTabs();
+      }
+
+      // ======================================================================
+      // 1. AUTENTIKASI SEKRETARIS (IDLE LOCK 5 MENIT)
+      // ======================================================================
+      const loginScreen = document.getElementById("sek-login-screen");
+      const appScreen = document.getElementById("sek-app-screen");
+      const bottomNav = document.getElementById("sek-bottom-nav");
+      const btnLock = document.getElementById("btn-sek-lock");
+      const fabBtn = document.getElementById("fab-sekretaris");
+      const fabLabel = document.getElementById("fab-sekretaris-label");
+
+      function showLoginView() {
+        loginScreen.style.display = "block";
+        appScreen.style.display = "none";
+        bottomNav.style.display = "none";
+        btnLock.style.display = "none";
+        fabBtn.style.display = "none";
+        document.getElementById("sek-login-pass").value = "";
+      }
+
+      function showAppView() {
+        loginScreen.style.display = "none";
+        appScreen.style.display = "block";
+        bottomNav.style.display = "block";
+        btnLock.style.display = "inline-flex";
+        updateContextualFab();
+        renderAllTabs();
+      }
+
+      SigmaAuth.initIdleMonitor(() => {
+        showLoginView();
+      });
+
+      btnLock.addEventListener("click", () => {
+        SigmaAuth.clearAllSessions();
+        SigmaUtils.playSound("lock");
+        SigmaUtils.showToast("Sesi Sekretaris dikunci.", "info");
+        showLoginView();
+      });
+
+      function populateLoginPengurusDropdown() {
+        const selectEl = document.getElementById("sek-login-guru");
+        const prevVal = selectEl.value;
+        const settings = getSettingsMap();
+
+        let aksesList = [];
+        try {
+          const parsed = JSON.parse(settings.akses_sekretaris || "[]");
+          if (Array.isArray(parsed)) {
+            aksesList = parsed.map((x) => String(x).trim().toLowerCase());
+          }
+        } catch (_) {
+          aksesList = [];
+        }
+
+        const eligible = (store.DataGuru || [])
+          .filter((g) => {
+            const jab = String(g.jabatan || "").trim().toLowerCase();
+            const gId = String(g.id || "").trim().toLowerCase();
+            const gNama = String(g.nama || "").trim().toLowerCase();
+            return (
+              jab === "ketua" ||
+              jab === "sekretaris" ||
+              aksesList.includes(gId) ||
+              aksesList.includes(gNama)
+            );
+          })
+          .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+
+        if (!eligible.length) {
+          selectEl.innerHTML = `<option value="__KETUA_INIT__" data-jabatan="Ketua">Ketua MGMP (Inisialisasi Awal)</option>`;
+          return;
+        }
+
+        selectEl.innerHTML =
+          `<option value="">-- Pilih Nama Pengurus --</option>` +
+          eligible
+            .map(
+              (g) =>
+                `<option value="${SigmaUtils.escapeHTML(g.id)}" data-nama="${SigmaUtils.escapeHTML(g.nama)}" data-jabatan="${SigmaUtils.escapeHTML(g.jabatan || "")}">${SigmaUtils.escapeHTML(g.nama)} (${SigmaUtils.escapeHTML(g.jabatan || "Pengurus")})</option>`
+            )
+            .join("");
+
+        if (prevVal && eligible.some((g) => String(g.id) === prevVal)) {
+          selectEl.value = prevVal;
+        }
+      }
+
+      document.getElementById("form-sek-login").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const selectEl = document.getElementById("sek-login-guru");
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const guruId = selectEl.value.trim();
+        const rawPass = document.getElementById("sek-login-pass").value.trim();
+
+        if (!guruId || !rawPass) {
+          SigmaUtils.showToast("Pilih nama pengurus dan masukkan kode akses.", "warn");
+          return;
+        }
+
+        const guruNama = selectedOpt ? selectedOpt.getAttribute("data-nama") || "" : "";
+        const guruJabatan = selectedOpt ? (selectedOpt.getAttribute("data-jabatan") || "").toLowerCase() : "";
+
+        const btnSubmit = document.getElementById("btn-sek-login-submit");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Memverifikasi...";
+
+        try {
+          let authRes = null;
+
+          if (guruId === "__KETUA_INIT__") {
+            authRes = await SigmaSync.apiCall("authVerify", {
+              role: "ketua",
+              passcode: rawPass
+            });
+            SigmaAuth.setSession("ketua", authRes.data);
+          } else {
+            // Utamakan verifikasi peran sekretaris; jika Ketua memakai sandi Ketua, fallback ke peran ketua
+            try {
+              authRes = await SigmaSync.apiCall("authVerify", {
+                role: "sekretaris",
+                guru_id: guruId,
+                nama_guru: guruNama,
+                passcode: rawPass
+              });
+              SigmaAuth.setSession("sekretaris", authRes.data);
+            } catch (sekErr) {
+              if (guruJabatan === "ketua") {
+                authRes = await SigmaSync.apiCall("authVerify", {
+                  role: "ketua",
+                  guru_id: guruId,
+                  nama_guru: guruNama,
+                  passcode: rawPass
+                });
+                SigmaAuth.setSession("ketua", authRes.data);
+              } else {
+                throw sekErr;
+              }
+            }
+          }
+
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Akses Administrasi Sekretaris dibuka.", "success");
+          showAppView();
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Kode akses tidak valid.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Buka Administrasi";
+        }
+      });
+
+      // ======================================================================
+      // 2. NAVIGASI 5 TAB & FAB KONTEKSTUAL
+      // ======================================================================
+      function updateContextualFab() {
+        if (!getActiveSekSession()) {
+          fabBtn.style.display = "none";
+          return;
+        }
+
+        if (activeTabId === "tab-surat") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Buat Surat";
+        } else if (activeTabId === "tab-notulensi") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Tambah";
+        } else if (activeTabId === "tab-pesan") {
+          if (activePesanSub === "sub-info") {
+            fabBtn.style.display = "inline-flex";
+            fabLabel.textContent = "Tambah Info";
+          } else {
+            fabBtn.style.display = "none";
+          }
+        } else if (activeTabId === "tab-guru") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Tambah Guru";
+        } else if (activeTabId === "tab-dokumen") {
+          fabBtn.style.display = "inline-flex";
+          fabLabel.textContent = "Tambah Dokumen";
+        }
+      }
+
+      document.querySelectorAll("[data-tab-target]").forEach((navBtn) => {
+        navBtn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activeTabId = navBtn.getAttribute("data-tab-target");
+
+          document.querySelectorAll("[data-tab-target]").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".sekretaris-pane").forEach((p) => p.classList.remove("active"));
+
+          navBtn.classList.add("active");
+          const targetPane = document.getElementById(activeTabId);
+          if (targetPane) targetPane.classList.add("active");
+
+          updateContextualFab();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      fabBtn.addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        if (activeTabId === "tab-surat" && registeredModules.surat && registeredModules.surat.openCreateModal) {
+          registeredModules.surat.openCreateModal();
+        } else if (activeTabId === "tab-notulensi") {
+          openNotulensiFormModal(null);
+        } else if (activeTabId === "tab-pesan") {
+          openInfoFormModal(null);
+        } else if (activeTabId === "tab-guru") {
+          openGuruFormModal(null);
+        } else if (activeTabId === "tab-dokumen" && registeredModules.dokumen && registeredModules.dokumen.openCreateModal) {
+          registeredModules.dokumen.openCreateModal();
+        }
+      });
+
+      // ======================================================================
+      // 3. TAB 2 — NOTULENSI (CRUD, UPLOAD DRIVE, DETAIL, PDF A4)
+      // ======================================================================
+      function renderNotulensiTab() {
+        const keyword = document.getElementById("search-notulensi").value.trim().toLowerCase();
+        const rows = [...(store.Notulensi || [])].sort((a, b) =>
+          String(b.tanggal || b.created_at || "").localeCompare(String(a.tanggal || a.created_at || ""))
+        );
+
+        const filtered = keyword
+          ? rows.filter(
+              (n) =>
+                String(n.nama_kegiatan || "").toLowerCase().includes(keyword) ||
+                String(n.tempat || "").toLowerCase().includes(keyword) ||
+                String(n.ringkasan || "").toLowerCase().includes(keyword) ||
+                String(n.isi_catatan || "").toLowerCase().includes(keyword)
+            )
+          : rows;
+
+        document.getElementById("notulensi-count-badge").textContent = `${filtered.length} Catatan`;
+        const listEl = document.getElementById("notulensi-list");
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Notulensi</div>
+              <div class="empty-state-desc">Tekan tombol + Tambah untuk mencatat hasil rapat atau kegiatan.</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const portalBadge = isTruthyFlag(item.tampil_portal)
+              ? `<span class="badge badge-success">Portal Aktif</span>`
+              : `<span class="badge badge-muted">Internal</span>`;
+            const fileBadge = item.file_url
+              ? `<span class="badge badge-gold">Lampiran</span>`
+              : "";
+
+            return `
+              <div class="list-item list-item-clickable" data-open-notulensi="${SigmaUtils.escapeHTML(item.id)}">
+                <div class="list-item-body">
+                  <div class="list-item-title">${SigmaUtils.escapeHTML(item.nama_kegiatan || "Tanpa Judul")}</div>
+                  <div class="list-item-sub">${SigmaUtils.escapeHTML(item.ringkasan || "")}</div>
+                  <div class="list-item-meta">
+                    <span>${SigmaUtils.escapeHTML(formatTanggalIndo(item.tanggal))}</span>
+                    <span>&bull; ${SigmaUtils.escapeHTML(item.tempat || "-")}</span>
+                    ${portalBadge}
+                    ${fileBadge}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-open-notulensi]").forEach((row) => {
+          row.addEventListener("click", () => {
+            const id = row.getAttribute("data-open-notulensi");
+            openNotulensiDetailModal(id);
+          });
+        });
+      }
+
+      document.getElementById("search-notulensi").addEventListener("input", renderNotulensiTab);
+
+      // Progressive Disclosure Notulensi (+ Opsi Tambahan)
+      document.getElementById("btn-toggle-notulensi-extra").addEventListener("click", () => {
+        const panel = document.getElementById("notulensi-extra-panel");
+        const isOpen = panel.classList.toggle("open");
+        document.getElementById("btn-toggle-notulensi-extra").textContent = isOpen
+          ? "- Sembunyikan Opsi Tambahan"
+          : "+ Opsi Tambahan";
+      });
+
+      function openNotulensiFormModal(item = null) {
+        const isEdit = Boolean(item);
+        const settings = getSettingsMap();
+
+        document.getElementById("modal-notulensi-title").textContent = isEdit
+          ? "Ubah Notulensi"
+          : "Tambah Notulensi";
+        document.getElementById("notulensi-id").value = isEdit ? item.id : "";
+        document.getElementById("notulensi-tanggal").value = isEdit
+          ? String(item.tanggal || SigmaUtils.getTodayYMD()).substring(0, 10)
+          : SigmaUtils.getTodayYMD();
+        document.getElementById("notulensi-kegiatan").value = isEdit
+          ? item.nama_kegiatan || ""
+          : settings.kegiatan_aktif || "";
+        document.getElementById("notulensi-tempat").value = isEdit
+          ? item.tempat || ""
+          : settings.lokasi_nama || "";
+        document.getElementById("notulensi-ringkasan").value = isEdit ? item.ringkasan || "" : "";
+        document.getElementById("notulensi-catatan").value = isEdit ? item.isi_catatan || "" : "";
+        document.getElementById("notulensi-file-url").value = isEdit ? item.file_url || "" : "";
+        document.getElementById("notulensi-file-id").value = isEdit ? item.file_id || "" : "";
+        document.getElementById("notulensi-tampil-portal").checked = isEdit
+          ? isTruthyFlag(item.tampil_portal)
+          : true;
+        document.getElementById("notulensi-file-input").value = "";
+        document.getElementById("notulensi-file-status").textContent =
+          isEdit && item.file_url ? "Lampiran tersimpan di Google Drive." : "";
+
+        document.getElementById("notulensi-extra-panel").classList.remove("open");
+        document.getElementById("btn-toggle-notulensi-extra").textContent = "+ Opsi Tambahan";
+
+        openModal("modal-notulensi");
+      }
+
+      document.getElementById("btn-close-modal-notulensi").addEventListener("click", () => closeModal("modal-notulensi"));
+      document.getElementById("btn-cancel-notulensi").addEventListener("click", () => closeModal("modal-notulensi"));
+      document.getElementById("modal-notulensi").addEventListener("click", (e) => {
+        if (e.target.id === "modal-notulensi") closeModal("modal-notulensi");
+      });
+
+      document.getElementById("form-notulensi").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btnSave = document.getElementById("btn-save-notulensi");
+        btnSave.disabled = true;
+        btnSave.textContent = "Menyimpan...";
+
+        try {
+          let fileUrl = document.getElementById("notulensi-file-url").value.trim();
+          let fileId = document.getElementById("notulensi-file-id").value.trim();
+          const fileInput = document.getElementById("notulensi-file-input");
+
+          if (fileInput.files && fileInput.files[0]) {
+            document.getElementById("notulensi-file-status").textContent = "Mengunggah lampiran ke Google Drive...";
+            const uploaded = await uploadFileToDrive("Notulensi", fileInput.files[0]);
+            fileUrl = uploaded.download_url || uploaded.view_url;
+            fileId = uploaded.file_id;
+          }
+
+          const existingId = document.getElementById("notulensi-id").value.trim();
+          const row = {
+            id: existingId || SigmaUtils.uid("NTL"),
+            tanggal: document.getElementById("notulensi-tanggal").value,
+            nama_kegiatan: document.getElementById("notulensi-kegiatan").value.trim(),
+            tempat: document.getElementById("notulensi-tempat").value.trim(),
+            ringkasan: document.getElementById("notulensi-ringkasan").value.trim(),
+            isi_catatan: document.getElementById("notulensi-catatan").value.trim(),
+            file_url: fileUrl,
+            file_id: fileId,
+            tampil_portal: document.getElementById("notulensi-tampil-portal").checked
+          };
+
+          await upsertRow("Notulensi", row);
+          closeModal("modal-notulensi");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Notulensi berhasil disimpan.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan notulensi.", "error");
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Notulensi";
+        }
+      });
+
+      function openNotulensiDetailModal(id) {
+        const item = (store.Notulensi || []).find((x) => String(x.id) === String(id));
+        if (!item) return;
+        activeDetailNotulensiId = item.id;
+        SigmaUtils.playSound("click");
+
+        document.getElementById("modal-notulensi-detail-title").textContent =
+          item.nama_kegiatan || "Detail Notulensi";
+
+        const fileLinkHtml = item.file_url
+          ? `<div style="margin-top:12px;"><a href="${SigmaUtils.escapeHTML(item.file_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Unduh Lampiran Drive</a></div>`
+          : "";
+
+        document.getElementById("modal-notulensi-detail-body").innerHTML = `
+          <div class="flat-panel-warm" style="margin-bottom:12px;">
+            <div class="text-xs text-muted">Tanggal: <strong>${SigmaUtils.escapeHTML(formatTanggalIndo(item.tanggal))}</strong></div>
+            <div class="text-xs text-muted" style="margin-top:2px;">Tempat: <strong>${SigmaUtils.escapeHTML(item.tempat || "-")}</strong></div>
+            <div class="text-xs text-muted" style="margin-top:2px;">Ringkasan: ${SigmaUtils.escapeHTML(item.ringkasan || "-")}</div>
+          </div>
+          <div style="white-space:pre-line; font-size:0.94rem; line-height:1.6;">${SigmaUtils.escapeHTML(item.isi_catatan || "")}</div>
+          ${fileLinkHtml}
+        `;
+
+        openModal("modal-notulensi-detail");
+      }
+
+      document.getElementById("btn-close-notulensi-detail").addEventListener("click", () => closeModal("modal-notulensi-detail"));
+      document.getElementById("modal-notulensi-detail").addEventListener("click", (e) => {
+        if (e.target.id === "modal-notulensi-detail") closeModal("modal-notulensi-detail");
+      });
+
+      document.getElementById("btn-notulensi-edit-detail").addEventListener("click", () => {
+        const item = (store.Notulensi || []).find((x) => String(x.id) === String(activeDetailNotulensiId));
+        closeModal("modal-notulensi-detail");
+        if (item) openNotulensiFormModal(item);
+      });
+
+      document.getElementById("btn-notulensi-delete-detail").addEventListener("click", async () => {
+        if (!activeDetailNotulensiId) return;
+        if (!confirm("Hapus notulensi ini secara permanen?")) return;
+        await deleteRow("Notulensi", activeDetailNotulensiId);
+        closeModal("modal-notulensi-detail");
+        SigmaUtils.showToast("Notulensi dihapus.", "info");
+      });
+
+      document.getElementById("btn-notulensi-print-pdf").addEventListener("click", async () => {
+        const item = (store.Notulensi || []).find((x) => String(x.id) === String(activeDetailNotulensiId));
+        if (!item) return;
+
+        const bodyHTML = `
+          <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:11pt;">
+            <tr>
+              <td style="width:140px; font-weight:bold; padding:3px 0;">Nama Kegiatan</td>
+              <td style="padding:3px 0;">: ${SigmaUtils.escapeHTML(item.nama_kegiatan || "-")}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; padding:3px 0;">Hari / Tanggal</td>
+              <td style="padding:3px 0;">: ${SigmaUtils.escapeHTML(formatTanggalIndo(item.tanggal))}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; padding:3px 0;">Tempat</td>
+              <td style="padding:3px 0;">: ${SigmaUtils.escapeHTML(item.tempat || "-")}</td>
+            </tr>
+            <tr>
+              <td style="font-weight:bold; padding:3px 0;">Pokok Bahasan</td>
+              <td style="padding:3px 0;">: ${SigmaUtils.escapeHTML(item.ringkasan || "-")}</td>
+            </tr>
+          </table>
+          <div style="border-top:1px solid #000000; padding-top:10px; white-space:pre-line; text-align:justify;">
+            ${SigmaUtils.escapeHTML(item.isi_catatan || "")}
+          </div>
+        `;
+
+        await DocEngine.printA4PDF(
+          "NOTULENSI KEGIATAN MGMP",
+          bodyHTML,
+          "sekretaris",
+          `Notulensi-${String(item.nama_kegiatan || "MGMP").replace(/\s+/g, "-")}.pdf`
+        );
+      });
+
+      // ======================================================================
+      // 4. TAB 3 — PESAN (PAPAN INFORMASI & KOTAK SARAN MASUK)
+      // ======================================================================
+      document.querySelectorAll("[data-pesan-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activePesanSub = btn.getAttribute("data-pesan-sub");
+
+          document.querySelectorAll("[data-pesan-sub]").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll("#tab-pesan .sub-pane").forEach((p) => p.classList.remove("active"));
+
+          btn.classList.add("active");
+          const pane = document.getElementById(activePesanSub);
+          if (pane) pane.classList.add("active");
+          updateContextualFab();
+        });
+      });
+
+      document.getElementById("btn-top-add-info").addEventListener("click", () => {
+        SigmaUtils.playSound("click");
+        openInfoFormModal(null);
+      });
+
+      function renderPesanTab() {
+        const allInfo = [...(store.Informasi || [])].sort((a, b) =>
+          String(b.created_at || b.tanggal || "").localeCompare(String(a.created_at || a.tanggal || ""))
+        );
+        const allSaran = [...(store.KotakSaran || [])].sort((a, b) =>
+          String(b.tanggal || b.id || "").localeCompare(String(a.tanggal || a.id || ""))
+        );
+
+        const unreadSaranCount = allSaran.filter(
+          (s) => String(s.status || "").trim().toLowerCase() !== "ditindaklanjuti"
+        ).length;
+
+        document.getElementById("btn-sub-info").textContent = `Papan Informasi (${allInfo.length})`;
+        document.getElementById("btn-sub-saran").textContent =
+          unreadSaranCount > 0 ? `Kotak Saran (${unreadSaranCount} Baru)` : `Kotak Saran (${allSaran.length})`;
+
+        // Render Sub-tab 3A: Papan Informasi
+        const keyword = document.getElementById("search-informasi").value.trim().toLowerCase();
+        const filteredInfo = keyword
+          ? allInfo.filter(
+              (i) =>
+                String(i.judul || "").toLowerCase().includes(keyword) ||
+                String(i.ringkasan || "").toLowerCase().includes(keyword) ||
+                String(i.isi_lengkap || "").toLowerCase().includes(keyword)
+            )
+          : allInfo;
+
+        const infoEl = document.getElementById("sek-info-list");
+        if (!filteredInfo.length) {
+          infoEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Belum Ada Informasi</div>
+              <div class="empty-state-desc">Tambahkan pengumuman agar tampil di Portal Sigma guru.</div>
+            </div>
+          `;
+        } else {
+          infoEl.innerHTML = filteredInfo
+            .map((info) => {
+              const isTampil = String(info.status || "").trim().toLowerCase() === "tampil";
+              const sumberTag =
+                String(info.sumber || "").trim().toLowerCase() === "saran"
+                  ? `<span class="badge badge-gold">Dari Saran</span>`
+                  : `<span class="badge badge-navy">Admin</span>`;
+
+              return `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(info.judul || "-")}</div>
+                    <div class="list-item-sub">${SigmaUtils.escapeHTML(info.ringkasan || "")}</div>
+                    <div class="list-item-meta">
+                      <span>${SigmaUtils.escapeHTML(formatTanggalIndo(info.tanggal || info.created_at))}</span>
+                      ${sumberTag}
+                      <span class="badge ${isTampil ? "badge-success" : "badge-muted"}">${isTampil ? "Tampil" : "Arsip"}</span>
+                    </div>
+                    <div class="action-row-inline">
+                      <button type="button" class="btn btn-outline btn-sm" data-edit-info="${SigmaUtils.escapeHTML(info.id)}">Ubah</button>
+                      <button type="button" class="btn btn-danger-outline btn-sm" data-del-info="${SigmaUtils.escapeHTML(info.id)}">Hapus</button>
+                    </div>
+                  </div>
+                  <div class="list-item-actions" style="flex-direction:column; align-items:flex-end; gap:8px;">
+                    <label class="switch" title="Tampilkan / Arsipkan di Portal">
+                      <input type="checkbox" data-toggle-info="${SigmaUtils.escapeHTML(info.id)}" ${isTampil ? "checked" : ""} />
+                      <span class="switch-slider"></span>
+                    </label>
+                    ${
+                      info.gambar_url
+                        ? `<img src="${SigmaUtils.escapeHTML(info.gambar_url)}" alt="Gambar" class="info-thumb-sm" loading="lazy" />`
+                        : ""
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          infoEl.querySelectorAll("[data-toggle-info]").forEach((cb) => {
+            cb.addEventListener("change", async () => {
+              const id = cb.getAttribute("data-toggle-info");
+              const item = allInfo.find((x) => String(x.id) === id);
+              if (!item) return;
+              const nextStatus = cb.checked ? "tampil" : "arsip";
+              await upsertRow("Informasi", { ...item, status: nextStatus });
+              SigmaUtils.showToast(
+                nextStatus === "tampil" ? "Informasi ditampilkan di Portal." : "Informasi diarsipkan.",
+                "info"
+              );
+            });
+          });
+
+          infoEl.querySelectorAll("[data-edit-info]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-edit-info");
+              const item = allInfo.find((x) => String(x.id) === id);
+              if (item) openInfoFormModal(item);
+            });
+          });
+
+          infoEl.querySelectorAll("[data-del-info]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const id = btn.getAttribute("data-del-info");
+              if (!confirm("Hapus informasi ini?")) return;
+              await deleteRow("Informasi", id);
+              SigmaUtils.showToast("Informasi dihapus.", "info");
+            });
+          });
+        }
+
+        // Render Sub-tab 3B: Kotak Saran Masuk
+        const saranEl = document.getElementById("sek-saran-list");
+        if (!allSaran.length) {
+          saranEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Kotak Saran Kosong</div>
+              <div class="empty-state-desc">Masukan dari guru melalui Portal Sigma akan masuk ke sini.</div>
+            </div>
+          `;
+        } else {
+          saranEl.innerHTML = allSaran
+            .map((srn) => {
+              const sudahPub = String(srn.status || "").trim().toLowerCase() === "ditindaklanjuti";
+              return `
+                <div class="list-item">
+                  <div class="list-item-body">
+                    <div class="list-item-title">${SigmaUtils.escapeHTML(srn.nama_guru || "Guru")}</div>
+                    <div class="list-item-sub" style="color:var(--text); margin-top:4px; white-space:pre-line;">"${SigmaUtils.escapeHTML(srn.pesan || "")}"</div>
+                    ${
+                      srn.balasan
+                        ? `<div class="text-xs text-primary" style="margin-top:6px;"><strong>Balasan Pengurus:</strong> ${SigmaUtils.escapeHTML(srn.balasan)}</div>`
+                        : ""
+                    }
+                    <div class="list-item-meta">
+                      <span>${SigmaUtils.escapeHTML(formatTanggalIndo(srn.tanggal))}</span>
+                      <span class="badge ${sudahPub ? "badge-success" : "badge-gold"}">${sudahPub ? "Ditindaklanjuti" : "Saran Baru"}</span>
+                    </div>
+                    <div class="action-row-inline">
+                      ${
+                        !sudahPub
+                          ? `<button type="button" class="btn btn-primary btn-sm" data-publish-saran="${SigmaUtils.escapeHTML(srn.id)}">Publikasikan ke Portal</button>`
+                          : `<button type="button" class="btn btn-outline btn-sm" data-publish-saran="${SigmaUtils.escapeHTML(srn.id)}">Publikasikan Ulang</button>`
+                      }
+                      <button type="button" class="btn btn-danger-outline btn-sm" data-del-saran="${SigmaUtils.escapeHTML(srn.id)}">Hapus</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          saranEl.querySelectorAll("[data-publish-saran]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-publish-saran");
+              const srn = allSaran.find((x) => String(x.id) === id);
+              if (srn) openPublishSaranModal(srn);
+            });
+          });
+
+          saranEl.querySelectorAll("[data-del-saran]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const id = btn.getAttribute("data-del-saran");
+              if (!confirm("Hapus pesan saran ini?")) return;
+              await deleteRow("KotakSaran", id);
+              SigmaUtils.showToast("Saran dihapus.", "info");
+            });
+          });
+        }
+      }
+
+      document.getElementById("search-informasi").addEventListener("input", renderPesanTab);
+
+      // Modal Informasi + Progressive Disclosure Upload Gambar
+      document.getElementById("btn-toggle-info-extra").addEventListener("click", () => {
+        const panel = document.getElementById("info-extra-panel");
+        const isOpen = panel.classList.toggle("open");
+        document.getElementById("btn-toggle-info-extra").textContent = isOpen
+          ? "- Sembunyikan Opsi Tambahan"
+          : "+ Opsi Tambahan";
+      });
+
+      function openInfoFormModal(item = null) {
+        const isEdit = Boolean(item);
+        document.getElementById("modal-info-title").textContent = isEdit
+          ? "Ubah Informasi"
+          : "Tambah Informasi";
+        document.getElementById("info-id").value = isEdit ? item.id : "";
+        document.getElementById("info-sumber").value = isEdit ? item.sumber || "admin" : "admin";
+        document.getElementById("info-mention").value = isEdit ? item.mention_guru || "" : "";
+        document.getElementById("info-balasan").value = isEdit ? item.balasan || "" : "";
+        document.getElementById("info-tanggal").value = isEdit
+          ? String(item.tanggal || SigmaUtils.getTodayYMD()).substring(0, 10)
+          : SigmaUtils.getTodayYMD();
+        document.getElementById("info-judul").value = isEdit ? item.judul || "" : "";
+        document.getElementById("info-ringkasan").value = isEdit ? item.ringkasan || "" : "";
+        document.getElementById("info-isi").value = isEdit ? item.isi_lengkap || "" : "";
+        document.getElementById("info-status-tampil").checked = isEdit
+          ? String(item.status || "").toLowerCase() === "tampil"
+          : true;
+        document.getElementById("info-gambar-url").value = isEdit ? item.gambar_url || "" : "";
+        document.getElementById("info-gambar-id").value = isEdit ? item.gambar_id || "" : "";
+        document.getElementById("info-gambar-input").value = "";
+        document.getElementById("info-gambar-status").textContent =
+          isEdit && item.gambar_url ? "Gambar tersimpan di Google Drive." : "";
+
+        document.getElementById("info-extra-panel").classList.remove("open");
+        document.getElementById("btn-toggle-info-extra").textContent = "+ Opsi Tambahan";
+
+        openModal("modal-info");
+      }
+
+      document.getElementById("btn-close-modal-info").addEventListener("click", () => closeModal("modal-info"));
+      document.getElementById("btn-cancel-info").addEventListener("click", () => closeModal("modal-info"));
+      document.getElementById("modal-info").addEventListener("click", (e) => {
+        if (e.target.id === "modal-info") closeModal("modal-info");
+      });
+
+      document.getElementById("form-info").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btnSave = document.getElementById("btn-save-info");
+        btnSave.disabled = true;
+        btnSave.textContent = "Menyimpan...";
+
+        try {
+          let gambarUrl = document.getElementById("info-gambar-url").value.trim();
+          let gambarId = document.getElementById("info-gambar-id").value.trim();
+          const fileInput = document.getElementById("info-gambar-input");
+
+          if (fileInput.files && fileInput.files[0]) {
+            document.getElementById("info-gambar-status").textContent = "Mengunggah gambar ke Google Drive...";
+            const uploaded = await uploadFileToDrive("Pustaka_Dokumen", fileInput.files[0]);
+            gambarUrl = uploaded.preview_url || uploaded.view_url;
+            gambarId = uploaded.file_id;
+          }
+
+          const existingId = document.getElementById("info-id").value.trim();
+          const row = {
+            id: existingId || SigmaUtils.uid("INF"),
+            tanggal: document.getElementById("info-tanggal").value,
+            judul: document.getElementById("info-judul").value.trim(),
+            ringkasan: document.getElementById("info-ringkasan").value.trim(),
+            isi_lengkap: document.getElementById("info-isi").value.trim(),
+            gambar_url: gambarUrl,
+            gambar_id: gambarId,
+            status: document.getElementById("info-status-tampil").checked ? "tampil" : "arsip",
+            sumber: document.getElementById("info-sumber").value || "admin",
+            mention_guru: document.getElementById("info-mention").value || "",
+            balasan: document.getElementById("info-balasan").value || ""
+          };
+
+          await upsertRow("Informasi", row);
+          closeModal("modal-info");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Informasi berhasil disimpan.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan informasi.", "error");
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Informasi";
+        }
+      });
+
+      // Modal Publikasikan Kotak Saran ke Portal dengan Mention @[Nama Guru]
+      function openPublishSaranModal(srn) {
+        SigmaUtils.playSound("click");
+        document.getElementById("publish-saran-id").value = srn.id;
+        document.getElementById("publish-saran-preview").innerHTML = `
+          <div class="text-xs fw-bold text-primary">Saran dari @${SigmaUtils.escapeHTML(srn.nama_guru || "Guru")} (${SigmaUtils.escapeHTML(formatTanggalIndo(srn.tanggal))})</div>
+          <div style="margin-top:4px; white-space:pre-line;">"${SigmaUtils.escapeHTML(srn.pesan || "")}"</div>
+        `;
+        document.getElementById("publish-saran-judul").value = `Tanggapan Saran @${srn.nama_guru || "Guru"}`;
+        document.getElementById("publish-saran-balasan").value = srn.balasan || "";
+        openModal("modal-publish-saran");
+      }
+
+      document.getElementById("btn-close-publish-saran").addEventListener("click", () => closeModal("modal-publish-saran"));
+      document.getElementById("btn-cancel-publish-saran").addEventListener("click", () => closeModal("modal-publish-saran"));
+      document.getElementById("modal-publish-saran").addEventListener("click", (e) => {
+        if (e.target.id === "modal-publish-saran") closeModal("modal-publish-saran");
+      });
+
+      document.getElementById("form-publish-saran").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const saranId = document.getElementById("publish-saran-id").value.trim();
+        const judul = document.getElementById("publish-saran-judul").value.trim();
+        const balasan = document.getElementById("publish-saran-balasan").value.trim();
+
+        const saranObj = (store.KotakSaran || []).find((x) => String(x.id) === saranId);
+        if (!saranObj) return;
+
+        const btnConfirm = document.getElementById("btn-confirm-publish-saran");
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "Mempublikasikan...";
+
+        try {
+          const mentionStr = `@${saranObj.nama_guru || "Guru"}`;
+          const infoId = saranObj.dipublikasi_info_id || SigmaUtils.uid("INF");
+          const isiLengkap = `Aspirasi dari ${mentionStr}:\n"${saranObj.pesan}"\n\nTanggapan Pengurus MGMP:\n${balasan}`;
+          const ringkasan = `Tanggapan untuk ${mentionStr}: ${balasan.length > 90 ? balasan.substring(0, 90) + "..." : balasan}`;
+
+          // 1. Buat entri baru di sheet Informasi berstatus "tampil"
+          await upsertRow("Informasi", {
+            id: infoId,
+            tanggal: SigmaUtils.getTodayYMD(),
+            judul: judul,
+            ringkasan: ringkasan,
+            isi_lengkap: isiLengkap,
+            gambar_url: "",
+            gambar_id: "",
+            status: "tampil",
+            sumber: "saran",
+            mention_guru: mentionStr,
+            balasan: balasan
+          });
+
+          // 2. Tandai KotakSaran sebagai sudah ditindaklanjuti
+          await upsertRow("KotakSaran", {
+            ...saranObj,
+            status: "ditindaklanjuti",
+            balasan: balasan,
+            dipublikasi_info_id: infoId
+          });
+
+          closeModal("modal-publish-saran");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast(`Saran ${mentionStr} berhasil dipublikasikan ke Portal.`, "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal mempublikasikan saran.", "error");
+        } finally {
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = "Publikasikan ke Portal";
+        }
+      });
+
+      // ======================================================================
+      // 5. TAB 4 — MASTER DATA GURU (CRUD)
+      // ======================================================================
+      function renderGuruTab() {
+        const allGuru = [...(store.DataGuru || [])].sort((a, b) =>
+          String(a.nama || "").localeCompare(String(b.nama || ""))
+        );
+        const keyword = document.getElementById("search-guru").value.trim().toLowerCase();
+
+        const totalL = allGuru.filter((g) => String(g.jk || "").toUpperCase() === "L").length;
+        const totalP = allGuru.filter((g) => String(g.jk || "").toUpperCase() === "P").length;
+
+        document.getElementById("guru-count-badge").textContent = `${allGuru.length} Guru`;
+        document.getElementById("guru-stats-strip").innerHTML = `
+          <div class="stat-box">
+            <div class="stat-label">Total Anggota</div>
+            <div class="stat-value">${allGuru.length}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Laki-laki / Perempuan</div>
+            <div class="stat-value">${totalL} L / ${totalP} P</div>
+          </div>
+        `;
+
+        const filtered = allGuru.filter((g) => {
+          const jab = String(g.jabatan || "Anggota").trim();
+          if (activeGuruFilter === "pengurus" && jab === "Anggota") return false;
+          if (activeGuruFilter === "Anggota" && jab !== "Anggota") return false;
+          if (!keyword) return true;
+          return (
+            String(g.nama || "").toLowerCase().includes(keyword) ||
+            String(g.nip || "").toLowerCase().includes(keyword) ||
+            String(g.sekolah || "").toLowerCase().includes(keyword) ||
+            jab.toLowerCase().includes(keyword)
+          );
+        });
+
+        const listEl = document.getElementById("guru-list");
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-title">Data Guru Tidak Ditemukan</div>
+              <div class="empty-state-desc">Tambahkan anggota melalui tombol + Tambah Guru.</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((g) => {
+            const jkLabel = String(g.jk || "").toUpperCase() === "P" ? "P" : "L";
+            const isInti = String(g.jabatan || "Anggota") !== "Anggota";
+            return `
+              <div class="list-item">
+                <div class="list-item-body">
+                  <div class="list-item-title">${SigmaUtils.escapeHTML(g.nama || "-")}</div>
+                  <div class="list-item-sub">${SigmaUtils.escapeHTML(g.sekolah || "-")}</div>
+                  <div class="list-item-meta">
+                    <span class="badge ${isInti ? "badge-gold" : "badge-navy"}">${SigmaUtils.escapeHTML(g.jabatan || "Anggota")}</span>
+                    <span class="badge badge-muted">${jkLabel}</span>
+                    ${g.nip ? `<span>NIP. ${SigmaUtils.escapeHTML(g.nip)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="list-item-actions">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-guru="${SigmaUtils.escapeHTML(g.id)}">Ubah</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" data-del-guru="${SigmaUtils.escapeHTML(g.id)}">Hapus</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        listEl.querySelectorAll("[data-edit-guru]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-edit-guru");
+            const item = allGuru.find((x) => String(x.id) === id);
+            if (item) openGuruFormModal(item);
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-guru]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del-guru");
+            const item = allGuru.find((x) => String(x.id) === id);
+            if (!confirm(`Hapus data guru "${item ? item.nama : id}"?`)) return;
+            await deleteRow("DataGuru", id);
+            populateLoginPengurusDropdown();
+            SigmaUtils.showToast("Data guru dihapus.", "info");
+          });
+        });
+      }
+
+      document.getElementById("search-guru").addEventListener("input", renderGuruTab);
+
+      document.querySelectorAll("[data-guru-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          document.querySelectorAll("[data-guru-filter]").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeGuruFilter = chip.getAttribute("data-guru-filter");
+          renderGuruTab();
+        });
+      });
+
+      function openGuruFormModal(item = null) {
+        const isEdit = Boolean(item);
+        document.getElementById("modal-guru-title").textContent = isEdit
+          ? "Ubah Data Guru"
+          : "Tambah Data Guru";
+        document.getElementById("guru-id").value = isEdit ? item.id : "";
+        document.getElementById("guru-nama").value = isEdit ? item.nama || "" : "";
+        document.getElementById("guru-jk").value = isEdit ? (item.jk || "L") : "L";
+        document.getElementById("guru-nip").value = isEdit ? item.nip || "" : "";
+        document.getElementById("guru-sekolah").value = isEdit ? item.sekolah || "" : "";
+        document.getElementById("guru-jabatan").value = isEdit ? (item.jabatan || "Anggota") : "Anggota";
+        openModal("modal-guru");
+      }
+
+      document.getElementById("btn-close-modal-guru").addEventListener("click", () => closeModal("modal-guru"));
+      document.getElementById("btn-cancel-guru").addEventListener("click", () => closeModal("modal-guru"));
+      document.getElementById("modal-guru").addEventListener("click", (e) => {
+        if (e.target.id === "modal-guru") closeModal("modal-guru");
+      });
+
+      document.getElementById("form-guru").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btnSave = document.getElementById("btn-save-guru");
+        btnSave.disabled = true;
+        btnSave.textContent = "Menyimpan...";
+
+        try {
+          const existingId = document.getElementById("guru-id").value.trim();
+          const row = {
+            id: existingId || SigmaUtils.uid("GRU"),
+            nama: document.getElementById("guru-nama").value.trim(),
+            jk: document.getElementById("guru-jk").value,
+            nip: document.getElementById("guru-nip").value.trim(),
+            sekolah: document.getElementById("guru-sekolah").value.trim(),
+            jabatan: document.getElementById("guru-jabatan").value
+          };
+
+          await upsertRow("DataGuru", row);
+          populateLoginPengurusDropdown();
+          closeModal("modal-guru");
+          SigmaUtils.playSound("success");
+          SigmaUtils.showToast("Data guru berhasil disimpan.", "success");
+        } catch (err) {
+          SigmaUtils.playSound("error");
+          SigmaUtils.showToast(err.message || "Gagal menyimpan data guru.", "error");
+        } finally {
+          btnSave.disabled = false;
+          btnSave.textContent = "Simpan Guru";
+        }
+      });
+
+      // ======================================================================
+      // 6. SINKRONISASI DELTA & BRIDGE UNTUK TAHAP 5B
+      // ======================================================================
+      function renderAllTabs() {
+        renderNotulensiTab();
+        renderPesanTab();
+        renderGuruTab();
+        if (registeredModules.surat && typeof registeredModules.surat.render === "function") {
+          registeredModules.surat.render();
+        }
+        if (registeredModules.dokumen && typeof registeredModules.dokumen.render === "function") {
+          registeredModules.dokumen.render();
+        }
+      }
+
+      async function syncData(force = false) {
+        const fetched = await SigmaSync.pullSheets(SEKRETARIS_SHEETS, force);
+        SEKRETARIS_SHEETS.forEach((s) => {
+          if (Array.isArray(fetched[s])) {
+            store[s] = fetched[s];
+          }
+        });
+        populateLoginPengurusDropdown();
+        if (getActiveSekSession()) {
+          renderAllTabs();
+        }
+      }
+
+      window.addEventListener("sigma:data-updated", (e) => {
+        if (e.detail && e.detail.data) {
+          SEKRETARIS_SHEETS.forEach((s) => {
+            if (Array.isArray(e.detail.data[s])) {
+              store[s] = e.detail.data[s];
+            }
+          });
+          populateLoginPengurusDropdown();
+          if (getActiveSekSession()) {
+            renderAllTabs();
+          }
+        }
+      });
+
+      // Expose Bridge Resmi untuk js/sekretaris-surat.js dan js/sekretaris-dokumen.js
+      window.SekretarisApp = {
+        getStore: () => store,
+        getSettingsMap,
+        getSession: getActiveSekSession,
+        syncData,
+        upsertRow,
+        deleteRow,
+        uploadFileToDrive,
+        formatTanggalIndo,
+        isTruthyFlag,
+        openModal,
+        closeModal,
+        registerModule(name, handlers) {
+          registeredModules[name] = handlers || {};
+          if (getActiveSekSession() && handlers && typeof handlers.render === "function") {
+            handlers.render();
+          }
+        }
+      };
+
+      SigmaUtils.initPullToRefresh(() => syncData(true));
+
+      if (getActiveSekSession()) {
+        showAppView();
+      } else {
+        showLoginView();
+      }
+
+      syncData(false);
+    })();
+  </script>
+
+  <!-- Modul Eksternal Tahap 5B (Surat & Dokumen/Generator Laporan) -->
+  <script src="./js/sekretaris-surat.js"></script>
+  <script src="./js/sekretaris-dokumen.js"></script>
+</body>
+</html>
