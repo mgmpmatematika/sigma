@@ -7,17 +7,17 @@
  *    Semua, Perangkat Ajar, Bank Soal, Keuangan, Kesekretariatan,
  *    Kehadiran, Program Kerja, LPJ, Lainnya
  *  - Switch ON/OFF tampil di Portal Sigma untuk setiap dokumen (Optimistic UI)
- *  - Tombol Aksi kontekstual:
- *    * Dokumen upload/link -> Unduh sesuai format file asli
- *    * Surat / Notulensi / Rekap Keuangan / Rekap Kehadiran -> Cetak/Unduh
- *      .pdf A4 atau .docx via DocEngine
- *  - Modal Upload Dokumen Eksternal (Program Kerja, LPJ, Lainnya, dll.) via
- *    Google Drive (<= 4 MB) atau input Link eksternal
- *  - Generator Cepat Program Kerja, LPJ Kegiatan, dan Ekspor Data Guru
+ *  - Aksi kontekstual: Unduh / Buka Link / Ubah (DokumenUmum) / Hapus, serta
+ *    Cetak PDF A4 & Unduh DOCX via DocEngine
+ *  - Modal Upload/Edit Dokumen Eksternal via Google Drive (<= 4 MB) atau Link
+ *  - Generator Cepat Program Kerja, LPJ Kegiatan (Keuangan + Kehadiran bila ada),
+ *    dan Ekspor Data Guru (PDF, DOCX, XLSX/CSV aman NIP)
  * ============================================================================
  */
 (function () {
   "use strict";
+
+  const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (aman untuk overhead Base64 ke GAS)
 
   const CATEGORIES = [
     "Semua",
@@ -31,18 +31,80 @@
     "Lainnya"
   ];
 
+  const SAFE_HTML_TAGS = new Set([
+    "P", "BR", "DIV", "SPAN", "STRONG", "B", "EM", "I", "U",
+    "UL", "OL", "LI", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+    "H3", "H4", "BLOCKQUOTE"
+  ]);
+
+  const DROP_TAGS = new Set([
+    "SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "LINK", "META"
+  ]);
+
   let activeCategory = "Semua";
   let currentGeneratorMode = ""; // "proker" | "lpj" | "anggota"
 
   // ==========================================================================
-  // HELPER FORMAT & KONSTRUKSI LAPORAN RESMI
+  // HELPER KEAMANAN, URL & FORMAT HTML
   // ==========================================================================
+  function isSafeHttpUrl(url) {
+    const clean = String(url || "").trim();
+    return /^https?:\/\//i.test(clean);
+  }
+
+  function sanitizeNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return document.createTextNode(node.nodeValue || "");
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return document.createDocumentFragment();
+    }
+
+    const tag = node.tagName.toUpperCase();
+    if (DROP_TAGS.has(tag)) {
+      return document.createDocumentFragment();
+    }
+
+    if (!SAFE_HTML_TAGS.has(tag)) {
+      const frag = document.createDocumentFragment();
+      node.childNodes.forEach((child) => frag.appendChild(sanitizeNode(child)));
+      return frag;
+    }
+
+    const cleanEl = document.createElement(tag.toLowerCase());
+    if (tag === "TD" || tag === "TH") {
+      const colspan = node.getAttribute("colspan");
+      const rowspan = node.getAttribute("rowspan");
+      if (colspan && /^\d+$/.test(colspan)) cleanEl.setAttribute("colspan", colspan);
+      if (rowspan && /^\d+$/.test(rowspan)) cleanEl.setAttribute("rowspan", rowspan);
+    }
+
+    node.childNodes.forEach((child) => cleanEl.appendChild(sanitizeNode(child)));
+    return cleanEl;
+  }
+
+  function formatIsiToSafeHTML(rawContent) {
+    const text = String(rawContent || "").trim();
+    if (!text) return `<p><em>(Berkas surat terlampir pada arsip digital)</em></p>`;
+
+    const looksLikeHTML = /<[a-z][\s\S]*>/i.test(text);
+    if (!looksLikeHTML) {
+      return `<div style="white-space:pre-line; text-align:justify; line-height:1.6;">${SigmaUtils.escapeHTML(text)}</div>`;
+    }
+
+    const parsed = new DOMParser().parseFromString(text, "text/html");
+    const wrapper = document.createElement("div");
+    parsed.body.childNodes.forEach((child) => wrapper.appendChild(sanitizeNode(child)));
+    return `<div style="line-height:1.6; text-align:justify;">${wrapper.innerHTML}</div>`;
+  }
+
   function getDriveDownloadUrl(fileId, fileUrl) {
     const cleanId = String(fileId || "").trim();
     if (cleanId) {
       return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(cleanId)}`;
     }
     const cleanUrl = String(fileUrl || "").trim();
+    if (!isSafeHttpUrl(cleanUrl)) return "";
     const m = /\/d\/([a-zA-Z0-9_-]+)/.exec(cleanUrl) || /[?&]id=([a-zA-Z0-9_-]+)/.exec(cleanUrl);
     if (m && m[1]) {
       return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(m[1])}`;
@@ -50,6 +112,41 @@
     return cleanUrl;
   }
 
+  function safeFilename(name, fallback = "Dokumen-MGMP") {
+    const cleaned = String(name || "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+    return cleaned || fallback;
+  }
+
+  function hasDocEngineMethod(methodName) {
+    return typeof window.DocEngine !== "undefined" && typeof window.DocEngine[methodName] === "function";
+  }
+
+  function setFileStatus(message, tone = "muted") {
+    const statusEl = document.getElementById("dokumen-file-status");
+    if (!statusEl) return;
+    statusEl.className = `text-xs text-${tone}`;
+    statusEl.textContent = message;
+  }
+
+  // Helper baca field Surat agar selaras dengan sekretaris-surat.js
+  function getSuratNomor(s) {
+    return String(s?.nomor_surat || s?.nomor || "").trim();
+  }
+
+  function getSuratTujuan(s) {
+    return String(s?.tujuan_pengirim || s?.tujuan || "").trim();
+  }
+
+  function getSuratIsi(s) {
+    return String(s?.isi_html || s?.isi_surat || s?.isi || "").trim();
+  }
+
+  // ==========================================================================
+  // HELPER KONSTRUKSI LAPORAN RESMI
+  // ==========================================================================
   function buildKeuanganReportHTML(bulanYM = "") {
     const app = window.SekretarisApp;
     const store = app.getStore();
@@ -68,7 +165,8 @@
     const rowsHTML = allTrx.length
       ? allTrx
           .map((t, idx) => {
-            const nom = Number(t.nominal || 0);
+            const parsedNom = Number(t.nominal || 0);
+            const nom = Number.isFinite(parsedNom) ? parsedNom : 0;
             const isMasuk = String(t.tipe || "").toLowerCase() === "masuk";
             if (isMasuk) totalMasuk += nom;
             else totalKeluar += nom;
@@ -123,15 +221,16 @@
     const app = window.SekretarisApp;
     const store = app.getStore();
     const settings = app.getSettingsMap();
+    const targetName = String(namaKegiatan || "").trim();
     const rows = (store.Presensi || []).filter(
-      (r) => String(r.kegiatan || "").trim() === String(namaKegiatan || "").trim()
+      (r) => String(r.kegiatan || "").trim() === targetName
     );
 
     const grouped = {};
     rows.forEach((r) => {
       const gId = String(r.guru_id || "").trim();
       const guruObj = (store.DataGuru || []).find((g) => String(g.id).trim() === gId);
-      const key = gId || r.nama_guru;
+      const key = gId || String(r.nama_guru || "").trim() || String(r.id || SigmaUtils.uid("ROW"));
       if (!grouped[key]) {
         grouped[key] = {
           nama: r.nama_guru || (guruObj ? guruObj.nama : "-"),
@@ -156,7 +255,7 @@
           : "-";
         if (String(r.jenis_hadir || "") === "Datang") grouped[key].datang = jamStr;
         if (String(r.jenis_hadir || "") === "Pulang") grouped[key].pulang = jamStr;
-      } else {
+      } else if (st) {
         grouped[key].status = st;
         grouped[key].keterangan = r.keterangan || "-";
       }
@@ -187,7 +286,7 @@
 
     return `
       <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:11pt;">
-        <tr><td style="width:130px; font-weight:bold;">Nama Kegiatan</td><td>: ${SigmaUtils.escapeHTML(namaKegiatan)}</td></tr>
+        <tr><td style="width:130px; font-weight:bold;">Nama Kegiatan</td><td>: ${SigmaUtils.escapeHTML(targetName || "-")}</td></tr>
         <tr><td style="font-weight:bold;">Tempat</td><td>: ${SigmaUtils.escapeHTML(settings.lokasi_nama || "MGMP Matematika Rayon 2")}</td></tr>
         <tr><td style="font-weight:bold;">Rekapitulasi</td><td>: Hadir: ${hadirCnt} &nbsp;|&nbsp; Izin: ${izinCnt} &nbsp;|&nbsp; Sakit: ${sakitCnt}</td></tr>
       </table>
@@ -210,20 +309,25 @@
 
   function buildSuratFormalHTML(s) {
     const app = window.SekretarisApp;
+    const settings = app.getSettingsMap();
+    const kota = String(settings.kota_surat || "Pandeglang").trim();
     const tglIndo = app.formatTanggalIndo(s.tanggal);
     const isMasuk = String(s.jenis || "").toLowerCase() === "masuk";
+    const nomor = getSuratNomor(s) || "-";
+    const tujuan = getSuratTujuan(s) || "-";
+
     return `
       <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:11pt;">
         <tr>
-          <td style="width:95px;">Nomor</td><td>:</td>
-          <td><strong>${SigmaUtils.escapeHTML(s.nomor_surat || "-")}</strong></td>
-          <td style="text-align:right;">Pandeglang, ${SigmaUtils.escapeHTML(tglIndo)}</td>
+          <td style="width:95px;">Nomor</td><td style="width:12px;">:</td>
+          <td><strong>${SigmaUtils.escapeHTML(nomor)}</strong></td>
+          <td style="text-align:right;">${SigmaUtils.escapeHTML(kota)}, ${SigmaUtils.escapeHTML(tglIndo)}</td>
         </tr>
         <tr><td>Perihal</td><td>:</td><td colspan="2"><strong>${SigmaUtils.escapeHTML(s.perihal || "-")}</strong></td></tr>
-        <tr><td>${isMasuk ? "Pengirim" : "Kepada"}</td><td>:</td><td colspan="2">${SigmaUtils.escapeHTML(s.tujuan || "-")}</td></tr>
+        <tr><td>${isMasuk ? "Pengirim" : "Kepada"}</td><td>:</td><td colspan="2">${SigmaUtils.escapeHTML(tujuan)}</td></tr>
       </table>
-      <div style="margin-top:10px; line-height:1.6;">
-        ${s.isi_html || "<p><em>(Berkas surat terlampir pada arsip digital)</em></p>"}
+      <div style="margin-top:10px;">
+        ${formatIsiToSafeHTML(getSuratIsi(s))}
       </div>
     `;
   }
@@ -257,9 +361,10 @@
       const katRaw = String(doc.kategori || "Lainnya").trim();
       const category = CATEGORIES.includes(katRaw) ? katRaw : "Lainnya";
       const isLink = app.isTruthyFlag(doc.is_link);
+      const rawUrl = String(doc.file_url || "").trim();
       const downloadUrl = isLink
-        ? String(doc.file_url || "").trim()
-        : getDriveDownloadUrl(doc.file_id, doc.file_url);
+        ? (isSafeHttpUrl(rawUrl) ? rawUrl : "")
+        : getDriveDownloadUrl(doc.file_id, rawUrl);
 
       unified.push({
         uid: `DOCUMUM_${doc.id}`,
@@ -274,6 +379,7 @@
         downloadUrl,
         isLink,
         canDocEngine: false,
+        canEdit: true,
         canDelete: true,
         raw: doc
       });
@@ -283,6 +389,8 @@
     (store.Surat || []).forEach((srt) => {
       const isMasuk = String(srt.jenis || "").toLowerCase() === "masuk";
       const downloadUrl = getDriveDownloadUrl(srt.file_id, srt.file_url);
+      const nomor = getSuratNomor(srt) || "-";
+      const tujuan = getSuratTujuan(srt);
 
       unified.push({
         uid: `SURAT_${srt.id}`,
@@ -290,14 +398,15 @@
         sourceId: srt.id,
         category: "Kesekretariatan",
         subBadge: isMasuk ? "Surat Masuk" : "Surat Keluar",
-        title: `${srt.perihal || "Surat"} (${srt.nomor_surat || "-"})`,
-        subtitle: srt.tujuan ? `${isMasuk ? "Pengirim" : "Tujuan"}: ${srt.tujuan}` : "",
+        title: `${srt.perihal || "Surat"} (${nomor})`,
+        subtitle: tujuan ? `${isMasuk ? "Pengirim" : "Tujuan"}: ${tujuan}` : "",
         date: srt.tanggal || srt.created_at || "",
         tampilPortal: app.isTruthyFlag(srt.tampil_portal),
         downloadUrl,
         isLink: false,
         canDocEngine: true,
         docEngineKind: "surat",
+        canEdit: false,
         canDelete: false,
         raw: srt
       });
@@ -321,6 +430,7 @@
         isLink: false,
         canDocEngine: true,
         docEngineKind: "notulensi",
+        canEdit: false,
         canDelete: false,
         raw: ntl
       });
@@ -343,10 +453,10 @@
       canDocEngine: true,
       docEngineKind: "keuangan",
       bulanYM: "",
+      canEdit: false,
       canDelete: false
     });
 
-    // Rekap Keuangan per Bulan yang memiliki transaksi
     const bulanSet = new Set();
     allKeu.forEach((t) => {
       const ym = String(t.tanggal_iso || t.created_at || "").substring(0, 7);
@@ -370,6 +480,7 @@
           canDocEngine: true,
           docEngineKind: "keuangan",
           bulanYM: ym,
+          canEdit: false,
           canDelete: false
         });
       });
@@ -409,6 +520,7 @@
         canDocEngine: true,
         docEngineKind: "kehadiran",
         kegiatanName: kObj.kegiatan,
+        canEdit: false,
         canDelete: false
       });
     });
@@ -423,24 +535,33 @@
     const chipBar = document.getElementById("dokumen-filter-chips");
     if (!chipBar) return;
 
-    chipBar.innerHTML = CATEGORIES.map(
-      (cat) => `
-        <button
-          type="button"
-          class="chip ${cat === activeCategory ? "active" : ""}"
-          data-dok-filter="${SigmaUtils.escapeHTML(cat)}"
-        >
-          ${SigmaUtils.escapeHTML(cat)}
-        </button>
-      `
-    ).join("");
+    if (chipBar.dataset.initialized !== "true") {
+      chipBar.innerHTML = CATEGORIES.map(
+        (cat) => `
+          <button
+            type="button"
+            class="chip ${cat === activeCategory ? "active" : ""}"
+            data-dok-filter="${SigmaUtils.escapeHTML(cat)}"
+          >
+            ${SigmaUtils.escapeHTML(cat)}
+          </button>
+        `
+      ).join("");
+
+      chipBar.querySelectorAll("[data-dok-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          SigmaUtils.playSound("click");
+          activeCategory = chip.getAttribute("data-dok-filter") || "Semua";
+          renderDokumenTab();
+        });
+      });
+
+      chipBar.dataset.initialized = "true";
+      return;
+    }
 
     chipBar.querySelectorAll("[data-dok-filter]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        SigmaUtils.playSound("click");
-        activeCategory = chip.getAttribute("data-dok-filter");
-        renderDokumenTab();
-      });
+      chip.classList.toggle("active", chip.getAttribute("data-dok-filter") === activeCategory);
     });
   }
 
@@ -487,9 +608,9 @@
           : `<span class="badge badge-muted">Diarsipkan</span>`;
 
         let actionButtonsHTML = "";
-        if (item.downloadUrl) {
+        if (item.downloadUrl && isSafeHttpUrl(item.downloadUrl)) {
           actionButtonsHTML += `
-            <a href="${SigmaUtils.escapeHTML(item.downloadUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+            <a href="${SigmaUtils.escapeHTML(item.downloadUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
               ${item.isLink ? "Buka Link" : "Unduh"}
             </a>
           `;
@@ -498,6 +619,11 @@
           actionButtonsHTML += `
             <button type="button" class="btn btn-outline btn-sm" data-doc-pdf="${idx}">PDF A4</button>
             <button type="button" class="btn btn-outline btn-sm" data-doc-docx="${idx}">DOCX</button>
+          `;
+        }
+        if (item.canEdit) {
+          actionButtonsHTML += `
+            <button type="button" class="btn btn-outline btn-sm" data-doc-edit="${idx}">Ubah</button>
           `;
         }
         if (item.canDelete) {
@@ -532,7 +658,7 @@
       })
       .join("");
 
-    // Event Switch ON/OFF Portal Sigma (Optimistic UI + Sync ke Sheet Terkait)
+    // Switch ON/OFF Portal Sigma (Optimistic UI + Sync ke Sheet Terkait)
     listEl.querySelectorAll("[data-doc-toggle]").forEach((cb) => {
       cb.addEventListener("change", async () => {
         const idx = Number(cb.getAttribute("data-doc-toggle"));
@@ -555,7 +681,8 @@
               (p) => String(p.key).trim() === item.settingKey
             );
             await app.upsertRow("Pengaturan", {
-              id: existingSetting ? existingSetting.id : SigmaUtils.uid("SET"),
+              ...(existingSetting || {}),
+              id: existingSetting?.id || SigmaUtils.uid("SET"),
               key: item.settingKey,
               value: nextVal ? "true" : "false",
               keterangan: `Visibilitas Portal untuk ${item.title}`
@@ -573,7 +700,7 @@
       });
     });
 
-    // Event Cetak / Unduh PDF A4 via DocEngine
+    // Cetak / Unduh PDF A4 via DocEngine
     listEl.querySelectorAll("[data-doc-pdf]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const item = filtered[Number(btn.getAttribute("data-doc-pdf"))];
@@ -582,7 +709,7 @@
       });
     });
 
-    // Event Unduh DOCX via DocEngine
+    // Unduh DOCX via DocEngine
     listEl.querySelectorAll("[data-doc-docx]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const item = filtered[Number(btn.getAttribute("data-doc-docx"))];
@@ -591,14 +718,27 @@
       });
     });
 
-    // Event Hapus DokumenUmum
+    // Ubah DokumenUmum
+    listEl.querySelectorAll("[data-doc-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = filtered[Number(btn.getAttribute("data-doc-edit"))];
+        if (!item || !item.canEdit) return;
+        openDokumenFormModal(item.raw);
+      });
+    });
+
+    // Hapus DokumenUmum
     listEl.querySelectorAll("[data-doc-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const item = filtered[Number(btn.getAttribute("data-doc-del"))];
         if (!item || !item.canDelete) return;
         if (!confirm(`Hapus dokumen "${item.title}"?`)) return;
-        await app.deleteRow("DokumenUmum", item.sourceId);
-        SigmaUtils.showToast("Dokumen dihapus.", "info");
+        try {
+          await app.deleteRow("DokumenUmum", item.sourceId);
+          SigmaUtils.showToast("Dokumen dihapus.", "info");
+        } catch (err) {
+          SigmaUtils.showToast(err.message || "Gagal menghapus dokumen.", "error");
+        }
       });
     });
   }
@@ -607,16 +747,16 @@
     let title = item.title;
     let bodyHTML = "";
     let signRole = "sekretaris";
-    let safeFile = item.title.replace(/[^a-zA-Z0-9_-]+/g, "-");
+    let safeFile = safeFilename(item.title);
 
     if (item.docEngineKind === "surat") {
       title = item.raw.perihal || "SURAT RESMI MGMP";
       bodyHTML = buildSuratFormalHTML(item.raw);
-      safeFile = `Surat-${String(item.raw.nomor_surat || "MGMP").replace(/[\/\\]+/g, "-")}`;
+      safeFile = `Surat-${safeFilename(getSuratNomor(item.raw) || "MGMP")}`;
     } else if (item.docEngineKind === "notulensi") {
       title = "NOTULENSI KEGIATAN MGMP";
       bodyHTML = buildNotulensiFormalHTML(item.raw);
-      safeFile = `Notulensi-${String(item.raw.nama_kegiatan || "MGMP").replace(/\s+/g, "-")}`;
+      safeFile = `Notulensi-${safeFilename(item.raw.nama_kegiatan || "MGMP")}`;
     } else if (item.docEngineKind === "keuangan") {
       title = item.title.toUpperCase();
       bodyHTML = buildKeuanganReportHTML(item.bulanYM || "");
@@ -626,36 +766,70 @@
       title = "DAFTAR HADIR & REKAP KEGIATAN MGMP";
       bodyHTML = buildKehadiranKegiatanHTML(item.kegiatanName);
       signRole = "sekretaris";
-      safeFile = `Rekap-Kehadiran-${String(item.kegiatanName || "MGMP").replace(/\s+/g, "-")}`;
+      safeFile = `Rekap-Kehadiran-${safeFilename(item.kegiatanName || "MGMP")}`;
     }
 
     if (format === "pdf") {
-      await DocEngine.printA4PDF(title, bodyHTML, signRole, `${safeFile}.pdf`);
+      if (!hasDocEngineMethod("printA4PDF")) {
+        SigmaUtils.showToast("Modul DocEngine.printA4PDF belum tersedia.", "error");
+        return;
+      }
+      await window.DocEngine.printA4PDF(title, bodyHTML, signRole, `${safeFile}.pdf`);
     } else {
-      await DocEngine.downloadDOCX(title, bodyHTML, signRole, `${safeFile}.docx`);
+      if (!hasDocEngineMethod("downloadDOCX")) {
+        SigmaUtils.showToast("Modul DocEngine.downloadDOCX belum tersedia.", "error");
+        return;
+      }
+      await window.DocEngine.downloadDOCX(title, bodyHTML, signRole, `${safeFile}.docx`);
     }
   }
 
   // ==========================================================================
-  // MODAL UPLOAD / LINK DOKUMEN EKSTERNAL (MAKS 4 MB)
+  // MODAL TAMBAH / UBAH DOKUMEN EKSTERNAL (DRIVE <= 4 MB ATAU LINK)
   // ==========================================================================
-  function openDokumenUploadModal() {
+  function openDokumenFormModal(doc = null) {
     const app = window.SekretarisApp;
     if (!app) return;
 
-    document.getElementById("modal-dokumen-title").textContent = "Tambah / Upload Dokumen";
+    const isEdit = Boolean(doc);
+    const isLink = isEdit ? app.isTruthyFlag(doc.is_link) : false;
+
+    document.getElementById("modal-dokumen-title").textContent = isEdit
+      ? "Ubah Dokumen"
+      : "Tambah / Upload Dokumen";
     document.getElementById("form-dokumen").reset();
-    document.getElementById("dokumen-id").value = "";
-    document.getElementById("dokumen-file-url").value = "";
-    document.getElementById("dokumen-file-id").value = "";
-    document.getElementById("dokumen-format-file").value = "";
-    document.getElementById("dokumen-file-status").textContent = "Batas ukuran unggah Google Drive maksimal 4 MB.";
-    document.getElementById("dokumen-is-link").checked = false;
-    document.getElementById("dokumen-upload-wrap").style.display = "block";
-    document.getElementById("dokumen-link-wrap").style.display = "none";
-    document.getElementById("dokumen-tampil-portal").checked = true;
+
+    document.getElementById("dokumen-id").value = isEdit ? doc.id : "";
+    const katSelect = document.getElementById("dokumen-kategori");
+    const targetKat = isEdit ? String(doc.kategori || "Lainnya").trim() : "Program Kerja";
+    const hasOption = Array.from(katSelect.options).some((opt) => opt.value === targetKat);
+    katSelect.value = hasOption ? targetKat : "Lainnya";
+
+    document.getElementById("dokumen-judul").value = isEdit ? doc.judul || "" : "";
+    document.getElementById("dokumen-deskripsi").value = isEdit ? doc.deskripsi || "" : "";
+    document.getElementById("dokumen-file-url").value = isEdit ? doc.file_url || "" : "";
+    document.getElementById("dokumen-file-id").value = isEdit ? doc.file_id || "" : "";
+    document.getElementById("dokumen-format-file").value = isEdit ? doc.format_file || "" : "";
+    document.getElementById("dokumen-is-link").checked = isLink;
+    document.getElementById("dokumen-link-input").value = isEdit && isLink ? doc.file_url || "" : "";
+    document.getElementById("dokumen-tampil-portal").checked = isEdit
+      ? app.isTruthyFlag(doc.tampil_portal)
+      : true;
+
+    document.getElementById("dokumen-upload-wrap").style.display = isLink ? "none" : "block";
+    document.getElementById("dokumen-link-wrap").style.display = isLink ? "block" : "none";
+
+    if (isEdit && !isLink && doc.file_url) {
+      setFileStatus("Berkas tersimpan di Google Drive. Pilih berkas baru jika ingin mengganti (maks 4 MB).", "muted");
+    } else {
+      setFileStatus("Batas ukuran unggah Google Drive maksimal 4 MB.", "muted");
+    }
 
     app.openModal("modal-dokumen");
+  }
+
+  function openDokumenUploadModal() {
+    openDokumenFormModal(null);
   }
 
   // ==========================================================================
@@ -686,11 +860,11 @@
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label for="gen-proker-agenda" class="form-label">Daftar Program Utama (1 baris = 1 program)</label>
-          <textarea id="gen-proker-agenda" class="form-control textarea-note">Pertemuan Rutin Bulanan & Bedah Capaian Pembelajaran
-Workshop Penyusunan Modul Ajar & Asesmen Kurikulum Merdeka
+          <textarea id="gen-proker-agenda" class="form-control textarea-note">Pertemuan Rutin Bulanan &amp; Bedah Capaian Pembelajaran
+Workshop Penyusunan Modul Ajar &amp; Asesmen Kurikulum Merdeka
 Penyusunan Bank Soal Sumatif Bersama Rayon 2
 Pengembangan Media Pembelajaran Matematika Interaktif
-Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
+Evaluasi Akhir Tahun &amp; Laporan Pertanggungjawaban Pengurus</textarea>
         </div>
       `;
     } else if (mode === "lpj") {
@@ -793,9 +967,16 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
       const tempat = document.getElementById("gen-lpj-tempat").value.trim();
       const hasil = document.getElementById("gen-lpj-hasil").value.trim();
 
+      const matchedPresensi = (store.Presensi || []).find(
+        (p) => String(p.kegiatan || "").trim().toLowerCase() === kegiatan.toLowerCase()
+      );
+      const kehadiranBlock = matchedPresensi
+        ? `<div style="margin-top:14px;"><strong>Lampiran Rekap Kehadiran:</strong>${buildKehadiranKegiatanHTML(matchedPresensi.kegiatan)}</div>`
+        : `<p style="margin-top:12px; font-style:italic; font-size:10pt;">(Belum ada data presensi tercatat untuk kegiatan "${SigmaUtils.escapeHTML(kegiatan)}".)</p>`;
+
       return {
         title: "LAPORAN PERTANGGUNGJAWABAN (LPJ) KEGIATAN",
-        filename: `LPJ-${kegiatan.replace(/[^a-zA-Z0-9]+/g, "-")}`,
+        filename: `LPJ-${safeFilename(kegiatan, "Kegiatan")}`,
         bodyHTML: `
           <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:11pt;">
             <tr><td style="width:150px; font-weight:bold;">Nama Kegiatan</td><td>: ${SigmaUtils.escapeHTML(kegiatan)}</td></tr>
@@ -804,8 +985,9 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
           </table>
           <p><strong>Hasil Pelaksanaan &amp; Evaluasi Kegiatan:</strong></p>
           <p style="text-align:justify; white-space:pre-line;">${SigmaUtils.escapeHTML(hasil)}</p>
+          ${kehadiranBlock}
           <div style="margin-top:14px;">
-            <strong>Lampiran Rekap Kehadiran &amp; Keuangan Terkini:</strong>
+            <strong>Lampiran Rekap Keuangan Periode Terkait:</strong>
             ${buildKeuanganReportHTML(String(tanggal || "").substring(0, 7))}
           </div>
         `
@@ -853,18 +1035,29 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
     };
   }
 
+  function csvSafeCell(value, preserveDigits = false) {
+    let str = String(value ?? "");
+    if (preserveDigits && /^\d{9,}$/.test(str)) {
+      return `="${str}"`;
+    }
+    if (/^[=+\-@\t\r]/.test(str)) {
+      str = `'${str}`;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+
   function downloadGuruSpreadsheet(guruList) {
     const headers = ["No", "ID", "Nama Lengkap", "JK", "NIP", "Asal Sekolah", "Jabatan"];
     const lines = [headers.join(",")];
     guruList.forEach((g, idx) => {
       const vals = [
         idx + 1,
-        g.id || "",
-        `"${String(g.nama || "").replace(/"/g, '""')}"`,
-        g.jk || "",
-        `"${String(g.nip || "").replace(/"/g, '""')}"`,
-        `"${String(g.sekolah || "").replace(/"/g, '""')}"`,
-        `"${String(g.jabatan || "Anggota").replace(/"/g, '""')}"`
+        csvSafeCell(g.id || ""),
+        csvSafeCell(g.nama || ""),
+        csvSafeCell(g.jk || ""),
+        csvSafeCell(g.nip || "", true),
+        csvSafeCell(g.sekolah || ""),
+        csvSafeCell(g.jabatan || "Anggota")
       ];
       lines.push(vals.join(","));
     });
@@ -877,7 +1070,7 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ==========================================================================
@@ -898,19 +1091,16 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
 
     document.getElementById("dokumen-file-input")?.addEventListener("change", (e) => {
       const f = e.target.files && e.target.files[0];
-      const statusEl = document.getElementById("dokumen-file-status");
       if (!f) {
-        statusEl.textContent = "Batas ukuran unggah Google Drive maksimal 4 MB.";
+        setFileStatus("Batas ukuran unggah Google Drive maksimal 4 MB.", "muted");
         return;
       }
-      if (f.size > 4 * 1024 * 1024) {
-        statusEl.textContent = "Ukuran file melebihi batas maksimal 4 MB! Pilih file yang lebih kecil.";
-        statusEl.className = "text-xs text-danger";
+      if (f.size > MAX_UPLOAD_BYTES) {
+        setFileStatus("Ukuran file melebihi batas maksimal 4 MB! Pilih file yang lebih kecil.", "danger");
         e.target.value = "";
         return;
       }
-      statusEl.className = "text-xs text-success";
-      statusEl.textContent = `Siap diunggah: ${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} MB)`;
+      setFileStatus(`Siap diunggah: ${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} MB)`, "success");
     });
 
     document.getElementById("btn-close-modal-dokumen")?.addEventListener("click", () => app.closeModal("modal-dokumen"));
@@ -919,7 +1109,7 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
       if (e.target.id === "modal-dokumen") app.closeModal("modal-dokumen");
     });
 
-    // Submit Simpan Dokumen Baru (Drive <= 4 MB atau Link Eksternal)
+    // Submit Simpan Dokumen Baru / Perubahan (Drive <= 4 MB atau Link Eksternal)
     document.getElementById("form-dokumen")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btnSave = document.getElementById("btn-dokumen-save");
@@ -927,6 +1117,11 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
       btnSave.textContent = "Menyimpan...";
 
       try {
+        const existingId = document.getElementById("dokumen-id").value.trim();
+        const existingDoc = existingId
+          ? (app.getStore().DokumenUmum || []).find((d) => String(d.id).trim() === existingId)
+          : null;
+
         const isLink = document.getElementById("dokumen-is-link").checked;
         let fileUrl = document.getElementById("dokumen-file-url").value.trim();
         let fileId = document.getElementById("dokumen-file-id").value.trim();
@@ -937,28 +1132,38 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
           if (!fileUrl) {
             throw new Error("Masukkan URL tautan dokumen terlebih dahulu.");
           }
+          if (!isSafeHttpUrl(fileUrl)) {
+            throw new Error("Tautan harus diawali dengan https:// atau http://.");
+          }
+          fileId = "";
           formatFile = "Link Eksternal";
         } else {
           const fileInput = document.getElementById("dokumen-file-input");
           const selectedFile = fileInput && fileInput.files && fileInput.files[0];
-          if (!selectedFile && !fileUrl) {
+          const hadUploadedFile = existingDoc && !app.isTruthyFlag(existingDoc.is_link) && Boolean(existingDoc.file_url);
+
+          if (!selectedFile && !hadUploadedFile) {
             throw new Error("Pilih berkas untuk diunggah ke Google Drive (maks 4 MB).");
           }
           if (selectedFile) {
-            if (selectedFile.size > 4 * 1024 * 1024) {
+            if (selectedFile.size > MAX_UPLOAD_BYTES) {
               throw new Error("Ukuran berkas melebihi batas maksimal 4 MB.");
             }
-            document.getElementById("dokumen-file-status").textContent = "Mengunggah ke Google Drive...";
+            setFileStatus("Mengunggah ke Google Drive...", "muted");
             const uploaded = await app.uploadFileToDrive("Pustaka_Dokumen", selectedFile);
             fileUrl = uploaded.download_url || uploaded.view_url;
             fileId = uploaded.file_id;
             const extMatch = /\.([a-zA-Z0-9]+)$/.exec(selectedFile.name || "");
             formatFile = extMatch ? extMatch[1].toUpperCase() : "Berkas";
+          } else {
+            fileUrl = existingDoc.file_url;
+            fileId = existingDoc.file_id || "";
+            formatFile = existingDoc.format_file || formatFile || "Berkas";
           }
         }
 
-        const existingId = document.getElementById("dokumen-id").value.trim();
         const row = {
+          ...(existingDoc || {}),
           id: existingId || SigmaUtils.uid("DOC"),
           kategori: document.getElementById("dokumen-kategori").value,
           judul: document.getElementById("dokumen-judul").value.trim(),
@@ -973,7 +1178,10 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
         await app.upsertRow("DokumenUmum", row);
         app.closeModal("modal-dokumen");
         SigmaUtils.playSound("success");
-        SigmaUtils.showToast("Dokumen berhasil disimpan ke Pusat Dokumen.", "success");
+        SigmaUtils.showToast(
+          existingId ? "Perubahan dokumen disimpan." : "Dokumen berhasil disimpan ke Pusat Dokumen.",
+          "success"
+        );
       } catch (err) {
         SigmaUtils.playSound("error");
         SigmaUtils.showToast(err.message || "Gagal menyimpan dokumen.", "error");
@@ -994,20 +1202,28 @@ Evaluasi Akhir Tahun & Laporan Pertanggungjawaban Pengurus</textarea>
     });
 
     document.getElementById("btn-gen-print-pdf")?.addEventListener("click", async () => {
+      if (!hasDocEngineMethod("printA4PDF")) {
+        SigmaUtils.showToast("Modul DocEngine.printA4PDF belum tersedia.", "error");
+        return;
+      }
       const payload = buildGeneratedDocumentPayload();
-      await DocEngine.printA4PDF(payload.title, payload.bodyHTML, "sekretaris", `${payload.filename}.pdf`);
+      await window.DocEngine.printA4PDF(payload.title, payload.bodyHTML, "sekretaris", `${payload.filename}.pdf`);
     });
 
     document.getElementById("btn-gen-download-docx")?.addEventListener("click", async () => {
+      if (!hasDocEngineMethod("downloadDOCX")) {
+        SigmaUtils.showToast("Modul DocEngine.downloadDOCX belum tersedia.", "error");
+        return;
+      }
       const payload = buildGeneratedDocumentPayload();
-      await DocEngine.downloadDOCX(payload.title, payload.bodyHTML, "sekretaris", `${payload.filename}.docx`);
+      await window.DocEngine.downloadDOCX(payload.title, payload.bodyHTML, "sekretaris", `${payload.filename}.docx`);
     });
 
     document.getElementById("btn-gen-download-xlsx")?.addEventListener("click", () => {
       const payload = buildGeneratedDocumentPayload();
       if (payload.guruList) {
-        if (typeof DocEngine.downloadXLSX === "function") {
-          DocEngine.downloadXLSX(payload.title, payload.guruList, `${payload.filename}.xlsx`);
+        if (hasDocEngineMethod("downloadXLSX")) {
+          window.DocEngine.downloadXLSX(payload.title, payload.guruList, `${payload.filename}.xlsx`);
         } else {
           downloadGuruSpreadsheet(payload.guruList);
         }
