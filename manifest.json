@@ -1,11 +1,12 @@
 {
+  "id": "./index.html",
   "name": "SIGMA R-2 : Sistem Integrasi Guru Matematika Rayon 2",
   "short_name": "SIGMA R-2",
   "description": "Aplikasi web progresif terpadu untuk manajemen organisasi, presensi GPS, kas, persuratan, dan pustaka MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FFFDF5",
   "theme_color": "#1B365D",
   "lang": "id-ID",
@@ -15,13 +16,13 @@
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
