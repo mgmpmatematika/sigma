@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#04393E">
+  <meta name="theme-color" content="#2563EB">
   <meta name="description" content="SIGMA R-2 — Sistem Integrasi Guru Matematika Rayon 2, MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,250 +16,214 @@
   <link rel="stylesheet" href="./css/app.css">
 
   <style>
-    /* Penyempurnaan khusus Launcher & Splash (selaras penuh dengan token css/app.css) */
+    /* ========================================================================
+       PENYEMPURNAAN KHUSUS LAUNCHER BENTO GRID & SPLASH (100% SELARAS app.css)
+       ======================================================================== */
     #splash-screen {
-      gap: clamp(12px, 2.4dvh, 22px);
+      gap: clamp(12px, 2.4dvh, 20px);
       padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
     }
 
     #splash-screen .splash-maskot {
-      width: clamp(118px, 22dvh, 184px);
-      height: clamp(118px, 22dvh, 184px);
+      width: clamp(114px, 21dvh, 172px);
+      height: clamp(114px, 21dvh, 172px);
     }
 
     #splash-screen .splash-title {
-      font-size: clamp(2.5rem, 11.5vw, 4.5rem);
+      font-size: clamp(2.25rem, 10vw, 4rem);
       font-weight: 800;
-      line-height: 1.04;
-      letter-spacing: 0.03em;
-      color: var(--brand-primary);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      background: var(--hero-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     #splash-screen .splash-subtitle {
-      font-size: clamp(1.05rem, 4.2vw, 1.65rem);
+      font-size: clamp(0.95rem, 3.6vw, 1.35rem);
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.32;
       color: var(--text-main);
-      max-width: min(92vw, 560px);
+      max-width: min(90vw, 520px);
     }
 
     #splash-screen .splash-org {
-      font-size: clamp(0.72rem, 2.2vw, 0.875rem);
+      font-size: clamp(0.7rem, 2vw, 0.82rem);
     }
 
-    /* Bar atas ringkas agar pas mulai 360px */
-    .launcher-brand-text {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
+    /* Blue Gradient Hero Card (rounded-3xl = 24px) */
+    body.launcher-page #launcher-time-board {
+      border-radius: 24px;
     }
 
-    .launcher-brand-sub {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .launcher-actions {
+    .launcher-hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
+      align-self: flex-start;
+      padding: 3px 9px;
+      margin-bottom: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 0.675rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
     }
 
-    .launcher-settings-btn {
-      position: relative;
+    .launcher-hero-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ADE80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
       flex-shrink: 0;
     }
 
-    .launcher-settings-btn.needs-setup {
-      border-color: var(--brand-gold);
-      background: var(--brand-gold-soft);
-      color: var(--brand-primary);
+    /* Bento Grid Section Wrapper */
+    .launcher-bento-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 0 auto;
+      min-width: 0;
     }
 
-    .launcher-settings-dot {
-      position: absolute;
-      top: 7px;
-      right: 7px;
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: var(--status-warn);
-      border: 2px solid var(--bg-surface);
-      display: none;
-    }
-
-    .launcher-settings-btn.needs-setup .launcher-settings-dot {
-      display: block;
-      animation: setupPulse 1.4s ease-in-out infinite;
-    }
-
-    @keyframes setupPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.65; }
-    }
-
-    /* Indikator halus bila sistem belum dikonfigurasi Ketua */
-    .launcher-setup-bar {
-      flex: 0 0 auto;
+    .launcher-bento-label {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--brand-gold-soft);
-      border: 1px solid rgba(201, 157, 74, 0.45);
-      color: #6B4D14;
-      font-size: clamp(0.72rem, 1.45dvh, 0.8rem);
+      padding: 0 4px;
+      font-size: 0.72rem;
       font-weight: 700;
-      text-decoration: none;
-      line-height: 1.25;
-      transition: background var(--transition-fast), border-color var(--transition-fast);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
-    .launcher-setup-bar:hover {
-      text-decoration: none;
-      background: #F3E5BF;
-      border-color: var(--brand-gold);
+    /* Penyempurnaan kartu 2x2 Colorful Icon Launcher agar pas & tanpa teks terpotong */
+    body.launcher-page .launcher-card-head {
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 6px;
     }
 
-    .launcher-setup-bar-left {
+    body.launcher-page .launcher-card-icon svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    body.launcher-page #card-portal .launcher-card-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    body.launcher-page .launcher-card-title {
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    body.launcher-page .launcher-card-desc {
+      -webkit-line-clamp: 2;
+      overflow-wrap: break-word;
+    }
+
+    body.launcher-page .launcher-card-subfoot {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .launcher-setup-bar-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Papan Waktu WIB & lencana kegiatan aktif */
-    .launcher-time-board {
-      padding: clamp(10px, 1.7dvh, 16px) clamp(12px, 2.4vw, 20px);
-    }
-
-    .launcher-activity-pill {
-      display: inline-flex;
-      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      margin-top: clamp(4px, 0.7dvh, 6px);
-      padding: 3px 9px;
-      max-width: 100%;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(4, 57, 62, 0.14);
-      color: var(--brand-primary);
-      font-size: clamp(0.68rem, 1.35dvh, 0.78rem);
-      font-weight: 700;
-      line-height: 1.25;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
-    .launcher-activity-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--brand-gold);
+    body.launcher-page .launcher-card:hover .launcher-card-subfoot {
+      color: var(--brand-primary);
+    }
+
+    body.launcher-page .launcher-card-subfoot svg {
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
+      transition: transform var(--transition-fast);
     }
 
-    .launcher-activity-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    body.launcher-page .launcher-card:hover .launcher-card-subfoot svg {
+      transform: translateX(3px);
     }
 
-    /* Penyesuaian kartu Portal & grid 2x2 agar selalu fit 100dvh */
-    .launcher-card--primary {
-      border-width: 1.5px;
-      box-shadow: 0 6px 18px rgba(4, 57, 62, 0.16);
-    }
-
-    .launcher-card--primary::after {
-      content: '';
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--brand-gold) 0%, #FDEEC9 55%, var(--brand-gold) 100%);
-      pointer-events: none;
-    }
-
-    .launcher-card-primary-main {
-      display: flex;
-      align-items: center;
-      gap: clamp(10px, 2vw, 16px);
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .launcher-card-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 2px;
-    }
-
-    .launcher-card--accent-sekretaris .launcher-card-icon {
-      background: #E7F1F1;
-      color: var(--brand-primary);
-    }
-
-    .launcher-card--accent-bendahara .launcher-card-icon {
-      background: var(--brand-gold-soft);
-      color: #8A641C;
-      border-color: rgba(201, 157, 74, 0.25);
-    }
-
-    .launcher-card--accent-pustaka .launcher-card-icon {
-      background: var(--status-ok-soft);
-      color: var(--status-ok);
-      border-color: rgba(30, 126, 90, 0.18);
-    }
-
-    .launcher-card--accent-kehadiran .launcher-card-icon {
-      background: #EEF2FA;
-      color: #234E70;
-      border-color: rgba(35, 78, 112, 0.16);
-    }
-
-    .launcher-footer {
-      font-size: clamp(0.67rem, 1.3dvh, 0.75rem);
-      padding-top: 0;
-    }
-
+    /* Penyesuaian ekstra aman untuk layar HP sangat sempit (320px - 390px) */
     @media (max-width: 400px) {
-      .launcher-topbar {
-        gap: 6px;
+      body.launcher-page #launcher-time-board {
+        padding: 16px 14px;
+        gap: 10px;
       }
 
-      .launcher-brand {
-        gap: 8px;
+      body.launcher-page .launcher-clock {
+        font-size: clamp(1.38rem, 6.4vw, 1.75rem);
       }
 
-      .launcher-brand-logo {
-        width: 38px;
-        height: 38px;
+      body.launcher-page .launcher-mascot-wrap {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
       }
 
-      .launcher-topbar .sync-badge {
-        padding: 4px 8px;
+      body.launcher-page #card-portal {
+        padding: 15px 14px;
+        gap: 10px;
+      }
+
+      body.launcher-page #card-portal .launcher-card-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 15px;
+      }
+
+      body.launcher-page #card-portal .launcher-card-arrow {
+        width: 34px;
+        height: 34px;
+      }
+
+      body.launcher-page .launcher-card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+      }
+
+      body.launcher-page .launcher-card-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      body.launcher-page .launcher-card-badge {
+        font-size: 0.625rem;
+        padding: 2px 7px;
+      }
+
+      body.launcher-page .launcher-card-title {
+        font-size: 0.9rem;
+      }
+
+      body.launcher-page .launcher-card-desc {
+        font-size: 0.72rem;
+      }
+
+      body.launcher-page .launcher-card-subfoot {
+        padding-top: 6px;
+        font-size: 0.66rem;
+      }
+
+      body.launcher-page .launcher-footer {
         font-size: 0.67rem;
-        gap: 5px;
-      }
-    }
-
-    @media (min-width: 640px) {
-      .launcher-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: 1.15fr 1fr 1fr;
-      }
-
-      .launcher-card--primary {
-        grid-column: 1 / -1;
       }
     }
   </style>
@@ -303,7 +267,7 @@
   </script>
 
   <!-- ========================================================================
-       2. LAYAR LAUNCHER FIT 100dvh TANPA SCROLL
+       2. LAYAR LAUNCHER BENTO GRID (MODERN SAAS SOFT UI)
        ======================================================================== -->
   <main class="launcher-shell" aria-label="Beranda SIGMA R-2">
 
@@ -390,7 +354,7 @@
       </svg>
     </a>
 
-    <!-- Papan Waktu WIB Adaptif (pagi | siang | sore | malam) -->
+    <!-- Blue Gradient Hero Card: Papan Waktu WIB Adaptif (pagi | siang | sore | malam) -->
     <section
       id="launcher-time-board"
       class="launcher-time-board"
@@ -398,6 +362,10 @@
       aria-label="Waktu WIB dan Kegiatan Aktif"
     >
       <div class="launcher-time-info">
+        <div class="launcher-hero-eyebrow" aria-hidden="true">
+          <span class="launcher-hero-live-dot"></span>
+          <span>Waktu Indonesia Barat</span>
+        </div>
         <div id="launcher-greeting" class="launcher-greeting">Selamat Datang</div>
         <div id="launcher-clock" class="launcher-clock">--:--:-- WIB</div>
         <div id="launcher-date" class="launcher-date">Memuat kalender WIB...</div>
@@ -417,132 +385,163 @@
       </div>
     </section>
 
-    <!-- Grid 5 Sub-Program: Portal Sigma Dominan + Grid 2x2 di Bawahnya -->
-    <nav class="launcher-grid" aria-label="Menu Sub-Program SIGMA R-2">
+    <!-- Bento Grid Launcher: Kartu Dominan Portal Sigma + 2x2 Colorful Icon Menu Grid -->
+    <section class="launcher-bento-section" aria-label="Daftar Modul SIGMA R-2">
+      <div class="launcher-bento-label" aria-hidden="true">
+        <span>Menu Layanan</span>
+        <span>5 Modul Aktif</span>
+      </div>
 
-      <!-- 1. Portal Sigma (Dominan, Lebar Penuh, Aksen Deep Teal & Emas) -->
-      <a
-        id="card-portal"
-        href="./portal.html"
-        class="launcher-card launcher-card--primary"
-        data-mpa-nav
-      >
-        <div class="launcher-card-primary-main">
-          <span class="launcher-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 10.5L12 3l9 7.5"></path>
-              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
-              <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
-            </svg>
-          </span>
-          <div class="launcher-card-body">
-            <div class="launcher-card-meta-row">
-              <span class="launcher-card-badge">Akses Guru</span>
+      <nav class="launcher-grid" aria-label="Menu Sub-Program SIGMA R-2">
+
+        <!-- 1. Portal Sigma (Kartu Dominan Hero Lebar Penuh) -->
+        <a
+          id="card-portal"
+          href="./portal.html"
+          class="launcher-card launcher-card--primary"
+          data-mpa-nav
+        >
+          <div class="launcher-card-primary-main">
+            <span class="launcher-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="2"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="2"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="2"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="2"></rect>
+              </svg>
+            </span>
+            <div class="launcher-card-body">
+              <div class="launcher-card-meta-row">
+                <span class="launcher-card-badge">Akses Guru</span>
+              </div>
+              <span class="launcher-card-title">Portal Sigma</span>
+              <span class="launcher-card-desc">Info · Dokumen · Kas · Kehadiran</span>
             </div>
-            <span class="launcher-card-title">Portal Sigma</span>
-            <span class="launcher-card-desc">Info · Dokumen · Kas · Kehadiran</span>
           </div>
-        </div>
-        <span class="launcher-card-arrow" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </span>
-      </a>
-
-      <!-- 2. Administrasi Sekretaris -->
-      <a
-        id="card-sekretaris"
-        href="./sekretaris.html"
-        class="launcher-card launcher-card--accent-sekretaris"
-        data-mpa-nav
-      >
-        <div class="launcher-card-head">
-          <span class="launcher-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="8" y1="13" x2="16" y2="13"></line>
-              <line x1="8" y1="17" x2="13" y2="17"></line>
+          <span class="launcher-card-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </span>
-          <span class="launcher-card-badge">Admin</span>
-        </div>
-        <div class="launcher-card-body">
-          <span class="launcher-card-title">Sekretaris</span>
-          <span class="launcher-card-desc">Surat · Notulensi · Guru</span>
-        </div>
-      </a>
+        </a>
 
-      <!-- 3. Dompet Bendahara -->
-      <a
-        id="card-bendahara"
-        href="./bendahara.html"
-        class="launcher-card launcher-card--accent-bendahara"
-        data-mpa-nav
-      >
-        <div class="launcher-card-head">
-          <span class="launcher-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="5" width="20" height="14" rx="3"></rect>
-              <path d="M16 12h4"></path>
-              <circle cx="16" cy="12" r="1"></circle>
-              <path d="M2 9h20"></path>
+        <!-- 2. Administrasi Sekretaris (Ikon Biru) -->
+        <a
+          id="card-sekretaris"
+          href="./sekretaris.html"
+          class="launcher-card launcher-card--accent-sekretaris"
+          data-mpa-nav
+        >
+          <div class="launcher-card-head">
+            <span class="launcher-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </span>
+            <span class="launcher-card-badge">Admin</span>
+          </div>
+          <div class="launcher-card-body">
+            <span class="launcher-card-title">Sekretaris</span>
+            <span class="launcher-card-desc">Surat · Notulensi · Guru</span>
+          </div>
+          <div class="launcher-card-subfoot" aria-hidden="true">
+            <span>Buka Modul</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
-          </span>
-          <span class="launcher-card-badge">Kas</span>
-        </div>
-        <div class="launcher-card-body">
-          <span class="launcher-card-title">Bendahara</span>
-          <span class="launcher-card-desc">Buku Kas · Transaksi · Rekap</span>
-        </div>
-      </a>
+          </div>
+        </a>
 
-      <!-- 4. Ruang Pustaka -->
-      <a
-        id="card-pustaka"
-        href="./pustaka.html"
-        class="launcher-card launcher-card--accent-pustaka"
-        data-mpa-nav
-      >
-        <div class="launcher-card-head">
-          <span class="launcher-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v15a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5z"></path>
-              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v15a2 2 0 0 1 2-2h7.5a2.5 2.5 0 0 0 2.5-2.5z"></path>
+        <!-- 3. Dompet Bendahara (Ikon Oranye / Amber) -->
+        <a
+          id="card-bendahara"
+          href="./bendahara.html"
+          class="launcher-card launcher-card--accent-bendahara"
+          data-mpa-nav
+        >
+          <div class="launcher-card-head">
+            <span class="launcher-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"></path>
+                <path d="M21 12a2 2 0 0 0-2-2h-4a2 2 0 0 0 0 4h4a2 2 0 0 0 2-2z"></path>
+                <circle cx="15" cy="12" r="0.8" fill="currentColor"></circle>
+              </svg>
+            </span>
+            <span class="launcher-card-badge">Kas</span>
+          </div>
+          <div class="launcher-card-body">
+            <span class="launcher-card-title">Bendahara</span>
+            <span class="launcher-card-desc">Buku Kas · Transaksi · Rekap</span>
+          </div>
+          <div class="launcher-card-subfoot" aria-hidden="true">
+            <span>Buka Modul</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
-          </span>
-          <span class="launcher-card-badge">Arsip</span>
-        </div>
-        <div class="launcher-card-body">
-          <span class="launcher-card-title">Ruang Pustaka</span>
-          <span class="launcher-card-desc">Perangkat Ajar · Bank Soal</span>
-        </div>
-      </a>
+          </div>
+        </a>
 
-      <!-- 5. Jejak Kehadiran -->
-      <a
-        id="card-kehadiran"
-        href="./kehadiran.html"
-        class="launcher-card launcher-card--accent-kehadiran"
-        data-mpa-nav
-      >
-        <div class="launcher-card-head">
-          <span class="launcher-card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
+        <!-- 4. Ruang Pustaka (Ikon Hijau Emerald) -->
+        <a
+          id="card-pustaka"
+          href="./pustaka.html"
+          class="launcher-card launcher-card--accent-pustaka"
+          data-mpa-nav
+        >
+          <div class="launcher-card-head">
+            <span class="launcher-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v15a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5z"></path>
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v15a2 2 0 0 1 2-2h7.5a2.5 2.5 0 0 0 2.5-2.5z"></path>
+              </svg>
+            </span>
+            <span class="launcher-card-badge">Arsip</span>
+          </div>
+          <div class="launcher-card-body">
+            <span class="launcher-card-title">Ruang Pustaka</span>
+            <span class="launcher-card-desc">Perangkat Ajar · Bank Soal</span>
+          </div>
+          <div class="launcher-card-subfoot" aria-hidden="true">
+            <span>Buka Modul</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
-          </span>
-          <span class="launcher-card-badge">GPS</span>
-        </div>
-        <div class="launcher-card-body">
-          <span class="launcher-card-title">Jejak Kehadiran</span>
-          <span class="launcher-card-desc">Presensi · Galeri · Rekap</span>
-        </div>
-      </a>
+          </div>
+        </a>
 
-    </nav>
+        <!-- 5. Jejak Kehadiran (Ikon Ungu / Indigo) -->
+        <a
+          id="card-kehadiran"
+          href="./kehadiran.html"
+          class="launcher-card launcher-card--accent-kehadiran"
+          data-mpa-nav
+        >
+          <div class="launcher-card-head">
+            <span class="launcher-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+            <span class="launcher-card-badge">GPS</span>
+          </div>
+          <div class="launcher-card-body">
+            <span class="launcher-card-title">Jejak Kehadiran</span>
+            <span class="launcher-card-desc">Presensi · Galeri · Rekap</span>
+          </div>
+          <div class="launcher-card-subfoot" aria-hidden="true">
+            <span>Buka Modul</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </a>
+
+      </nav>
+    </section>
 
     <!-- Footer Ringkas 1 Baris -->
     <footer class="launcher-footer">
