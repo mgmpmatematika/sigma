@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#04393E">
+  <meta name="description" content="SIGMA R-2 — Sistem Integrasi Guru Matematika Rayon 2, MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SIGMA R-2">
+  <title>SIGMA R-2 — Sistem Integrasi Guru Matematika Rayon 2</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/logo-sigma.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./css/app.css">
+
+  <style>
+    /* Penyempurnaan khusus Launcher & Splash (selaras penuh dengan token css/app.css) */
+    #splash-screen {
+      gap: clamp(12px, 2.4dvh, 22px);
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    }
+
+    #splash-screen .splash-maskot {
+      width: clamp(118px, 22dvh, 184px);
+      height: clamp(118px, 22dvh, 184px);
+    }
+
+    #splash-screen .splash-title {
+      font-size: clamp(2.5rem, 11.5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: 0.03em;
+      color: var(--brand-primary);
+    }
+
+    #splash-screen .splash-subtitle {
+      font-size: clamp(1.05rem, 4.2vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-main);
+      max-width: min(92vw, 560px);
+    }
+
+    #splash-screen .splash-org {
+      font-size: clamp(0.72rem, 2.2vw, 0.875rem);
+    }
+
+    /* Bar atas ringkas agar pas mulai 360px */
+    .launcher-brand-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .launcher-brand-sub {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .launcher-actions {
+      gap: 6px;
+    }
+
+    .launcher-settings-btn {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .launcher-settings-btn.needs-setup {
+      border-color: var(--brand-gold);
+      background: var(--brand-gold-soft);
+      color: var(--brand-primary);
+    }
+
+    .launcher-settings-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--status-warn);
+      border: 2px solid var(--bg-surface);
+      display: none;
+    }
+
+    .launcher-settings-btn.needs-setup .launcher-settings-dot {
+      display: block;
+      animation: setupPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes setupPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    /* Indikator halus bila sistem belum dikonfigurasi Ketua */
+    .launcher-setup-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-gold-soft);
+      border: 1px solid rgba(201, 157, 74, 0.45);
+      color: #6B4D14;
+      font-size: clamp(0.72rem, 1.45dvh, 0.8rem);
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.25;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .launcher-setup-bar:hover {
+      text-decoration: none;
+      background: #F3E5BF;
+      border-color: var(--brand-gold);
+    }
+
+    .launcher-setup-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .launcher-setup-bar-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Papan Waktu WIB & lencana kegiatan aktif */
+    .launcher-time-board {
+      padding: clamp(10px, 1.7dvh, 16px) clamp(12px, 2.4vw, 20px);
+    }
+
+    .launcher-activity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: clamp(4px, 0.7dvh, 6px);
+      padding: 3px 9px;
+      max-width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(4, 57, 62, 0.14);
+      color: var(--brand-primary);
+      font-size: clamp(0.68rem, 1.35dvh, 0.78rem);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .launcher-activity-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--brand-gold);
+      flex-shrink: 0;
+    }
+
+    .launcher-activity-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Penyesuaian kartu Portal & grid 2x2 agar selalu fit 100dvh */
+    .launcher-card--primary {
+      border-width: 1.5px;
+      box-shadow: 0 6px 18px rgba(4, 57, 62, 0.16);
+    }
+
+    .launcher-card--primary::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brand-gold) 0%, #FDEEC9 55%, var(--brand-gold) 100%);
+      pointer-events: none;
+    }
+
+    .launcher-card-primary-main {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 2vw, 16px);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .launcher-card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .launcher-card--accent-sekretaris .launcher-card-icon {
+      background: #E7F1F1;
+      color: var(--brand-primary);
+    }
+
+    .launcher-card--accent-bendahara .launcher-card-icon {
+      background: var(--brand-gold-soft);
+      color: #8A641C;
+      border-color: rgba(201, 157, 74, 0.25);
+    }
+
+    .launcher-card--accent-pustaka .launcher-card-icon {
+      background: var(--status-ok-soft);
+      color: var(--status-ok);
+      border-color: rgba(30, 126, 90, 0.18);
+    }
+
+    .launcher-card--accent-kehadiran .launcher-card-icon {
+      background: #EEF2FA;
+      color: #234E70;
+      border-color: rgba(35, 78, 112, 0.16);
+    }
+
+    .launcher-footer {
+      font-size: clamp(0.67rem, 1.3dvh, 0.75rem);
+      padding-top: 0;
+    }
+
+    @media (max-width: 400px) {
+      .launcher-topbar {
+        gap: 6px;
+      }
+
+      .launcher-brand {
+        gap: 8px;
+      }
+
+      .launcher-brand-logo {
+        width: 38px;
+        height: 38px;
+      }
+
+      .launcher-topbar .sync-badge {
+        padding: 4px 8px;
+        font-size: 0.67rem;
+        gap: 5px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .launcher-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 1.15fr 1fr 1fr;
+      }
+
+      .launcher-card--primary {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body class="launcher-page">
+
+  <!-- ========================================================================
+       1. SPLASH SCREEN 2 DETIK (1x PER SESI BROWSER)
+       ======================================================================== -->
+  <div id="splash-screen" class="splash-screen" role="status" aria-live="polite" aria-label="Memuat SIGMA R-2">
+    <img
+      id="splash-maskot-img"
+      class="splash-maskot"
+      src="./assets/maskot-sigma.png"
+      data-fallback="MASKOT"
+      alt="Maskot SIGMA R-2"
+    >
+    <div class="splash-title">SIGMA R-2</div>
+    <div class="splash-subtitle">Sistem Integrasi Guru Matematika Rayon 2</div>
+    <div class="splash-org">MGMP Matematika SMP Rayon 2 Pandeglang</div>
+    <div class="splash-progress" aria-hidden="true">
+      <div class="splash-progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- Pencegahan kilatan splash pada kunjungan ulang dalam sesi browser yang sama -->
+  <script>
+    (function () {
+      try {
+        if (window.sessionStorage && window.sessionStorage.getItem('sigma_splash_shown') === '1') {
+          var el = document.getElementById('splash-screen');
+          if (el) {
+            el.classList.add('is-hidden');
+            el.setAttribute('aria-hidden', 'true');
+          }
+        }
+      } catch (_err) {
+        // Abaikan jika sessionStorage tidak tersedia
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================
+       2. LAYAR LAUNCHER FIT 100dvh TANPA SCROLL
+       ======================================================================== -->
+  <main class="launcher-shell" aria-label="Beranda SIGMA R-2">
+
+    <!-- Bar Atas: Identitas, Status Sinkron, Instal PWA & Pengaturan Ketua -->
+    <header class="launcher-topbar">
+      <div class="launcher-brand">
+        <img
+          id="launcher-logo-img"
+          class="launcher-brand-logo"
+          src="./assets/logo-sigma.png"
+          data-fallback="LOGO_SIGMA"
+          alt="Logo SIGMA R-2"
+        >
+        <div class="launcher-brand-text">
+          <h1 class="launcher-brand-title">SIGMA R-2</h1>
+          <p class="launcher-brand-sub">Sistem Integrasi Guru Matematika Rayon 2</p>
+        </div>
+      </div>
+
+      <div class="launcher-actions">
+        <button
+          type="button"
+          id="sync-badge"
+          class="sync-badge is-synced"
+          data-sync-badge
+          title="Ketuk untuk sinkronisasi"
+          aria-label="Status sinkronisasi"
+        >
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span>Tersinkron</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-install-pwa"
+          class="btn btn-gold btn-icon hidden"
+          title="Pasang aplikasi SIGMA R-2"
+          aria-label="Pasang aplikasi SIGMA R-2"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <path d="M5 21h14"></path>
+          </svg>
+        </button>
+
+        <a
+          id="btn-settings-icon"
+          href="./pengaturan.html"
+          class="btn btn-outline btn-icon launcher-settings-btn"
+          data-mpa-nav
+          title="Pengaturan Ketua"
+          aria-label="Pengaturan Ketua"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="launcher-settings-dot" aria-hidden="true"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Indikator Halus Setup Awal (hanya tampil jika systemReady === false) -->
+    <a
+      id="setup-notice"
+      href="./pengaturan.html"
+      class="launcher-setup-bar hidden"
+      data-mpa-nav
+      role="status"
+      aria-live="polite"
+    >
+      <span class="launcher-setup-bar-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span class="launcher-setup-bar-text">Sistem belum dikonfigurasi — Ketuk Pengaturan Ketua</span>
+      </span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </a>
+
+    <!-- Papan Waktu WIB Adaptif (pagi | siang | sore | malam) -->
+    <section
+      id="launcher-time-board"
+      class="launcher-time-board"
+      data-time-theme="pagi"
+      aria-label="Waktu WIB dan Kegiatan Aktif"
+    >
+      <div class="launcher-time-info">
+        <div id="launcher-greeting" class="launcher-greeting">Selamat Datang</div>
+        <div id="launcher-clock" class="launcher-clock">--:--:-- WIB</div>
+        <div id="launcher-date" class="launcher-date">Memuat kalender WIB...</div>
+        <div id="active-activity-badge" class="launcher-activity-pill hidden" title="Kegiatan aktif">
+          <span class="launcher-activity-dot" aria-hidden="true"></span>
+          <span id="active-activity-text" class="launcher-activity-text"></span>
+        </div>
+      </div>
+
+      <div class="launcher-mascot-wrap" aria-hidden="true">
+        <img
+          id="launcher-mascot-img"
+          src="./assets/maskot-sigma.png"
+          data-fallback="MASKOT"
+          alt=""
+        >
+      </div>
+    </section>
+
+    <!-- Grid 5 Sub-Program: Portal Sigma Dominan + Grid 2x2 di Bawahnya -->
+    <nav class="launcher-grid" aria-label="Menu Sub-Program SIGMA R-2">
+
+      <!-- 1. Portal Sigma (Dominan, Lebar Penuh, Aksen Deep Teal & Emas) -->
+      <a
+        id="card-portal"
+        href="./portal.html"
+        class="launcher-card launcher-card--primary"
+        data-mpa-nav
+      >
+        <div class="launcher-card-primary-main">
+          <span class="launcher-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+              <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"></path>
+            </svg>
+          </span>
+          <div class="launcher-card-body">
+            <div class="launcher-card-meta-row">
+              <span class="launcher-card-badge">Akses Guru</span>
+            </div>
+            <span class="launcher-card-title">Portal Sigma</span>
+            <span class="launcher-card-desc">Info · Dokumen · Kas · Kehadiran</span>
+          </div>
+        </div>
+        <span class="launcher-card-arrow" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </span>
+      </a>
+
+      <!-- 2. Administrasi Sekretaris -->
+      <a
+        id="card-sekretaris"
+        href="./sekretaris.html"
+        class="launcher-card launcher-card--accent-sekretaris"
+        data-mpa-nav
+      >
+        <div class="launcher-card-head">
+          <span class="launcher-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </span>
+          <span class="launcher-card-badge">Admin</span>
+        </div>
+        <div class="launcher-card-body">
+          <span class="launcher-card-title">Sekretaris</span>
+          <span class="launcher-card-desc">Surat · Notulensi · Guru</span>
+        </div>
+      </a>
+
+      <!-- 3. Dompet Bendahara -->
+      <a
+        id="card-bendahara"
+        href="./bendahara.html"
+        class="launcher-card launcher-card--accent-bendahara"
+        data-mpa-nav
+      >
+        <div class="launcher-card-head">
+          <span class="launcher-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+              <path d="M16 12h4"></path>
+              <circle cx="16" cy="12" r="1"></circle>
+              <path d="M2 9h20"></path>
+            </svg>
+          </span>
+          <span class="launcher-card-badge">Kas</span>
+        </div>
+        <div class="launcher-card-body">
+          <span class="launcher-card-title">Bendahara</span>
+          <span class="launcher-card-desc">Buku Kas · Transaksi · Rekap</span>
+        </div>
+      </a>
+
+      <!-- 4. Ruang Pustaka -->
+      <a
+        id="card-pustaka"
+        href="./pustaka.html"
+        class="launcher-card launcher-card--accent-pustaka"
+        data-mpa-nav
+      >
+        <div class="launcher-card-head">
+          <span class="launcher-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a3 3 0 0 1 3 3v15a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5z"></path>
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a3 3 0 0 0-3 3v15a2 2 0 0 1 2-2h7.5a2.5 2.5 0 0 0 2.5-2.5z"></path>
+            </svg>
+          </span>
+          <span class="launcher-card-badge">Arsip</span>
+        </div>
+        <div class="launcher-card-body">
+          <span class="launcher-card-title">Ruang Pustaka</span>
+          <span class="launcher-card-desc">Perangkat Ajar · Bank Soal</span>
+        </div>
+      </a>
+
+      <!-- 5. Jejak Kehadiran -->
+      <a
+        id="card-kehadiran"
+        href="./kehadiran.html"
+        class="launcher-card launcher-card--accent-kehadiran"
+        data-mpa-nav
+      >
+        <div class="launcher-card-head">
+          <span class="launcher-card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 1 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </span>
+          <span class="launcher-card-badge">GPS</span>
+        </div>
+        <div class="launcher-card-body">
+          <span class="launcher-card-title">Jejak Kehadiran</span>
+          <span class="launcher-card-desc">Presensi · Galeri · Rekap</span>
+        </div>
+      </a>
+
+    </nav>
+
+    <!-- Footer Ringkas 1 Baris -->
+    <footer class="launcher-footer">
+      <span>MGMP Matematika SMP Rayon 2 Pandeglang</span>
+      <span id="launcher-version-label">WIB</span>
+    </footer>
+
+  </main>
+
+  <script src="./js/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var SPLASH_KEY = 'sigma_splash_shown';
+      var BOOTSTRAP_CACHE_KEY = 'bootstrap_public';
+
+      var splashEl = document.getElementById('splash-screen');
+      var timeBoardEl = document.getElementById('launcher-time-board');
+      var greetingEl = document.getElementById('launcher-greeting');
+      var clockEl = document.getElementById('launcher-clock');
+      var dateEl = document.getElementById('launcher-date');
+      var activityBadgeEl = document.getElementById('active-activity-badge');
+      var activityTextEl = document.getElementById('active-activity-text');
+      var setupNoticeEl = document.getElementById('setup-notice');
+      var settingsBtnEl = document.getElementById('btn-settings-icon');
+      var installBtnEl = document.getElementById('btn-install-pwa');
+      var syncBadgeEl = document.getElementById('sync-badge');
+      var versionLabelEl = document.getElementById('launcher-version-label');
+
+      var clockTimerId = null;
+
+      /* --------------------------------------------------------------------
+         1. KONTROL SPLASH SCREEN 2 DETIK (1x PER SESI BROWSER)
+         -------------------------------------------------------------------- */
+      function initSplashScreen() {
+        if (!splashEl) return;
+
+        var alreadyShown = false;
+        try {
+          alreadyShown = window.sessionStorage.getItem(SPLASH_KEY) === '1';
+        } catch (_err) {
+          alreadyShown = false;
+        }
+
+        if (alreadyShown) {
+          splashEl.classList.add('is-hidden');
+          splashEl.setAttribute('aria-hidden', 'true');
+          return;
+        }
+
+        try {
+          window.sessionStorage.setItem(SPLASH_KEY, '1');
+        } catch (_err) {
+          // Abaikan jika storage terbatas
+        }
+
+        window.setTimeout(function () {
+          splashEl.classList.add('is-hiding');
+          window.setTimeout(function () {
+            splashEl.classList.add('is-hidden');
+            splashEl.setAttribute('aria-hidden', 'true');
+          }, 420);
+        }, 2000);
+      }
+
+      /* --------------------------------------------------------------------
+         2. ASET GAMBAR & FALLBACK SVG
+         -------------------------------------------------------------------- */
+      function bindBrandAssets() {
+        var maskotSplash = document.getElementById('splash-maskot-img');
+        var maskotBoard = document.getElementById('launcher-mascot-img');
+        var logoTopbar = document.getElementById('launcher-logo-img');
+
+        if (maskotSplash) {
+          maskotSplash.src = AppCore.ASSETS.MASKOT;
+          AppCore.bindImgFallback(maskotSplash, 'MASKOT');
+        }
+        if (maskotBoard) {
+          maskotBoard.src = AppCore.ASSETS.MASKOT;
+          AppCore.bindImgFallback(maskotBoard, 'MASKOT');
+        }
+        if (logoTopbar) {
+          logoTopbar.src = AppCore.ASSETS.LOGO_SIGMA;
+          AppCore.bindImgFallback(logoTopbar, 'LOGO_SIGMA');
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         3. JAM WIB LIVE & TEMA ADAPTIF (pagi | siang | sore | malam)
+         -------------------------------------------------------------------- */
+      function updateClockAndTheme() {
+        var wib = AppCore.nowWib();
+        var themeInfo = AppCore.getTimeThemeWib();
+
+        if (timeBoardEl && timeBoardEl.getAttribute('data-time-theme') !== themeInfo.theme) {
+          timeBoardEl.setAttribute('data-time-theme', themeInfo.theme);
+        }
+        if (greetingEl) {
+          greetingEl.textContent = themeInfo.greeting;
+        }
+        if (clockEl) {
+          clockEl.textContent = wib.formattedTime;
+        }
+        if (dateEl) {
+          dateEl.textContent = wib.formattedDateWithDay;
+        }
+      }
+
+      function startLiveClock() {
+        updateClockAndTheme();
+        if (clockTimerId) {
+          window.clearInterval(clockTimerId);
+        }
+        clockTimerId = window.setInterval(updateClockAndTheme, 1000);
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            updateClockAndTheme();
+          }
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         4. RENDER DATA BOOTSTRAP PUBLIK (KEGIATAN AKTIF & SYSTEM READY)
+         -------------------------------------------------------------------- */
+      function renderBootstrapState(data) {
+        if (!data || typeof data !== 'object') return;
+
+        // Status kesiapan sistem (systemReady === false -> indikator halus ke Pengaturan)
+        var isSystemReady = data.systemReady !== false;
+        if (setupNoticeEl) {
+          setupNoticeEl.classList.toggle('hidden', isSystemReady);
+        }
+        if (settingsBtnEl) {
+          settingsBtnEl.classList.toggle('needs-setup', !isSystemReady);
+          settingsBtnEl.setAttribute(
+            'title',
+            isSystemReady ? 'Pengaturan Ketua' : 'Pengaturan Ketua — Sistem belum dikonfigurasi'
+          );
+        }
+
+        // Lencana kegiatan aktif dari activeActivity atau settingsPublic
+        var activeAct = data.activeActivity || null;
+        var settingsPub = data.settingsPublic || {};
+        var actName = '';
+        var actPlace = '';
+
+        if (activeAct && typeof activeAct === 'object') {
+          actName = String(activeAct.nama_kegiatan || activeAct.name || '').trim();
+          actPlace = String(activeAct.nama_tempat || activeAct.place || '').trim();
+        }
+        if (!actName && settingsPub && typeof settingsPub === 'object') {
+          actName = String(settingsPub.active_activity_name || '').trim();
+          actPlace = String(settingsPub.active_place_name || '').trim();
+        }
+
+        if (activityBadgeEl && activityTextEl) {
+          if (actName) {
+            var displayLabel = actPlace ? (actName + ' · ' + actPlace) : actName;
+            activityTextEl.textContent = displayLabel;
+            activityBadgeEl.setAttribute('title', displayLabel);
+            activityBadgeEl.classList.remove('hidden');
+          } else {
+            activityTextEl.textContent = '';
+            activityBadgeEl.classList.add('hidden');
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         5. STRATEGI CACHE-FIRST UNTUK bootstrap.public
+         -------------------------------------------------------------------- */
+      async function loadBootstrapCacheFirst(isManual) {
+        // Langkah 1: Tampilkan data cache lokal secara instan (bekerja penuh saat offline)
+        try {
+          var cached = await AppCore.dbGet('cache', BOOTSTRAP_CACHE_KEY);
+          if (cached) {
+            renderBootstrapState(cached);
+          }
+        } catch (_err) {
+          // Lanjut ke pembaruan jaringan
+        }
+
+        // Langkah 2: Jika offline, hentikan tanpa error mengganggu
+        if (!navigator.onLine) {
+          AppCore.updateSyncBadge('OFFLINE');
+          if (isManual) {
+            AppCore.toast('Mode offline. Menampilkan data terakhir tersimpan.', 'warn', 2600);
+          }
+          return;
+        }
+
+        // Langkah 3: Tarik data terbaru dari server di latar belakang
+        try {
+          var res = await AppCore.request('bootstrap.public', {}, { silentBadge: false });
+          var freshData = res && res.data ? res.data : null;
+
+          if (freshData) {
+            renderBootstrapState(freshData);
+            await AppCore.dbPut('cache', BOOTSTRAP_CACHE_KEY, freshData);
+
+            if (Array.isArray(freshData.guruOptions)) {
+              await AppCore.dbPut('cache', 'guru_options', freshData.guruOptions);
+            }
+          }
+
+          if (isManual) {
+            AppCore.toast('Data beranda berhasil diperbarui.', 'ok', 2200);
+          }
+        } catch (err) {
+          if (isManual) {
+            AppCore.toast((err && err.message) || 'Gagal menyegarkan data beranda.', 'warn', 3200);
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         6. NAVIGASI MPA MURNI DENGAN SUARA KLIK LEMBUT
+         -------------------------------------------------------------------- */
+      function bindMpaNavigationSounds() {
+        var navLinks = document.querySelectorAll('a[data-mpa-nav]');
+        for (var i = 0; i < navLinks.length; i++) {
+          navLinks[i].addEventListener('click', function (event) {
+            if (
+              event.defaultPrevented ||
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+
+            var href = this.getAttribute('href');
+            if (!href) return;
+
+            event.preventDefault();
+            AppCore.playSound('click');
+
+            window.setTimeout(function () {
+              window.location.href = href;
+            }, 65);
+          });
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         7. AKSI MANUAL BADGE SINKRONISASI
+         -------------------------------------------------------------------- */
+      function bindSyncBadgeAction() {
+        if (!syncBadgeEl) return;
+        syncBadgeEl.addEventListener('click', async function () {
+          AppCore.playSound('click');
+          try {
+            await AppCore.flushOutbox();
+          } catch (_err) {
+            // Lanjut refresh bootstrap
+          }
+          await loadBootstrapCacheFirst(true);
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         8. BOOTSTRAP UTAMA HALAMAN LAUNCHER
+         -------------------------------------------------------------------- */
+      async function bootLauncher() {
+        initSplashScreen();
+        bindBrandAssets();
+        startLiveClock();
+        bindMpaNavigationSounds();
+        bindSyncBadgeAction();
+
+        if (versionLabelEl && AppCore.CONFIG && AppCore.CONFIG.CACHE_VERSION) {
+          versionLabelEl.textContent = AppCore.CONFIG.CACHE_VERSION.replace('sigma-r2-', '');
+        }
+
+        await AppCore.init({
+          page: 'launcher',
+          requireIdleLock: false
+        });
+
+        AppCore.registerPwaInstall(installBtnEl);
+        await loadBootstrapCacheFirst(false);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootLauncher);
+      } else {
+        bootLauncher();
+      }
+    })();
+  </script>
+</body>
+</html>

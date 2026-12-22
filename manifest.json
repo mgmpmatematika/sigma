@@ -1,0 +1,64 @@
+{
+  "id": "./",
+  "name": "SIGMA R-2",
+  "short_name": "SIGMA R-2",
+  "description": "Sistem Integrasi Guru Matematika Rayon 2",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "theme_color": "#04393E",
+  "background_color": "#FAF7EE",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Portal Sigma",
+      "short_name": "Portal",
+      "description": "Buka Portal Guru SIGMA R-2",
+      "url": "./portal.html",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Jejak Kehadiran",
+      "short_name": "Presensi",
+      "description": "Buka modul Presensi & Galeri SIGMA R-2",
+      "url": "./kehadiran.html",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

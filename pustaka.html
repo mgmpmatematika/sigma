@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04393E" />
+  <meta name="description" content="Ruang Pustaka SIGMA R-2 — Perangkat Ajar & Bank Soal MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <title>Ruang Pustaka — SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    /* Penyesuaian lokal ringan khusus Ruang Pustaka (menggunakan design tokens app.css) */
+    .pustaka-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap .search-icon {
+      position: absolute;
+      left: 13px;
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .form-input {
+      padding-left: 40px;
+      padding-right: 42px;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 4px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--bg-muted);
+      color: var(--text-main);
+    }
+
+    .doc-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .doc-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--brand-primary-soft);
+      color: var(--brand-primary);
+      border: 1px solid rgba(4, 57, 62, 0.1);
+    }
+
+    .doc-icon-box.is-link {
+      background: var(--brand-gold-soft);
+      color: #7D5B1A;
+      border-color: rgba(201, 157, 74, 0.35);
+    }
+
+    .doc-icon-box svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .doc-desc {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .doc-portal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .doc-action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--brand-primary);
+      background: var(--bg-base);
+      text-align: center;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .upload-dropzone:hover {
+      background: var(--brand-primary-soft);
+    }
+
+    .upload-dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-preview-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--status-ok-soft);
+      border: 1px solid rgba(30, 126, 90, 0.25);
+      color: #14593F;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .file-existing-note {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .quick-subcat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-subcat-btn {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-muted);
+      color: var(--brand-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .quick-subcat-btn:hover,
+    .quick-subcat-btn.is-selected {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .form-input {
+      padding-right: 48px;
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 4px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .password-toggle-btn:hover {
+      background: var(--bg-muted);
+      color: var(--brand-primary);
+    }
+
+    .user-session-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      font-size: 0.8125rem;
+    }
+  </style>
+</head>
+<body class="auth-locked">
+  <!-- Header Resmi SIGMA R-2 dirender oleh AppCore.renderHeader() -->
+  <div id="app-header-mount"></div>
+
+  <!-- ======================================================================
+       AUTH GATE & IDLE LOCK OVERLAY (#auth-gate)
+       Akses: Ketua, Pengurus, atau guru dengan allow_pustaka === true
+       ====================================================================== -->
+  <div id="auth-gate" class="auth-overlay is-open" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./assets/logo-sigma.png" data-fallback="LOGO_SIGMA" alt="Logo SIGMA R-2" />
+        <div class="badge badge-gold">Sub-Program 4</div>
+        <h1 id="auth-gate-title" class="auth-title">Ruang Pustaka</h1>
+        <p class="auth-subtitle">Perangkat Ajar &amp; Bank Soal — MGMP Matematika SMP Rayon 2</p>
+      </div>
+
+      <div id="auth-error-box" class="alert-banner alert-err hidden" role="alert"></div>
+
+      <form id="auth-login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="auth-guru-select">
+            Pilih Nama Pengelola <span class="req">*</span>
+          </label>
+          <select id="auth-guru-select" class="form-select" required>
+            <option value="">Memuat daftar pengelola...</option>
+          </select>
+          <div class="form-hint">Hanya menampilkan Ketua, Pengurus, atau Guru dengan izin Ruang Pustaka.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="auth-code-input">
+            Kode Akses Ruang Pustaka <span class="req">*</span>
+          </label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="auth-code-input"
+              class="form-input"
+              placeholder="Masukkan kode akses Ruang Pustaka"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="btn-toggle-auth-code"
+              class="password-toggle-btn"
+              aria-label="Tampilkan atau sembunyikan kode akses"
+              title="Tampilkan / Sembunyikan"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-auth-submit" class="btn btn-primary btn-block mt-md">
+          Masuk ke Ruang Pustaka
+        </button>
+
+        <button type="button" id="btn-auth-reload" class="btn btn-outline btn-block mt-sm hidden">
+          Muat Ulang Daftar Pengelola
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="./index.html" class="btn btn-ghost btn-sm">
+          &larr; Kembali ke Beranda SIGMA R-2
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       KONTEN UTAMA RUANG PUSTAKA
+       ====================================================================== -->
+  <main class="app-main" id="pustaka-main">
+    <!-- Strip Identitas Pengelola Aktif -->
+    <div class="user-session-strip" id="session-strip">
+      <div>
+        <span class="text-muted">Pengelola aktif: </span>
+        <strong id="session-user-name">-</strong>
+      </div>
+      <span class="badge badge-primary" id="session-user-role">PUSTAKA</span>
+    </div>
+
+    <!-- TAB 1: PERANGKAT AJAR (#tab-perangkat) -->
+    <section id="tab-perangkat" class="tab-panel is-active" aria-label="Perangkat Ajar">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Perangkat Ajar</h1>
+          <p class="section-subtitle">Modul ajar, ATP, LKPD, bahan presentasi, dan perangkat pembelajaran Matematika SMP.</p>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Perangkat Ajar</span>
+          <span class="stat-value" id="stat-perangkat-total">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tampil di Portal</span>
+          <span class="stat-value is-ok" id="stat-perangkat-portal">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">File Drive / Tautan</span>
+          <span class="stat-value is-gold" id="stat-perangkat-source">0 / 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BANK SOAL (#tab-soal) -->
+    <section id="tab-soal" class="tab-panel" aria-label="Bank Soal">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Bank Soal</h1>
+          <p class="section-subtitle">Kumpulan soal STS, SAS, asesmen formatif, kisi-kisi, dan latihan olimpiade.</p>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Bank Soal</span>
+          <span class="stat-value" id="stat-soal-total">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tampil di Portal</span>
+          <span class="stat-value is-ok" id="stat-soal-portal">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">File Drive / Tautan</span>
+          <span class="stat-value is-gold" id="stat-soal-source">0 / 0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAR PENCARIAN (#pustaka-search) & FILTER SUB-KATEGORI -->
+    <div class="pustaka-toolbar">
+      <div class="search-bar" style="margin-bottom:0;">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="search"
+            id="pustaka-search"
+            class="form-input"
+            placeholder="Cari judul, sub-kategori, atau nama berkas..."
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="btn-clear-search"
+            class="search-clear-btn hidden"
+            aria-label="Bersihkan pencarian"
+            title="Bersihkan"
+          >&times;</button>
+        </div>
+      </div>
+
+      <div id="subcat-filter-chips" class="chip-group" style="margin-bottom:0;" role="tablist" aria-label="Filter sub-kategori">
+        <!-- Dirender dinamis (Semua, Kelas VII, Kelas VIII, Kelas IX, Umum, dll.) -->
+      </div>
+    </div>
+
+    <!-- DAFTAR BERKAS RUANG PUSTAKA (#pustaka-list) -->
+    <div id="pustaka-list" class="list-stack" aria-live="polite">
+      <div class="empty-state">
+        <div class="empty-state-title">Memuat daftar pustaka...</div>
+        <p class="text-sm">Menyiapkan data perangkat ajar dan bank soal dari cache lokal.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================
+       FAB TAMBAH DOKUMEN (#btn-fab-add)
+       ====================================================================== -->
+  <button type="button" id="btn-fab-add" class="fab-add" aria-label="Tambah dokumen baru">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+    <span>Tambah</span>
+  </button>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION BAR (2 TAB: PERANGKAT AJAR & BANK SOAL)
+       ====================================================================== -->
+  <nav class="bottom-nav" aria-label="Navigasi Ruang Pustaka">
+    <div class="bottom-nav-inner">
+      <button
+        type="button"
+        class="bottom-nav-item is-active"
+        data-tab-btn="PERANGKAT_AJAR"
+        aria-controls="tab-perangkat"
+        aria-selected="true"
+      >
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Perangkat Ajar</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav-item"
+        data-tab-btn="BANK_SOAL"
+        aria-controls="tab-soal"
+        aria-selected="false"
+      >
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="9" y1="13" x2="15" y2="13" />
+            <line x1="9" y1="17" x2="13" y2="17" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Bank Soal</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       BOTTOM SHEET TAMBAH / EDIT DOKUMEN (#pustaka-modal)
+       ====================================================================== -->
+  <div id="pustaka-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+
+  <section
+    id="pustaka-modal"
+    class="bottom-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pustaka-modal-title"
+    aria-hidden="true"
+  >
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="pustaka-modal-title" class="sheet-title">Tambah Dokumen Pustaka</h2>
+      </div>
+      <button type="button" id="btn-close-modal" class="btn btn-ghost btn-icon" aria-label="Tutup formulir">
+        &times;
+      </button>
+    </div>
+
+    <form id="pustaka-form" class="sheet-body" novalidate>
+      <input type="hidden" id="doc-id-input" value="" />
+
+      <!-- Kategori -->
+      <div class="form-group">
+        <label class="form-label" for="doc-kategori-select">
+          Kategori Pustaka <span class="req">*</span>
+        </label>
+        <select id="doc-kategori-select" class="form-select" required>
+          <option value="PERANGKAT_AJAR">Perangkat Ajar</option>
+          <option value="BANK_SOAL">Bank Soal</option>
+        </select>
+      </div>
+
+      <!-- Judul Wajib -->
+      <div class="form-group">
+        <label class="form-label" for="doc-judul-input">
+          Judul Dokumen <span class="req">*</span>
+        </label>
+        <input
+          type="text"
+          id="doc-judul-input"
+          class="form-input"
+          placeholder="Contoh: Modul Ajar Teorema Pythagoras Kelas VIII"
+          maxlength="160"
+          required
+        />
+      </div>
+
+      <!-- Sub-Kategori -->
+      <div class="form-group">
+        <label class="form-label" for="doc-subkategori-input">
+          Sub-Kategori
+        </label>
+        <input
+          type="text"
+          id="doc-subkategori-input"
+          class="form-input"
+          list="subcat-datalist"
+          placeholder="Contoh: Kelas VII, Kelas VIII, Kelas IX, Umum"
+          maxlength="60"
+        />
+        <datalist id="subcat-datalist">
+          <option value="Kelas VII"></option>
+          <option value="Kelas VIII"></option>
+          <option value="Kelas IX"></option>
+          <option value="Umum"></option>
+          <option value="Semester Ganjil"></option>
+          <option value="Semester Genap"></option>
+          <option value="STS / PTS"></option>
+          <option value="SAS / PAS"></option>
+          <option value="Olimpiade"></option>
+        </datalist>
+        <div class="quick-subcat-row" id="quick-subcat-pills">
+          <button type="button" class="quick-subcat-btn" data-quick-subcat="Kelas VII">Kelas VII</button>
+          <button type="button" class="quick-subcat-btn" data-quick-subcat="Kelas VIII">Kelas VIII</button>
+          <button type="button" class="quick-subcat-btn" data-quick-subcat="Kelas IX">Kelas IX</button>
+          <button type="button" class="quick-subcat-btn" data-quick-subcat="Umum">Umum</button>
+        </div>
+      </div>
+
+      <!-- Pemilih Mode Unggah (File <= 4 MB vs Tautan Drive) -->
+      <div class="form-group">
+        <span class="form-label">Sumber Berkas <span class="req">*</span></span>
+        <div class="segmented" role="tablist" aria-label="Mode unggah berkas">
+          <button
+            type="button"
+            id="btn-mode-file"
+            class="segmented-btn is-active"
+            data-source-mode="UPLOAD_DRIVE"
+            role="tab"
+            aria-selected="true"
+            aria-controls="upload-mode-file"
+          >
+            Unggah File (&le; 4 MB)
+          </button>
+          <button
+            type="button"
+            id="btn-mode-link"
+            class="segmented-btn"
+            data-source-mode="EXTERNAL_LINK"
+            role="tab"
+            aria-selected="false"
+            aria-controls="upload-mode-link"
+          >
+            Tautan Drive / Cloud
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 1: UNGGAH FILE LANGSUNG (#upload-mode-file) -->
+      <div id="upload-mode-file" class="form-group" role="tabpanel">
+        <div id="existing-file-info" class="file-existing-note hidden"></div>
+
+        <label class="upload-dropzone" for="doc-file-input">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand-primary);" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <strong style="color:var(--brand-primary);font-size:0.88rem;">Pilih Berkas dari HP / Laptop</strong>
+          <span class="text-xs text-muted">PDF, DOCX, XLSX, PPTX, ZIP, atau Gambar &bull; Maksimal 4 MB</span>
+          <input
+            type="file"
+            id="doc-file-input"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,image/jpeg,image/png,image/webp,application/pdf"
+          />
+        </label>
+
+        <!-- Preview File Terpilih -->
+        <div id="selected-file-preview" class="file-preview-pill hidden">
+          <div style="min-width:0;flex:1 1 auto;">
+            <div class="font-bold" id="selected-file-name" style="word-break:break-word;">-</div>
+            <div class="text-xs" id="selected-file-meta">-</div>
+          </div>
+          <button type="button" id="btn-remove-selected-file" class="btn btn-ghost btn-sm" style="color:var(--status-err);min-height:36px;padding:4px 10px;">
+            Hapus
+          </button>
+        </div>
+
+        <!-- Peringatan Ramah Saat File > 4 MB + Tombol Pintas ke Mode Tautan Drive -->
+        <div id="file-oversize-alert" class="alert-banner alert-warn hidden mt-sm" role="alert" style="flex-direction:column;gap:8px;">
+          <div id="file-oversize-msg" style="font-weight:600;"></div>
+          <button type="button" id="btn-switch-to-link" class="btn btn-gold btn-sm">
+            Beralih ke Mode Tautan Google Drive &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE 2: TAUTAN GOOGLE DRIVE / CLOUD (#upload-mode-link) -->
+      <div id="upload-mode-link" class="form-group hidden" role="tabpanel">
+        <label class="form-label" for="doc-url-input">
+          URL Tautan Google Drive / Cloud <span class="req">*</span>
+        </label>
+        <input
+          type="url"
+          id="doc-url-input"
+          class="form-input"
+          placeholder="https://drive.google.com/file/d/..."
+          autocomplete="off"
+        />
+        <div class="form-hint">
+          Wajib diawali <strong>https://</strong>. Cocok untuk file berukuran di atas 4 MB (video, bundel ZIP, PDF besar). Pastikan akses tautan Drive diatur ke <em>Siapa saja yang memiliki link dapat melihat</em>.
+        </div>
+        <div id="doc-url-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- PROGRESSIVE DISCLOSURE: + OPSI TAMBAHAN -->
+      <button
+        type="button"
+        id="btn-toggle-optional"
+        class="optional-toggle"
+        aria-expanded="false"
+        aria-controls="doc-optional-fields"
+      >
+        <span>+ Opsi Tambahan (Deskripsi &amp; Status Portal)</span>
+        <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      <div id="doc-optional-fields" class="optional-fields">
+        <div class="form-group">
+          <label class="form-label" for="doc-deskripsi-input">Deskripsi Singkat</label>
+          <textarea
+            id="doc-deskripsi-input"
+            class="form-textarea"
+            rows="3"
+            maxlength="400"
+            placeholder="Catatan ringkas isi dokumen, semester, atau panduan penggunaan untuk guru..."
+          ></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="switch" for="doc-tampil-portal">
+            <input type="checkbox" id="doc-tampil-portal" checked />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-label">Tampil di Portal Sigma (dapat diunduh seluruh guru)</span>
+          </label>
+        </div>
+      </div>
+    </form>
+
+    <div class="sheet-footer">
+      <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Batal</button>
+      <button type="submit" form="pustaka-form" id="btn-save-doc" class="btn btn-primary">
+        Simpan Dokumen
+      </button>
+    </div>
+  </section>
+
+  <!-- Mesin Inti Global SIGMA R-2 -->
+  <script src="./js/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const App = window.AppCore;
+      const ALLOWED_ROLES = ['KETUA', 'PENGURUS', 'PUSTAKA'];
+      const PUSTAKA_CATEGORIES = ['PERANGKAT_AJAR', 'BANK_SOAL'];
+      const DEFAULT_SUBCATS = ['Kelas VII', 'Kelas VIII', 'Kelas IX', 'Umum'];
+      const SYNC_SCOPES = ['Documents', 'MasterGuru'];
+
+      /* ======================================================================
+         STATE HALAMAN RUANG PUSTAKA
+         ====================================================================== */
+      const state = {
+        session: null,
+        guruOptions: [],
+        documents: [],
+        activeTab: 'PERANGKAT_AJAR',
+        searchQuery: '',
+        activeSubcat: 'ALL',
+        modalMode: 'ADD', // 'ADD' | 'EDIT'
+        editingDoc: null,
+        sourceMode: 'UPLOAD_DRIVE', // 'UPLOAD_DRIVE' | 'EXTERNAL_LINK'
+        pendingFile: null, // { base64, mime, name, sizeKb, sizeBytes }
+        isSubmitting: false,
+        togglingIds: new Set()
+      };
+
+      /* ======================================================================
+         REFERENSI ELEMEN DOM KUNCI
+         ====================================================================== */
+      const dom = {
+        authGate: document.getElementById('auth-gate'),
+        authForm: document.getElementById('auth-login-form'),
+        authGuruSelect: document.getElementById('auth-guru-select'),
+        authCodeInput: document.getElementById('auth-code-input'),
+        authErrorBox: document.getElementById('auth-error-box'),
+        btnAuthSubmit: document.getElementById('btn-auth-submit'),
+        btnAuthReload: document.getElementById('btn-auth-reload'),
+        btnToggleAuthCode: document.getElementById('btn-toggle-auth-code'),
+
+        sessionUserName: document.getElementById('session-user-name'),
+        sessionUserRole: document.getElementById('session-user-role'),
+
+        tabPerangkat: document.getElementById('tab-perangkat'),
+        tabSoal: document.getElementById('tab-soal'),
+        tabButtons: document.querySelectorAll('[data-tab-btn]'),
+
+        statPerangkatTotal: document.getElementById('stat-perangkat-total'),
+        statPerangkatPortal: document.getElementById('stat-perangkat-portal'),
+        statPerangkatSource: document.getElementById('stat-perangkat-source'),
+        statSoalTotal: document.getElementById('stat-soal-total'),
+        statSoalPortal: document.getElementById('stat-soal-portal'),
+        statSoalSource: document.getElementById('stat-soal-source'),
+
+        searchInput: document.getElementById('pustaka-search'),
+        btnClearSearch: document.getElementById('btn-clear-search'),
+        subcatFilterChips: document.getElementById('subcat-filter-chips'),
+        pustakaList: document.getElementById('pustaka-list'),
+        btnFabAdd: document.getElementById('btn-fab-add'),
+
+        backdrop: document.getElementById('pustaka-backdrop'),
+        modal: document.getElementById('pustaka-modal'),
+        modalTitle: document.getElementById('pustaka-modal-title'),
+        btnCloseModal: document.getElementById('btn-close-modal'),
+        btnCancelModal: document.getElementById('btn-cancel-modal'),
+        form: document.getElementById('pustaka-form'),
+        docIdInput: document.getElementById('doc-id-input'),
+        docKategoriSelect: document.getElementById('doc-kategori-select'),
+        docJudulInput: document.getElementById('doc-judul-input'),
+        docSubkategoriInput: document.getElementById('doc-subkategori-input'),
+        quickSubcatBtns: document.querySelectorAll('[data-quick-subcat]'),
+
+        btnModeFile: document.getElementById('btn-mode-file'),
+        btnModeLink: document.getElementById('btn-mode-link'),
+        uploadModeFile: document.getElementById('upload-mode-file'),
+        uploadModeLink: document.getElementById('upload-mode-link'),
+
+        existingFileInfo: document.getElementById('existing-file-info'),
+        docFileInput: document.getElementById('doc-file-input'),
+        selectedFilePreview: document.getElementById('selected-file-preview'),
+        selectedFileName: document.getElementById('selected-file-name'),
+        selectedFileMeta: document.getElementById('selected-file-meta'),
+        btnRemoveSelectedFile: document.getElementById('btn-remove-selected-file'),
+        fileOversizeAlert: document.getElementById('file-oversize-alert'),
+        fileOversizeMsg: document.getElementById('file-oversize-msg'),
+        btnSwitchToLink: document.getElementById('btn-switch-to-link'),
+
+        docUrlInput: document.getElementById('doc-url-input'),
+        docUrlError: document.getElementById('doc-url-error'),
+
+        btnToggleOptional: document.getElementById('btn-toggle-optional'),
+        docOptionalFields: document.getElementById('doc-optional-fields'),
+        docDeskripsiInput: document.getElementById('doc-deskripsi-input'),
+        docTampilPortal: document.getElementById('doc-tampil-portal'),
+        btnSaveDoc: document.getElementById('btn-save-doc')
+      };
+
+      /* ======================================================================
+         HELPER UTILITAS & NORMALISASI DATA
+         ====================================================================== */
+
+      function toBool(val, fallback) {
+        if (typeof val === 'boolean') return val;
+        if (typeof val === 'string') {
+          const upper = val.trim().toUpperCase();
+          if (upper === 'TRUE' || upper === '1' || upper === 'YES') return true;
+          if (upper === 'FALSE' || upper === '0' || upper === 'NO') return false;
+        }
+        if (typeof val === 'number') return val !== 0;
+        return Boolean(fallback);
+      }
+
+      function isEligiblePustaka(guru) {
+        if (!guru) return false;
+        if (guru.is_active === false || String(guru.is_active).toUpperCase() === 'FALSE') {
+          return false;
+        }
+        const jab = String(guru.jabatan || '').trim().toLowerCase();
+        const allow = toBool(guru.allow_pustaka, false);
+        return jab === 'ketua' || jab === 'pengurus' || allow;
+      }
+
+      function normalizeDoc(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        return {
+          doc_id: String(raw.doc_id || raw.id || '').trim(),
+          kategori: String(raw.kategori || 'PERANGKAT_AJAR').trim().toUpperCase(),
+          sub_kategori: String(raw.sub_kategori || '').trim(),
+          judul: String(raw.judul || '').trim(),
+          deskripsi: String(raw.deskripsi || '').trim(),
+          source_type: String(raw.source_type || 'UPLOAD_DRIVE').trim().toUpperCase(),
+          drive_file_id: String(raw.drive_file_id || '').trim(),
+          file_url: String(raw.file_url || raw.externalUrl || '').trim(),
+          file_name: String(raw.file_name || raw.fileName || '').trim(),
+          file_mime: String(raw.file_mime || raw.fileMime || '').trim(),
+          file_size_kb: Math.max(0, Math.round(Number(raw.file_size_kb) || 0)),
+          tampil_portal: toBool(raw.tampil_portal, true),
+          uploaded_by_guru_id: String(raw.uploaded_by_guru_id || '').trim(),
+          created_at: String(raw.created_at || '').trim(),
+          updated_at: String(raw.updated_at || raw.created_at || '').trim(),
+          is_deleted: toBool(raw.is_deleted, false),
+          _pendingSync: Boolean(raw._pendingSync)
+        };
+      }
+
+      function filterActivePustakaDocs(rows) {
+        if (!Array.isArray(rows)) return [];
+        return rows
+          .map(normalizeDoc)
+          .filter(function (doc) {
+            return (
+              doc &&
+              doc.doc_id &&
+              !doc.is_deleted &&
+              PUSTAKA_CATEGORIES.indexOf(doc.kategori) !== -1
+            );
+          })
+          .sort(function (a, b) {
+            const ta = a.updated_at || a.created_at || '';
+            const tb = b.updated_at || b.created_at || '';
+            if (ta !== tb) return tb.localeCompare(ta);
+            return b.doc_id.localeCompare(a.doc_id);
+          });
+      }
+
+      function formatFileSizeKb(kb, sourceType) {
+        if (sourceType === 'EXTERNAL_LINK') {
+          return 'Tautan Eksternal';
+        }
+        const n = Number(kb) || 0;
+        if (n <= 0) return 'File Drive';
+        if (n >= 1024) {
+          return (n / 1024).toFixed(2).replace('.', ',') + ' MB';
+        }
+        return n + ' KB';
+      }
+
+      function getSafeExternalUrl(url) {
+        const clean = String(url || '').trim();
+        if (/^https?:\/\//i.test(clean)) {
+          return clean;
+        }
+        return '';
+      }
+
+      function isValidHttpsUrl(url) {
+        const clean = String(url || '').trim();
+        if (!clean.toLowerCase().startsWith('https://')) return false;
+        try {
+          const parsed = new URL(clean);
+          return parsed.protocol === 'https:' && Boolean(parsed.hostname);
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function getFileBadgeExt(doc) {
+        if (doc.source_type === 'EXTERNAL_LINK') return 'LINK';
+        const name = (doc.file_name || '').toLowerCase();
+        const mime = (doc.file_mime || '').toLowerCase();
+        if (name.endsWith('.pdf') || mime.indexOf('pdf') !== -1) return 'PDF';
+        if (name.endsWith('.docx') || name.endsWith('.doc') || mime.indexOf('word') !== -1) return 'DOCX';
+        if (name.endsWith('.xlsx') || name.endsWith('.xls') || mime.indexOf('sheet') !== -1 || mime.indexOf('excel') !== -1) return 'XLSX';
+        if (name.endsWith('.pptx') || name.endsWith('.ppt') || mime.indexOf('presentation') !== -1) return 'PPTX';
+        if (name.endsWith('.zip') || name.endsWith('.rar') || mime.indexOf('zip') !== -1) return 'ZIP';
+        if (mime.indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif)$/.test(name)) return 'IMG';
+        return 'FILE';
+      }
+
+      function setButtonLoading(btn, isLoading, loadingText, defaultText) {
+        if (!btn) return;
+        if (isLoading) {
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner" aria-hidden="true"></span>' +
+            '<span>' + App.escapeHtml(loadingText || 'Memproses...') + '</span>';
+        } else {
+          btn.disabled = false;
+          btn.textContent = defaultText || 'Simpan';
+        }
+      }
+
+      /* ======================================================================
+         AUTH GATE & BOOTSTRAP PENGELOLA PUSTAKA
+         ====================================================================== */
+
+      function showAuthError(msg) {
+        if (!msg) {
+          dom.authErrorBox.classList.add('hidden');
+          dom.authErrorBox.textContent = '';
+          return;
+        }
+        dom.authErrorBox.textContent = msg;
+        dom.authErrorBox.classList.remove('hidden');
+      }
+
+      function renderAuthGuruDropdown(guruList) {
+        const eligible = (Array.isArray(guruList) ? guruList : [])
+          .filter(isEligiblePustaka)
+          .sort(function (a, b) {
+            const rank = function (j) {
+              const s = String(j || '').toLowerCase();
+              if (s === 'ketua') return 1;
+              if (s === 'pengurus') return 2;
+              return 3;
+            };
+            const diff = rank(a.jabatan) - rank(b.jabatan);
+            if (diff !== 0) return diff;
+            return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+          });
+
+        state.guruOptions = eligible;
+
+        if (eligible.length === 0) {
+          dom.authGuruSelect.innerHTML =
+            '<option value="">Belum ada pengelola Ruang Pustaka terdaftar</option>';
+          dom.btnAuthReload.classList.remove('hidden');
+          return;
+        }
+
+        dom.btnAuthReload.classList.add('hidden');
+        let html = '<option value="">-- Pilih Nama Anda --</option>';
+        for (let i = 0; i < eligible.length; i++) {
+          const g = eligible[i];
+          const label =
+            App.escapeHtml(g.nama) +
+            ' — ' +
+            App.escapeHtml(g.jabatan || 'Pengelola') +
+            (g.asal_sekolah ? ' (' + App.escapeHtml(g.asal_sekolah) + ')' : '');
+          html += '<option value="' + App.escapeHtml(g.guru_id) + '">' + label + '</option>';
+        }
+        dom.authGuruSelect.innerHTML = html;
+      }
+
+      async function loadBootstrapGurus() {
+        // 1. Tampilkan cache lokal terlebih dahulu (Cache-First)
+        try {
+          const cached =
+            (await App.dbGet('cache', 'bootstrap_public')) ||
+            (await App.dbGet('cache', 'MasterGuru')) ||
+            (await App.dbGet('cache', 'gurus'));
+          if (cached) {
+            const list = Array.isArray(cached) ? cached : cached.guruOptions;
+            if (Array.isArray(list) && list.length > 0) {
+              renderAuthGuruDropdown(list);
+            }
+          }
+        } catch (_err) {}
+
+        // 2. Tarik daftar terbaru dari bootstrap.public
+        if (!navigator.onLine) {
+          if (state.guruOptions.length === 0) {
+            showAuthError('Perangkat sedang offline dan daftar pengelola belum tersimpan di cache.');
+            dom.btnAuthReload.classList.remove('hidden');
+          }
+          return;
+        }
+
+        try {
+          const res = await App.request('bootstrap.public', {}, { silentBadge: true });
+          const data = (res && res.data) || {};
+          const guruOptions = Array.isArray(data.guruOptions) ? data.guruOptions : [];
+          await App.dbPut('cache', 'bootstrap_public', data);
+          renderAuthGuruDropdown(guruOptions);
+          showAuthError('');
+        } catch (err) {
+          if (state.guruOptions.length === 0) {
+            showAuthError((err && err.message) || 'Gagal memuat daftar pengelola Ruang Pustaka.');
+            dom.btnAuthReload.classList.remove('hidden');
+          }
+        }
+      }
+
+      function updateSessionDisplay(session) {
+        if (!session) return;
+        const guru = session.guru || {};
+        dom.sessionUserName.textContent = guru.nama || session.guruId || 'Pengelola';
+        dom.sessionUserRole.textContent = session.role || 'PUSTAKA';
+      }
+
+      function handleSessionLocked() {
+        state.session = null;
+        closeDocumentModal();
+        dom.authCodeInput.value = '';
+        showAuthError('');
+        loadBootstrapGurus();
+      }
+
+      async function onUnlocked(session) {
+        state.session = session;
+        updateSessionDisplay(session);
+        App.startIdleWatcher(App.CONFIG.IDLE_TIMEOUT_MS, handleSessionLocked);
+
+        await loadDocumentsFromCache();
+        renderAll();
+
+        if (navigator.onLine) {
+          syncPustakaData(false).catch(function () {});
+        }
+      }
+
+      async function handleAuthSubmit(ev) {
+        ev.preventDefault();
+        App.playSound('click');
+        showAuthError('');
+
+        const guruId = dom.authGuruSelect.value.trim();
+        const code = dom.authCodeInput.value.trim();
+
+        if (!guruId) {
+          showAuthError('Silakan pilih nama pengelola terlebih dahulu.');
+          dom.authGuruSelect.focus();
+          return;
+        }
+        if (!code) {
+          showAuthError('Silakan masukkan kode akses Ruang Pustaka.');
+          dom.authCodeInput.focus();
+          return;
+        }
+
+        setButtonLoading(dom.btnAuthSubmit, true, 'Memverifikasi...', 'Masuk ke Ruang Pustaka');
+        try {
+          const res = await App.request('auth.loginRole', {
+            module: 'PUSTAKA',
+            guruId: guruId,
+            code: code
+          });
+
+          const data = (res && res.data) || {};
+          const saved = App.saveSession({
+            token: data.token,
+            role: data.role || 'PENGURUS',
+            guruId: (data.guru && data.guru.guru_id) || guruId,
+            guru: data.guru || null,
+            module: 'PUSTAKA'
+          });
+
+          dom.authCodeInput.value = '';
+          App.playSound('ok');
+          App.toast('Selamat datang di Ruang Pustaka, ' + ((saved.guru && saved.guru.nama) || 'Pengelola') + '!', 'ok');
+          App.requireAuth(ALLOWED_ROLES, onUnlocked);
+        } catch (err) {
+          App.playSound('err');
+          showAuthError((err && err.message) || 'Kode akses Ruang Pustaka tidak valid.');
+        } finally {
+          setButtonLoading(dom.btnAuthSubmit, false, '', 'Masuk ke Ruang Pustaka');
+        }
+      }
+
+      /* ======================================================================
+         CACHE LOKAL & SMART SYNC DOKUMEN
+         ====================================================================== */
+
+      async function loadDocumentsFromCache() {
+        try {
+          const raw =
+            (await App.dbGet('cache', 'Documents')) ||
+            (await App.dbGet('cache', 'documents')) ||
+            [];
+          state.documents = filterActivePustakaDocs(raw);
+        } catch (_err) {
+          state.documents = [];
+        }
+      }
+
+      async function saveDocumentsToCache(updatedPustakaDocs) {
+        try {
+          const existingAll =
+            (await App.dbGet('cache', 'Documents')) ||
+            (await App.dbGet('cache', 'documents')) ||
+            [];
+          // Pertahankan dokumen kategori lain (PROGRAM_KERJA, LPJ, LAINNYA) agar integritas cache terjaga
+          const nonPustaka = (Array.isArray(existingAll) ? existingAll : []).filter(function (row) {
+            if (!row) return false;
+            const cat = String(row.kategori || '').toUpperCase();
+            return PUSTAKA_CATEGORIES.indexOf(cat) === -1;
+          });
+          const merged = updatedPustakaDocs.concat(nonPustaka);
+          await App.dbPut('cache', 'Documents', merged);
+        } catch (_err) {}
+      }
+
+      async function syncPustakaData(force) {
+        if (!App.getSession()) return;
+        const result = await App.smartSync(SYNC_SCOPES, Boolean(force));
+        if (result && result.changed) {
+          const rows = result.changed.Documents || result.changed.documents;
+          if (Array.isArray(rows)) {
+            state.documents = filterActivePustakaDocs(rows);
+            renderAll();
+          }
+          const gurus = result.changed.MasterGuru || result.changed.gurus;
+          if (Array.isArray(gurus)) {
+            renderAuthGuruDropdown(gurus);
+          }
+        } else {
+          await loadDocumentsFromCache();
+          renderAll();
+        }
+      }
+
+      function upsertLocalDoc(docRaw) {
+        const doc = normalizeDoc(docRaw);
+        if (!doc || !doc.doc_id) return;
+
+        const idx = state.documents.findIndex(function (item) {
+          return item.doc_id === doc.doc_id;
+        });
+
+        if (doc.is_deleted || PUSTAKA_CATEGORIES.indexOf(doc.kategori) === -1) {
+          if (idx >= 0) state.documents.splice(idx, 1);
+        } else if (idx >= 0) {
+          state.documents[idx] = doc;
+        } else {
+          state.documents.unshift(doc);
+        }
+
+        state.documents = filterActivePustakaDocs(state.documents);
+        saveDocumentsToCache(state.documents);
+      }
+
+      function removeLocalDoc(docId) {
+        state.documents = state.documents.filter(function (item) {
+          return item.doc_id !== docId;
+        });
+        saveDocumentsToCache(state.documents);
+      }
+
+      /* ======================================================================
+         RENDER UI: KPI, FILTER SUB-KATEGORI & DAFTAR BERKAS (#pustaka-list)
+         ====================================================================== */
+
+      function updateStats() {
+        const perangkat = state.documents.filter(function (d) { return d.kategori === 'PERANGKAT_AJAR'; });
+        const soal = state.documents.filter(function (d) { return d.kategori === 'BANK_SOAL'; });
+
+        const pPortal = perangkat.filter(function (d) { return d.tampil_portal; }).length;
+        const pDrive = perangkat.filter(function (d) { return d.source_type === 'UPLOAD_DRIVE'; }).length;
+        const pLink = perangkat.length - pDrive;
+
+        const sPortal = soal.filter(function (d) { return d.tampil_portal; }).length;
+        const sDrive = soal.filter(function (d) { return d.source_type === 'UPLOAD_DRIVE'; }).length;
+        const sLink = soal.length - sDrive;
+
+        dom.statPerangkatTotal.textContent = String(perangkat.length);
+        dom.statPerangkatPortal.textContent = String(pPortal);
+        dom.statPerangkatSource.textContent = pDrive + ' / ' + pLink;
+
+        dom.statSoalTotal.textContent = String(soal.length);
+        dom.statSoalPortal.textContent = String(sPortal);
+        dom.statSoalSource.textContent = sDrive + ' / ' + sLink;
+      }
+
+      function renderSubcatChips() {
+        const docsInTab = state.documents.filter(function (d) {
+          return d.kategori === state.activeTab;
+        });
+
+        // Kumpulkan sub-kategori standar + sub-kategori kustom yang ada di data
+        const subcats = DEFAULT_SUBCATS.slice();
+        const seenLower = new Set(subcats.map(function (s) { return s.toLowerCase(); }));
+
+        for (let i = 0; i < docsInTab.length; i++) {
+          const sc = (docsInTab[i].sub_kategori || '').trim();
+          if (sc && !seenLower.has(sc.toLowerCase())) {
+            seenLower.add(sc.toLowerCase());
+            subcats.push(sc);
+          }
+        }
+
+        // Pastikan activeSubcat masih valid di tab ini
+        if (state.activeSubcat !== 'ALL' && !seenLower.has(state.activeSubcat.toLowerCase())) {
+          state.activeSubcat = 'ALL';
+        }
+
+        let html =
+          '<button type="button" class="chip' + (state.activeSubcat === 'ALL' ? ' is-active' : '') + '" data-subcat-chip="ALL">' +
+          'Semua (' + docsInTab.length + ')' +
+          '</button>';
+
+        for (let j = 0; j < subcats.length; j++) {
+          const label = subcats[j];
+          const count = docsInTab.filter(function (d) {
+            return (d.sub_kategori || 'Umum').toLowerCase() === label.toLowerCase();
+          }).length;
+          const isActive = state.activeSubcat.toLowerCase() === label.toLowerCase();
+          html +=
+            '<button type="button" class="chip' + (isActive ? ' is-active' : '') + '" data-subcat-chip="' + App.escapeHtml(label) + '">' +
+            App.escapeHtml(label) + (count > 0 ? ' (' + count + ')' : '') +
+            '</button>';
+        }
+
+        dom.subcatFilterChips.innerHTML = html;
+      }
+
+      function getFilteredDocs() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const subFilter = state.activeSubcat.toLowerCase();
+
+        return state.documents.filter(function (doc) {
+          if (doc.kategori !== state.activeTab) return false;
+
+          if (subFilter !== 'all') {
+            const docSub = (doc.sub_kategori || 'Umum').toLowerCase();
+            if (docSub !== subFilter) return false;
+          }
+
+          if (q) {
+            const haystack = [
+              doc.judul,
+              doc.sub_kategori,
+              doc.deskripsi,
+              doc.file_name,
+              doc.source_type === 'EXTERNAL_LINK' ? 'tautan drive link' : 'file drive unggah'
+            ].join(' ').toLowerCase();
+            if (haystack.indexOf(q) === -1) return false;
+          }
+
+          return true;
+        });
+      }
+
+      function renderDocList() {
+        const docs = getFilteredDocs();
+        const tabLabel = state.activeTab === 'PERANGKAT_AJAR' ? 'Perangkat Ajar' : 'Bank Soal';
+
+        if (docs.length === 0) {
+          const hasFilter = Boolean(state.searchQuery.trim() || state.activeSubcat !== 'ALL');
+          dom.pustakaList.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">' +
+                (hasFilter
+                  ? 'Tidak ada dokumen yang cocok'
+                  : 'Belum ada dokumen ' + App.escapeHtml(tabLabel)) +
+              '</div>' +
+              '<p class="text-sm">' +
+                (hasFilter
+                  ? 'Coba ubah kata kunci pencarian atau pilih sub-kategori "Semua".'
+                  : 'Ketuk tombol "+ Tambah" di kanan bawah untuk mengunggah file atau menautkan Google Drive.') +
+              '</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < docs.length; i++) {
+          const doc = docs[i];
+          const isLink = doc.source_type === 'EXTERNAL_LINK';
+          const safeUrl = getSafeExternalUrl(doc.file_url);
+          const extLabel = getFileBadgeExt(doc);
+          const sizeLabel = formatFileSizeKb(doc.file_size_kb, doc.source_type);
+          const subLabel = doc.sub_kategori || 'Umum';
+          const dateLabel = doc.updated_at ? App.formatDateWib(doc.updated_at) : '-';
+          const isToggling = state.togglingIds.has(doc.doc_id);
+
+          const iconSvg = isLink
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+          html +=
+            '<article class="list-item" data-doc-id="' + App.escapeHtml(doc.doc_id) + '">' +
+              '<div class="doc-card-head">' +
+                '<div class="flex gap-md" style="min-width:0;flex:1 1 auto;">' +
+                  '<div class="doc-icon-box' + (isLink ? ' is-link' : '') + '">' + iconSvg + '</div>' +
+                  '<div class="list-item-main">' +
+                    '<h3 class="list-item-title">' + App.escapeHtml(doc.judul) + '</h3>' +
+                    '<div class="list-item-meta">' +
+                      '<span class="badge badge-primary">' + App.escapeHtml(subLabel) + '</span>' +
+                      '<span class="badge ' + (isLink ? 'badge-gold' : 'badge-muted') + '">' +
+                        (isLink ? 'Tautan' : 'File Drive') +
+                      '</span>' +
+                      '<span class="badge badge-muted">' + App.escapeHtml(extLabel) + '</span>' +
+                      '<span>' + App.escapeHtml(sizeLabel) + '</span>' +
+                      '<span>&bull; ' + App.escapeHtml(dateLabel) + '</span>' +
+                      (doc._pendingSync ? '<span class="badge badge-warn">Antre Sinkron</span>' : '') +
+                    '</div>' +
+                    (doc.file_name && !isLink
+                      ? '<div class="text-xs text-muted mt-sm">Berkas: ' + App.escapeHtml(doc.file_name) + '</div>'
+                      : '') +
+                    (doc.deskripsi
+                      ? '<p class="doc-desc">' + App.escapeHtml(doc.deskripsi) + '</p>'
+                      : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="doc-portal-bar">' +
+                '<label class="switch" title="Tampilkan atau sembunyikan di Portal Sigma">' +
+                  '<input type="checkbox" data-toggle-portal="' + App.escapeHtml(doc.doc_id) + '"' +
+                    (doc.tampil_portal ? ' checked' : '') +
+                    (isToggling ? ' disabled' : '') + ' />' +
+                  '<span class="switch-track" aria-hidden="true"></span>' +
+                  '<span class="switch-label">Tampil di Portal</span>' +
+                '</label>' +
+
+                '<div class="doc-action-btns">' +
+                  (safeUrl
+                    ? '<a href="' + App.escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-ok-soft btn-sm">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+                        '<span>' + (isLink ? 'Buka' : 'Unduh') + '</span>' +
+                      '</a>'
+                    : '<button type="button" class="btn btn-secondary btn-sm" disabled>Tautan Belum Tersedia</button>') +
+                  '<button type="button" class="btn btn-outline btn-sm" data-edit-doc="' + App.escapeHtml(doc.doc_id) + '">' +
+                    'Edit' +
+                  '</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-sm" data-delete-doc="' + App.escapeHtml(doc.doc_id) + '">' +
+                    'Hapus' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>';
+        }
+
+        dom.pustakaList.innerHTML = html;
+      }
+
+      function renderAll() {
+        updateStats();
+        renderSubcatChips();
+        renderDocList();
+      }
+
+      /* ======================================================================
+         NAVIGASI 2 TAB BOTTOM NAVIGATION
+         ====================================================================== */
+
+      function switchTab(category) {
+        const next = category === 'BANK_SOAL' ? 'BANK_SOAL' : 'PERANGKAT_AJAR';
+        state.activeTab = next;
+        state.activeSubcat = 'ALL';
+
+        dom.tabPerangkat.classList.toggle('is-active', next === 'PERANGKAT_AJAR');
+        dom.tabSoal.classList.toggle('is-active', next === 'BANK_SOAL');
+
+        for (let i = 0; i < dom.tabButtons.length; i++) {
+          const btn = dom.tabButtons[i];
+          const isMatch = btn.getAttribute('data-tab-btn') === next;
+          btn.classList.toggle('is-active', isMatch);
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+
+        renderAll();
+      }
+
+      /* ======================================================================
+         BOTTOM SHEET MODAL TAMBAH / EDIT (#pustaka-modal)
+         ====================================================================== */
+
+      function setSourceMode(mode, focusUrl) {
+        const next = mode === 'EXTERNAL_LINK' ? 'EXTERNAL_LINK' : 'UPLOAD_DRIVE';
+        state.sourceMode = next;
+
+        const isFile = next === 'UPLOAD_DRIVE';
+        dom.btnModeFile.classList.toggle('is-active', isFile);
+        dom.btnModeFile.setAttribute('aria-selected', isFile ? 'true' : 'false');
+        dom.btnModeLink.classList.toggle('is-active', !isFile);
+        dom.btnModeLink.setAttribute('aria-selected', !isFile ? 'true' : 'false');
+
+        dom.uploadModeFile.classList.toggle('hidden', !isFile);
+        dom.uploadModeLink.classList.toggle('hidden', isFile);
+
+        if (!isFile) {
+          dom.fileOversizeAlert.classList.add('hidden');
+          if (focusUrl) {
+            setTimeout(function () {
+              dom.docUrlInput.focus();
+            }, 60);
+          }
+        } else {
+          dom.docUrlError.classList.add('hidden');
+        }
+      }
+
+      function setOptionalExpanded(expanded) {
+        dom.btnToggleOptional.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        dom.docOptionalFields.classList.toggle('is-open', expanded);
+      }
+
+      function clearSelectedFile() {
+        state.pendingFile = null;
+        dom.docFileInput.value = '';
+        dom.selectedFilePreview.classList.add('hidden');
+        dom.selectedFileName.textContent = '-';
+        dom.selectedFileMeta.textContent = '-';
+        dom.fileOversizeAlert.classList.add('hidden');
+        dom.fileOversizeMsg.textContent = '';
+      }
+
+      function syncQuickSubcatHighlight() {
+        const val = dom.docSubkategoriInput.value.trim().toLowerCase();
+        for (let i = 0; i < dom.quickSubcatBtns.length; i++) {
+          const btn = dom.quickSubcatBtns[i];
+          const target = (btn.getAttribute('data-quick-subcat') || '').toLowerCase();
+          btn.classList.toggle('is-selected', val === target && val !== '');
+        }
+      }
+
+      function openDocumentModal(docToEdit) {
+        clearSelectedFile();
+        dom.docUrlError.classList.add('hidden');
+        dom.docUrlError.textContent = '';
+
+        if (docToEdit) {
+          state.modalMode = 'EDIT';
+          state.editingDoc = docToEdit;
+          dom.modalTitle.textContent = 'Edit Dokumen Pustaka';
+          dom.btnSaveDoc.textContent = 'Simpan Perubahan';
+
+          dom.docIdInput.value = docToEdit.doc_id;
+          dom.docKategoriSelect.value = docToEdit.kategori || state.activeTab;
+          dom.docJudulInput.value = docToEdit.judul || '';
+          dom.docSubkategoriInput.value = docToEdit.sub_kategori || '';
+          dom.docDeskripsiInput.value = docToEdit.deskripsi || '';
+          dom.docTampilPortal.checked = Boolean(docToEdit.tampil_portal);
+
+          if (docToEdit.source_type === 'EXTERNAL_LINK') {
+            dom.existingFileInfo.classList.add('hidden');
+            dom.docUrlInput.value = docToEdit.file_url || '';
+            setSourceMode('EXTERNAL_LINK', false);
+          } else {
+            dom.docUrlInput.value = '';
+            dom.existingFileInfo.innerHTML =
+              '<strong>Berkas tersimpan:</strong> ' +
+              App.escapeHtml(docToEdit.file_name || 'File Google Drive') +
+              ' (' + App.escapeHtml(formatFileSizeKb(docToEdit.file_size_kb, 'UPLOAD_DRIVE')) + ').<br>' +
+              'Biarkan kosong jika tidak ingin mengganti berkas.';
+            dom.existingFileInfo.classList.remove('hidden');
+            setSourceMode('UPLOAD_DRIVE', false);
+          }
+
+          // Buka opsi tambahan bila deskripsi terisi atau tampil_portal dimatikan
+          setOptionalExpanded(Boolean(docToEdit.deskripsi || !docToEdit.tampil_portal));
+        } else {
+          state.modalMode = 'ADD';
+          state.editingDoc = null;
+          dom.modalTitle.textContent = 'Tambah Dokumen Pustaka';
+          dom.btnSaveDoc.textContent = 'Simpan Dokumen';
+
+          dom.docIdInput.value = '';
+          dom.docKategoriSelect.value = state.activeTab;
+          dom.docJudulInput.value = '';
+          dom.docSubkategoriInput.value = state.activeSubcat !== 'ALL' ? state.activeSubcat : '';
+          dom.docDeskripsiInput.value = '';
+          dom.docTampilPortal.checked = true; // Default TRUE sesuai spesifikasi
+          dom.docUrlInput.value = '';
+          dom.existingFileInfo.classList.add('hidden');
+
+          setSourceMode('UPLOAD_DRIVE', false);
+          setOptionalExpanded(false);
+        }
+
+        syncQuickSubcatHighlight();
+
+        dom.backdrop.classList.add('is-open');
+        dom.backdrop.removeAttribute('aria-hidden');
+        dom.modal.classList.add('is-open');
+        dom.modal.removeAttribute('aria-hidden');
+
+        setTimeout(function () {
+          dom.docJudulInput.focus();
+        }, 120);
+      }
+
+      function closeDocumentModal() {
+        if (state.isSubmitting) return;
+        dom.backdrop.classList.remove('is-open');
+        dom.backdrop.setAttribute('aria-hidden', 'true');
+        dom.modal.classList.remove('is-open');
+        dom.modal.setAttribute('aria-hidden', 'true');
+      }
+
+      /* ======================================================================
+         VALIDASI UKURAN FILE <= 4 MB (AppCore.fileToBase64Checked)
+         ====================================================================== */
+
+      async function handleFileInputChange(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) {
+          clearSelectedFile();
+          return;
+        }
+
+        dom.fileOversizeAlert.classList.add('hidden');
+        dom.selectedFilePreview.classList.add('hidden');
+        state.pendingFile = null;
+
+        try {
+          const checked = await App.fileToBase64Checked(file, App.CONFIG.MAX_UPLOAD_MB);
+          state.pendingFile = checked;
+
+          dom.selectedFileName.textContent = checked.name;
+          dom.selectedFileMeta.textContent =
+            formatFileSizeKb(checked.sizeKb, 'UPLOAD_DRIVE') +
+            ' • ' +
+            (checked.mime || 'Berkas siap unggah');
+          dom.selectedFilePreview.classList.remove('hidden');
+
+          // Bantu isi judul otomatis dari nama file jika judul masih kosong
+          if (!dom.docJudulInput.value.trim()) {
+            const cleanTitle = checked.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+            if (cleanTitle) {
+              dom.docJudulInput.value = cleanTitle;
+            }
+          }
+
+          App.playSound('ok');
+        } catch (err) {
+          dom.docFileInput.value = '';
+          state.pendingFile = null;
+
+          if (err && err.code === 'E_PAYLOAD_TOO_LARGE') {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(2).replace('.', ',');
+            dom.fileOversizeMsg.textContent =
+              'Berkas "' + file.name + '" berukuran ' + sizeMb +
+              ' MB (melebihi batas maksimal ' + App.CONFIG.MAX_UPLOAD_MB +
+              ' MB untuk unggah langsung). Silakan unggah ke Google Drive Anda lalu tempel tautannya di Mode Tautan Drive.';
+            dom.fileOversizeAlert.classList.remove('hidden');
+            App.playSound('warn');
+            App.toast('Ukuran berkas melebihi 4 MB. Gunakan Mode Tautan Drive.', 'warn', 4500);
+          } else {
+            App.playSound('err');
+            App.toast((err && err.message) || 'Berkas tidak dapat dibaca.', 'err');
+          }
+        }
+      }
+
+      /* ======================================================================
+         AKSI CRUD: document.save, document.togglePortal, document.delete
+         ====================================================================== */
+
+      async function handleSaveDocument(ev) {
+        ev.preventDefault();
+        if (state.isSubmitting) return;
+
+        const docId = dom.docIdInput.value.trim();
+        const kategori = dom.docKategoriSelect.value;
+        const judul = dom.docJudulInput.value.trim();
+        const subKategori = dom.docSubkategoriInput.value.trim() || 'Umum';
+        const deskripsi = dom.docDeskripsiInput.value.trim();
+        const tampilPortal = Boolean(dom.docTampilPortal.checked);
+        const sourceType = state.sourceMode;
+
+        dom.docUrlError.classList.add('hidden');
+
+        if (!judul) {
+          App.playSound('warn');
+          App.toast('Judul dokumen wajib diisi.', 'warn');
+          dom.docJudulInput.focus();
+          return;
+        }
+
+        const payload = {
+          kategori: kategori,
+          sub_kategori: subKategori,
+          judul: judul,
+          deskripsi: deskripsi,
+          source_type: sourceType,
+          tampil_portal: tampilPortal
+        };
+
+        if (docId) {
+          payload.doc_id = docId;
+        }
+
+        let isUploadingFile = false;
+
+        if (sourceType === 'UPLOAD_DRIVE') {
+          if (state.pendingFile) {
+            // Double-check batas 4 MB sebelum pengiriman
+            const maxBytes = App.CONFIG.MAX_UPLOAD_MB * 1024 * 1024;
+            if (state.pendingFile.sizeBytes > maxBytes) {
+              App.playSound('warn');
+              App.toast('Ukuran file melebihi 4 MB. Beralihlah ke Mode Tautan Drive.', 'warn');
+              return;
+            }
+            if (!navigator.onLine) {
+              App.playSound('warn');
+              App.toast('Unggah berkas baru ke Google Drive memerlukan koneksi internet aktif.', 'warn', 4500);
+              return;
+            }
+            payload.fileBase64 = state.pendingFile.base64;
+            payload.fileName = state.pendingFile.name;
+            payload.fileMime = state.pendingFile.mime;
+            isUploadingFile = true;
+          } else if (state.modalMode === 'ADD' || (state.editingDoc && state.editingDoc.source_type !== 'UPLOAD_DRIVE')) {
+            App.playSound('warn');
+            App.toast('Silakan pilih berkas (maks. 4 MB) atau beralih ke Mode Tautan Drive.', 'warn');
+            return;
+          }
+        } else {
+          const rawUrl = dom.docUrlInput.value.trim();
+          if (!rawUrl || !isValidHttpsUrl(rawUrl)) {
+            dom.docUrlError.textContent = 'URL tidak valid. Tautan wajib diawali dengan https:// (contoh: https://drive.google.com/...).';
+            dom.docUrlError.classList.remove('hidden');
+            App.playSound('warn');
+            dom.docUrlInput.focus();
+            return;
+          }
+          payload.externalUrl = rawUrl;
+        }
+
+        state.isSubmitting = true;
+        const defaultLabel = state.modalMode === 'EDIT' ? 'Simpan Perubahan' : 'Simpan Dokumen';
+        const loadingLabel = isUploadingFile ? 'Mengunggah ke Drive...' : 'Menyimpan...';
+        setButtonLoading(dom.btnSaveDoc, true, loadingLabel, defaultLabel);
+
+        try {
+          if (!navigator.onLine && !isUploadingFile) {
+            // Simpan offline via Outbox untuk mode tautan / edit metadata
+            const tempId = docId || ('DOC-LOCAL-' + Date.now());
+            const optimisticRec = {
+              doc_id: tempId,
+              kategori: kategori,
+              sub_kategori: subKategori,
+              judul: judul,
+              deskripsi: deskripsi,
+              source_type: sourceType,
+              file_url: sourceType === 'EXTERNAL_LINK'
+                ? payload.externalUrl
+                : (state.editingDoc ? state.editingDoc.file_url : ''),
+              file_name: state.editingDoc ? state.editingDoc.file_name : '',
+              file_mime: state.editingDoc ? state.editingDoc.file_mime : '',
+              file_size_kb: sourceType === 'EXTERNAL_LINK' ? 0 : (state.editingDoc ? state.editingDoc.file_size_kb : 0),
+              tampil_portal: tampilPortal,
+              updated_at: App.nowWib().iso,
+              is_deleted: false,
+              _pendingSync: true
+            };
+
+            await App.enqueueMutation('document.save', payload, {
+              storeKey: 'Documents',
+              op: 'upsert',
+              idField: 'doc_id',
+              record: optimisticRec
+            });
+
+            upsertLocalDoc(optimisticRec);
+            state.isSubmitting = false;
+            setButtonLoading(dom.btnSaveDoc, false, '', defaultLabel);
+            closeDocumentModal();
+            if (state.activeTab !== kategori) {
+              switchTab(kategori);
+            } else {
+              renderAll();
+            }
+            App.playSound('ok');
+            App.toast('Dokumen disimpan ke antrean offline dan akan dikirim saat online.', 'warn', 4200);
+            return;
+          }
+
+          const res = await App.request('document.save', payload, {
+            isUpload: isUploadingFile
+          });
+
+          const savedDoc = res && res.data && res.data.document;
+          if (savedDoc) {
+            upsertLocalDoc(savedDoc);
+          } else {
+            await syncPustakaData(true);
+          }
+
+          state.isSubmitting = false;
+          setButtonLoading(dom.btnSaveDoc, false, '', defaultLabel);
+          closeDocumentModal();
+
+          if (state.activeTab !== kategori) {
+            switchTab(kategori);
+          } else {
+            renderAll();
+          }
+
+          App.playSound('ok');
+          App.toast(
+            state.modalMode === 'EDIT'
+              ? 'Dokumen berhasil diperbarui.'
+              : 'Dokumen berhasil disimpan ke Ruang Pustaka.',
+            'ok'
+          );
+        } catch (err) {
+          state.isSubmitting = false;
+          setButtonLoading(dom.btnSaveDoc, false, '', defaultLabel);
+          App.playSound('err');
+          App.toast((err && err.message) || 'Gagal menyimpan dokumen.', 'err', 4800);
+        }
+      }
+
+      async function handleTogglePortal(docId, nextVal, checkboxEl) {
+        const doc = state.documents.find(function (d) { return d.doc_id === docId; });
+        if (!doc) return;
+
+        const prevVal = doc.tampil_portal;
+        state.togglingIds.add(docId);
+        doc.tampil_portal = nextVal;
+        saveDocumentsToCache(state.documents);
+        updateStats();
+        if (checkboxEl) checkboxEl.disabled = true;
+
+        App.playSound('click');
+
+        try {
+          if (!navigator.onLine) {
+            await App.enqueueMutation(
+              'document.togglePortal',
+              { doc_id: docId, tampil_portal: nextVal },
+              {
+                storeKey: 'Documents',
+                op: 'patch',
+                idField: 'doc_id',
+                id: docId,
+                record: { doc_id: docId, tampil_portal: nextVal }
+              }
+            );
+            doc._pendingSync = true;
+            App.toast('Status portal disimpan ke antrean offline.', 'warn', 3000);
+          } else {
+            const res = await App.request('document.togglePortal', {
+              doc_id: docId,
+              tampil_portal: nextVal
+            });
+            const updated = res && res.data && res.data.document;
+            if (updated) {
+              upsertLocalDoc(updated);
+            }
+            App.playSound('ok');
+            App.toast(
+              nextVal
+                ? 'Dokumen kini tampil di Portal Sigma.'
+                : 'Dokumen disembunyikan dari Portal Sigma.',
+              'ok',
+              2600
+            );
+          }
+        } catch (err) {
+          // Rollback bila ditolak server
+          doc.tampil_portal = prevVal;
+          saveDocumentsToCache(state.documents);
+          if (checkboxEl) checkboxEl.checked = prevVal;
+          App.playSound('err');
+          App.toast((err && err.message) || 'Gagal mengubah status Tampil di Portal.', 'err');
+        } finally {
+          state.togglingIds.delete(docId);
+          renderAll();
+        }
+      }
+
+      async function handleDeleteDocument(docId) {
+        const doc = state.documents.find(function (d) { return d.doc_id === docId; });
+        if (!doc) return;
+
+        App.playSound('click');
+        const confirmed = await App.confirmDialog({
+          title: 'Hapus Dokumen Pustaka?',
+          message:
+            'Dokumen "' + doc.judul + '" akan dihapus dari daftar Ruang Pustaka dan tidak lagi muncul di Portal Sigma. Lanjutkan?',
+          confirmText: 'Ya, Hapus',
+          cancelText: 'Batal',
+          danger: true
+        });
+
+        if (!confirmed) return;
+
+        try {
+          if (!navigator.onLine) {
+            await App.enqueueMutation(
+              'document.delete',
+              { doc_id: docId },
+              {
+                storeKey: 'Documents',
+                op: 'delete',
+                idField: 'doc_id',
+                id: docId
+              }
+            );
+            removeLocalDoc(docId);
+            renderAll();
+            App.toast('Penghapusan disimpan ke antrean offline.', 'warn');
+            return;
+          }
+
+          await App.request('document.delete', { doc_id: docId });
+          removeLocalDoc(docId);
+          renderAll();
+          App.playSound('ok');
+          App.toast('Dokumen berhasil dihapus.', 'ok');
+        } catch (err) {
+          App.playSound('err');
+          App.toast((err && err.message) || 'Gagal menghapus dokumen.', 'err');
+        }
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS TERPUSAT
+         ====================================================================== */
+
+      function bindEvents() {
+        // Auth Gate
+        dom.authForm.addEventListener('submit', handleAuthSubmit);
+        dom.btnAuthReload.addEventListener('click', function () {
+          App.playSound('click');
+          loadBootstrapGurus();
+        });
+        dom.btnToggleAuthCode.addEventListener('click', function () {
+          const isPass = dom.authCodeInput.type === 'password';
+          dom.authCodeInput.type = isPass ? 'text' : 'password';
+          dom.authCodeInput.focus();
+        });
+
+        // Bottom Navigation 2 Tab
+        for (let i = 0; i < dom.tabButtons.length; i++) {
+          dom.tabButtons[i].addEventListener('click', function () {
+            App.playSound('click');
+            switchTab(this.getAttribute('data-tab-btn'));
+          });
+        }
+
+        // Pencarian real-time
+        dom.searchInput.addEventListener('input', function () {
+          state.searchQuery = dom.searchInput.value;
+          dom.btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+          renderDocList();
+        });
+
+        dom.btnClearSearch.addEventListener('click', function () {
+          state.searchQuery = '';
+          dom.searchInput.value = '';
+          dom.btnClearSearch.classList.add('hidden');
+          renderDocList();
+          dom.searchInput.focus();
+        });
+
+        // Filter Sub-Kategori (event delegation)
+        dom.subcatFilterChips.addEventListener('click', function (ev) {
+          const chip = ev.target.closest('[data-subcat-chip]');
+          if (!chip) return;
+          App.playSound('click');
+          state.activeSubcat = chip.getAttribute('data-subcat-chip') || 'ALL';
+          renderSubcatChips();
+          renderDocList();
+        });
+
+        // Delegasi aksi pada daftar dokumen (#pustaka-list)
+        dom.pustakaList.addEventListener('change', function (ev) {
+          const toggle = ev.target.closest('[data-toggle-portal]');
+          if (!toggle) return;
+          const docId = toggle.getAttribute('data-toggle-portal');
+          handleTogglePortal(docId, Boolean(toggle.checked), toggle);
+        });
+
+        dom.pustakaList.addEventListener('click', function (ev) {
+          const editBtn = ev.target.closest('[data-edit-doc]');
+          if (editBtn) {
+            App.playSound('click');
+            const docId = editBtn.getAttribute('data-edit-doc');
+            const doc = state.documents.find(function (d) { return d.doc_id === docId; });
+            if (doc) openDocumentModal(doc);
+            return;
+          }
+
+          const delBtn = ev.target.closest('[data-delete-doc]');
+          if (delBtn) {
+            const docId = delBtn.getAttribute('data-delete-doc');
+            handleDeleteDocument(docId);
+          }
+        });
+
+        // FAB + Tambah
+        dom.btnFabAdd.addEventListener('click', function () {
+          App.playSound('click');
+          openDocumentModal(null);
+        });
+
+        // Modal controls
+        dom.btnCloseModal.addEventListener('click', function () {
+          App.playSound('click');
+          closeDocumentModal();
+        });
+        dom.btnCancelModal.addEventListener('click', function () {
+          App.playSound('click');
+          closeDocumentModal();
+        });
+        dom.backdrop.addEventListener('click', closeDocumentModal);
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && dom.modal.classList.contains('is-open')) {
+            closeDocumentModal();
+          }
+        });
+
+        // Segmented source mode (File <= 4 MB vs Tautan Drive)
+        dom.btnModeFile.addEventListener('click', function () {
+          App.playSound('click');
+          setSourceMode('UPLOAD_DRIVE', false);
+        });
+        dom.btnModeLink.addEventListener('click', function () {
+          App.playSound('click');
+          setSourceMode('EXTERNAL_LINK', true);
+        });
+
+        // Tombol pintas beralih ke Mode Tautan Drive saat file > 4 MB
+        dom.btnSwitchToLink.addEventListener('click', function () {
+          App.playSound('click');
+          clearSelectedFile();
+          setSourceMode('EXTERNAL_LINK', true);
+        });
+
+        // File input & hapus file terpilih
+        dom.docFileInput.addEventListener('change', handleFileInputChange);
+        dom.btnRemoveSelectedFile.addEventListener('click', function () {
+          App.playSound('click');
+          clearSelectedFile();
+        });
+
+        // Validasi URL real-time saat mengetik
+        dom.docUrlInput.addEventListener('input', function () {
+          const val = dom.docUrlInput.value.trim();
+          if (!val) {
+            dom.docUrlError.classList.add('hidden');
+            return;
+          }
+          if (!isValidHttpsUrl(val)) {
+            dom.docUrlError.textContent = 'Tautan harus diawali dengan https://';
+            dom.docUrlError.classList.remove('hidden');
+          } else {
+            dom.docUrlError.classList.add('hidden');
+          }
+        });
+
+        // Pil cepat sub-kategori di dalam modal
+        for (let j = 0; j < dom.quickSubcatBtns.length; j++) {
+          dom.quickSubcatBtns[j].addEventListener('click', function () {
+            App.playSound('click');
+            dom.docSubkategoriInput.value = this.getAttribute('data-quick-subcat') || '';
+            syncQuickSubcatHighlight();
+          });
+        }
+        dom.docSubkategoriInput.addEventListener('input', syncQuickSubcatHighlight);
+
+        // Toggle + Opsi Tambahan
+        dom.btnToggleOptional.addEventListener('click', function () {
+          App.playSound('click');
+          const expanded = this.getAttribute('aria-expanded') === 'true';
+          setOptionalExpanded(!expanded);
+        });
+
+        // Submit Form Dokumen
+        dom.form.addEventListener('submit', handleSaveDocument);
+
+        // Sinkronisasi event global dari AppCore (SmartSync / Outbox / Rollback)
+        window.addEventListener('sigma:data-updated', function (ev) {
+          const detail = (ev && ev.detail) || {};
+          if (detail.fromOutbox || (Array.isArray(detail.changedScopes) && (
+            detail.changedScopes.indexOf('Documents') !== -1 ||
+            detail.changedScopes.indexOf('documents') !== -1
+          ))) {
+            loadDocumentsFromCache().then(renderAll);
+          }
+        });
+
+        window.addEventListener('sigma:sync-rollback', function () {
+          if (navigator.onLine && App.getSession()) {
+            syncPustakaData(true).catch(function () {});
+          }
+        });
+
+        window.addEventListener('sigma:idle-lock', handleSessionLocked);
+      }
+
+      /* ======================================================================
+         INISIALISASI HALAMAN
+         ====================================================================== */
+
+      async function bootstrapPage() {
+        // Render Header Resmi SIGMA R-2
+        App.renderHeader({
+          target: '#app-header-mount',
+          moduleTitle: 'Ruang Pustaka',
+          subtitle: App.CONFIG.APP_SUBTITLE,
+          showBack: true,
+          backHref: './index.html',
+          lockOnBack: true,
+          showLogout: true,
+          showSync: true,
+          onLogout: function () {
+            handleSessionLocked();
+            App.requireAuth(ALLOWED_ROLES);
+            App.toast('Sesi Ruang Pustaka berhasil dikunci.', 'ok');
+          },
+          onSyncClick: async function () {
+            if (!App.getSession()) return;
+            try {
+              await App.flushOutbox();
+              await syncPustakaData(true);
+              App.toast('Daftar Ruang Pustaka tersinkron.', 'ok', 2200);
+            } catch (err) {
+              App.toast((err && err.message) || 'Sinkronisasi belum berhasil.', 'warn');
+            }
+          }
+        });
+
+        // Inisialisasi AppCore dengan Idle Lock 5 menit
+        await App.init({
+          page: 'pustaka',
+          requireIdleLock: true,
+          syncScopes: SYNC_SCOPES,
+          onLock: handleSessionLocked
+        });
+
+        bindEvents();
+
+        // Pull-to-Refresh pada konten utama
+        App.setupPullToRefresh('#pustaka-main', async function () {
+          if (!App.getSession()) return;
+          await App.flushOutbox();
+          await syncPustakaData(true);
+          App.toast('Data Ruang Pustaka diperbarui.', 'ok', 2200);
+        });
+
+        // Cek sesi aktif atau tampilkan Auth Gate
+        const activeSession = App.requireAuth(ALLOWED_ROLES, onUnlocked);
+        if (!activeSession) {
+          await loadBootstrapGurus();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrapPage);
+      } else {
+        bootstrapPage();
+      }
+    })();
+  </script>
+</body>
+</html>

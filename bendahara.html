@@ -1,0 +1,4019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04393E" />
+  <meta name="description" content="Dompet Bendahara SIGMA R-2 — Pencatatan Transaksi, Buku Kas Iuran Guru, Struk Digital & Rekap Keuangan MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SIGMA R-2" />
+  <title>Dompet Bendahara — SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    /* Styling spesifik modul Dompet Bendahara (selaras token css/app.css, flat hierarchy) */
+    .mode-switch-card {
+      border-left: 4px solid var(--brand-gold);
+    }
+
+    .mode-switch-card.is-on {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FAF3E2 100%);
+      border-color: rgba(201, 157, 74, 0.55);
+    }
+
+    .mode-switch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-switch-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .mode-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .mode-panel.is-open {
+      display: block;
+    }
+
+    .activity-banner-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-gold-soft);
+      border: 1px solid rgba(201, 157, 74, 0.45);
+      color: #6B4D14;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .tx-row-amount-wrap {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .tx-nominal-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .tx-nominal-prefix {
+      position: absolute;
+      left: 13px;
+      font-weight: 800;
+      color: var(--brand-primary);
+      pointer-events: none;
+      font-size: 0.9375rem;
+    }
+
+    .tx-nominal-input {
+      padding-left: 44px;
+      font-weight: 800;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .quick-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-cat-chip {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-muted);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .quick-cat-chip:hover,
+    .quick-cat-chip.is-active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .wib-auto-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-primary-soft);
+      border: 1px solid rgba(4, 57, 62, 0.14);
+      color: var(--brand-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .kas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kas-rate-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 14px;
+    }
+
+    .kas-months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .kas-month-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 54px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .kas-month-item:active:not(.is-paid) {
+      transform: scale(0.97);
+    }
+
+    .kas-month-item input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .kas-month-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kas-month-status {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kas-month-item.is-due {
+      border-color: rgba(184, 50, 50, 0.35);
+      background: #FFF9F9;
+    }
+
+    .kas-month-item.is-due .kas-month-status {
+      color: var(--status-err);
+    }
+
+    .kas-month-item.is-future {
+      border-style: dashed;
+      border-color: var(--border-soft);
+      background: var(--bg-base);
+    }
+
+    .kas-month-item.is-selected {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      border-style: solid;
+    }
+
+    .kas-month-item.is-selected .kas-month-label,
+    .kas-month-item.is-selected .kas-month-status {
+      color: #FFFFFF;
+    }
+
+    .kas-month-item.is-paid {
+      background: var(--status-ok-soft);
+      border-color: rgba(30, 126, 90, 0.3);
+      border-style: solid;
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    .kas-month-item.is-paid .kas-month-label,
+    .kas-month-item.is-paid .kas-month-status {
+      color: var(--status-ok);
+    }
+
+    .kas-total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--brand-gold);
+      margin-bottom: 14px;
+    }
+
+    .kas-total-val {
+      font-size: 1.375rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      color: #FDEEC9;
+    }
+
+    .kas-autogen-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-gold-soft);
+      border: 1px solid rgba(201, 157, 74, 0.45);
+      margin-top: 8px;
+    }
+
+    .kas-autogen-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      accent-color: var(--brand-primary);
+      flex-shrink: 0;
+    }
+
+    .kas-autogen-box.is-disabled {
+      background: var(--bg-muted);
+      border-color: var(--border-soft);
+      opacity: 0.85;
+    }
+
+    .code-reason-hint {
+      font-size: 0.75rem;
+      color: var(--status-err);
+      font-weight: 600;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--status-err-soft);
+      border: 1px solid rgba(184, 50, 50, 0.2);
+    }
+
+    .receipt-preview-wrap {
+      display: flex;
+      justify-content: center;
+      background: var(--bg-muted);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .receipt-preview-img {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: var(--shadow-soft);
+      background: var(--bg-base);
+    }
+
+    .pin-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pin-input-wrap .form-input {
+      padding-right: 52px;
+    }
+
+    .pin-toggle-btn {
+      position: absolute;
+      right: 4px;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .recap-table-foot td {
+      background: var(--bg-muted);
+      font-weight: 800;
+      color: var(--brand-primary);
+      border-top: 2px solid var(--border-soft);
+    }
+
+    .tx-check-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kas-total-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .kas-months-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .modal-dialog.is-wide {
+      max-width: 520px;
+    }
+
+    .footer-stack-mobile {
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="auth-locked">
+  <!-- Header Resmi SIGMA R-2 (diisi oleh AppCore.renderHeader) -->
+  <div id="app-header-mount"></div>
+
+  <!-- ======================================================================
+       AUTH GATE & IDLE LOCK 5 MENIT (#auth-gate)
+       ====================================================================== -->
+  <div id="auth-gate" class="auth-overlay is-open" role="dialog" aria-modal="true" aria-label="Autentikasi Dompet Bendahara">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img id="auth-logo-img" src="./assets/logo-sigma.png" data-fallback="LOGO_SIGMA" alt="Logo SIGMA R-2" />
+        <div class="auth-title">Dompet Bendahara</div>
+        <div class="auth-subtitle">SIGMA R-2 • MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang</div>
+      </div>
+
+      <div id="auth-lock-banner" class="alert-banner alert-warn hidden" role="alert">
+        <span id="auth-lock-banner-text">Sesi Anda telah dikunci. Silakan masuk kembali.</span>
+      </div>
+
+      <div id="auth-error-banner" class="alert-banner alert-err hidden" role="alert">
+        <span id="auth-error-text"></span>
+      </div>
+
+      <form id="auth-form" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="auth-guru-select">
+            Nama Pengurus Berhak <span class="req">*</span>
+          </label>
+          <select id="auth-guru-select" class="form-select" required>
+            <option value="">Memuat daftar pengurus...</option>
+          </select>
+          <div class="form-hint">Hanya menampilkan Ketua, Bendahara, atau guru dengan izin Bendahara.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="auth-code-input">
+            Kode Akses Bendahara <span class="req">*</span>
+          </label>
+          <div class="pin-input-wrap">
+            <input
+              type="password"
+              id="auth-code-input"
+              class="form-input auth-pin-input"
+              placeholder="Masukkan kode akses"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="btn-toggle-auth-code"
+              class="btn btn-ghost pin-toggle-btn"
+              aria-label="Tampilkan atau sembunyikan kode akses"
+              title="Tampilkan / Sembunyikan"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-auth-submit" class="btn btn-primary btn-block mt-sm">
+          Masuk Dompet Bendahara
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="./index.html" class="btn btn-ghost btn-sm">
+          &larr; Kembali ke Beranda SIGMA R-2
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       KONTEN UTAMA 3 TAB
+       ====================================================================== -->
+  <main id="main-content" class="app-main">
+    <!-- TAB 1: CATATAN (#tab-catatan) -->
+    <section id="tab-catatan" class="tab-panel is-active" role="tabpanel" aria-labelledby="nav-btn-catatan">
+      <!-- Switch Mode Kegiatan Berlangsung -->
+      <div id="activity-mode-card" class="card mode-switch-card">
+        <div class="mode-switch-top">
+          <div class="mode-switch-info">
+            <div class="card-title">Mode Kegiatan Berlangsung</div>
+            <div id="activity-mode-status" class="card-subtitle">
+              Nonaktif — transaksi dicatat sebagai transaksi umum.
+            </div>
+          </div>
+          <label class="switch" for="activity-mode-toggle" aria-label="Aktifkan Mode Kegiatan Berlangsung">
+            <input type="checkbox" id="activity-mode-toggle" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div id="activity-mode-panel" class="mode-panel">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" for="activity-select">Pilih Kegiatan Aktif</label>
+            <select id="activity-select" class="form-select">
+              <option value="">— Pilih Kegiatan —</option>
+            </select>
+            <div id="activity-selected-meta" class="form-hint"></div>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-new-activity" class="btn btn-secondary btn-sm">
+              + Buat Kegiatan Baru
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Riwayat Catatan Keuangan</h2>
+          <div id="tx-total-subtitle" class="section-subtitle">Menampilkan maksimal 10 catatan terbaru per halaman</div>
+        </div>
+        <button type="button" id="btn-tx-refresh" class="btn btn-outline btn-sm" title="Segarkan data keuangan">
+          Segarkan
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <input
+          type="search"
+          id="tx-search"
+          class="form-input"
+          placeholder="Cari kategori, keterangan, kegiatan, atau nama guru..."
+          aria-label="Cari catatan transaksi"
+        />
+      </div>
+
+      <div class="chip-group" id="tx-filter-chips" role="group" aria-label="Filter tipe catatan">
+        <button type="button" class="chip is-active" data-tx-filter="ALL">Semua</button>
+        <button type="button" class="chip" data-tx-filter="MASUK">Masuk</button>
+        <button type="button" class="chip" data-tx-filter="KELUAR">Keluar</button>
+        <button type="button" class="chip" data-tx-filter="KAS">Khusus Kas</button>
+      </div>
+
+      <div id="tx-list" class="list-stack" aria-live="polite">
+        <div class="empty-state">
+          <div class="empty-state-title">Memuat catatan keuangan...</div>
+          <div class="text-sm">Mohon tunggu sebentar.</div>
+        </div>
+      </div>
+
+      <div id="tx-pagination" class="pagination" aria-label="Navigasi halaman catatan"></div>
+    </section>
+
+    <!-- TAB 2: BUKU KAS (#tab-kas) -->
+    <section id="tab-kas" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-kas">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Buku Kas &amp; Iuran Guru</h2>
+          <div class="section-subtitle">Single Source of Truth dari seluruh catatan FinTransactions</div>
+        </div>
+      </div>
+
+      <!-- 4 Kartu Ringkasan Global (#kas-summary-cards) -->
+      <div id="kas-summary-cards" class="stat-grid" aria-live="polite">
+        <div class="stat-card">
+          <span class="stat-label">Pemasukan Global</span>
+          <span class="stat-value is-ok" id="sum-global-in">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pengeluaran Global</span>
+          <span class="stat-value is-err" id="sum-global-out">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Saldo Akhir</span>
+          <span class="stat-value" id="sum-global-saldo">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pemasukan Khusus Kas</span>
+          <span class="stat-value is-gold" id="sum-global-kas">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Info Tarif Kas & Tombol Pengaturan -->
+      <div class="kas-rate-bar">
+        <div>
+          <div class="text-xs text-muted font-bold">KETENTUAN IURAN KAS AKTIF</div>
+          <div class="font-bold" style="color:var(--brand-primary);" id="kas-rate-info">
+            Rp 20.000 / bulan • Mulai Januari 2026
+          </div>
+          <div class="text-xs text-muted" id="kas-counts-info">0 Lunas • 0 Belum Lunas</div>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btn-kas-settings" class="btn btn-outline btn-sm">
+            Pengaturan Kas
+          </button>
+          <button type="button" id="btn-kas-pay-top" class="btn btn-primary btn-sm">
+            + Bayar Kas
+          </button>
+        </div>
+      </div>
+
+      <!-- Pencarian & Filter Guru -->
+      <div class="search-bar">
+        <input
+          type="search"
+          id="kas-guru-search"
+          class="form-input"
+          placeholder="Cari nama guru atau asal sekolah..."
+          aria-label="Cari guru pada buku kas"
+        />
+      </div>
+
+      <div class="chip-group" id="kas-filter-chips" role="group" aria-label="Filter status lunas guru">
+        <button type="button" class="chip is-active" data-kas-filter="ALL">Semua</button>
+        <button type="button" class="chip" data-kas-filter="LUNAS">Lunas</button>
+        <button type="button" class="chip" data-kas-filter="BELUM">Belum Lunas</button>
+      </div>
+
+      <div id="kas-guru-list" class="list-stack" aria-live="polite">
+        <div class="empty-state">
+          <div class="empty-state-title">Memuat data buku kas guru...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RECAP (#tab-recap) -->
+    <section id="tab-recap" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-recap">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Rekap &amp; Laporan Keuangan</h2>
+          <div class="section-subtitle">Filter laporan lalu ekspor ke PDF A4, Excel (.xlsx), atau Struk (.png)</div>
+        </div>
+      </div>
+
+      <form id="recap-filter-form" class="card card-accent-teal" novalidate>
+        <div class="form-group">
+          <label class="form-label">Mode Rentang Waktu</label>
+          <div class="segmented" role="group" aria-label="Mode rentang waktu rekap">
+            <button type="button" class="segmented-btn is-active" data-recap-mode="bulan">Per Bulan</button>
+            <button type="button" class="segmented-btn" data-recap-mode="rentang">Rentang Tgl</button>
+            <button type="button" class="segmented-btn" data-recap-mode="semua">Semua</button>
+          </div>
+          <input type="hidden" id="recap-range-mode" value="bulan" />
+        </div>
+
+        <div id="recap-month-wrap" class="form-group">
+          <label class="form-label" for="recap-month-input">Pilih Bulan</label>
+          <input type="month" id="recap-month-input" class="form-input" />
+        </div>
+
+        <div id="recap-range-wrap" class="form-row hidden" style="margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="recap-date-start">Dari Tanggal</label>
+            <input type="date" id="recap-date-start" class="form-input" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="recap-date-end">Sampai Tanggal</label>
+            <input type="date" id="recap-date-end" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="recap-activity-filter">Jenis Kegiatan</label>
+            <select id="recap-activity-filter" class="form-select">
+              <option value="ALL">Semua Kegiatan &amp; Umum</option>
+              <option value="NONE">Non-Kegiatan (Umum)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="recap-category-filter">Kategori</label>
+            <select id="recap-category-filter" class="form-select">
+              <option value="ALL">Semua Kategori</option>
+              <option value="KAS_ONLY">Khusus Uang Kas</option>
+              <option value="NON_KAS">Selain Uang Kas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="recap-type-filter">Tipe Arus</label>
+          <select id="recap-type-filter" class="form-select">
+            <option value="ALL">Semua (Masuk &amp; Keluar)</option>
+            <option value="MASUK">Hanya Pemasukan (MASUK)</option>
+            <option value="KELUAR">Hanya Pengeluaran (KELUAR)</option>
+          </select>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn btn-primary btn-sm">Terapkan Filter</button>
+          <button type="button" id="btn-recap-reset" class="btn btn-secondary btn-sm">Reset Filter</button>
+        </div>
+      </form>
+
+      <!-- Ringkasan Hasil Filter -->
+      <div id="recap-summary-cards" class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Pemasukan (Filter)</span>
+          <span class="stat-value is-ok" id="recap-sum-in">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pengeluaran (Filter)</span>
+          <span class="stat-value is-err" id="recap-sum-out">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Saldo Bersih (Filter)</span>
+          <span class="stat-value" id="recap-sum-saldo">Rp 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Jumlah Baris</span>
+          <span class="stat-value is-gold" id="recap-sum-count">0</span>
+        </div>
+      </div>
+
+      <!-- Tabel Hasil Filter -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rincian Transaksi Terfilter</div>
+            <div id="recap-period-label" class="card-subtitle">Periode: Bulan Berjalan</div>
+          </div>
+        </div>
+
+        <div id="recap-table-wrap" class="table-scroll-x">
+          <div class="empty-state" style="border:none;">
+            <div class="empty-state-title">Belum ada data rekap.</div>
+          </div>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" id="btn-recap-pdf" class="btn btn-primary btn-sm">
+            Cetak / PDF A4
+          </button>
+          <button type="button" id="btn-recap-xlsx" class="btn btn-ok-soft btn-sm">
+            Unduh Excel (.xlsx)
+          </button>
+          <button type="button" id="btn-recap-png" class="btn btn-gold btn-sm">
+            Bagikan Struk (.png)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAB + TAMBAH (hanya tampil pada Tab 1 Catatan) -->
+  <button type="button" id="btn-fab-add" class="fab-add" aria-label="Tambah catatan keuangan baru">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+    <span>Tambah</span>
+  </button>
+
+  <!-- BOTTOM NAVIGATION (3 TAB) -->
+  <nav class="bottom-nav no-print" aria-label="Navigasi Dompet Bendahara">
+    <div class="bottom-nav-inner">
+      <button type="button" id="nav-btn-catatan" class="bottom-nav-item is-active" data-tab="catatan" aria-controls="tab-catatan" aria-selected="true">
+        <span class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Catatan</span>
+      </button>
+
+      <button type="button" id="nav-btn-kas" class="bottom-nav-item" data-tab="kas" aria-controls="tab-kas" aria-selected="false">
+        <span class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4z" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Buku Kas</span>
+      </button>
+
+      <button type="button" id="nav-btn-recap" class="bottom-nav-item" data-tab="recap" aria-controls="tab-recap" aria-selected="false">
+        <span class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Recap</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BACKDROP BERSAMA UNTUK MODAL / BOTTOM SHEET -->
+  <div id="sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 1: CATAT / EDIT TRANSAKSI (#tx-sheet)
+       ====================================================================== -->
+  <div id="tx-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="tx-sheet-title" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div id="tx-sheet-title" class="sheet-title">Catat Transaksi Baru</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-modal="tx-sheet" aria-label="Tutup">&times;</button>
+    </div>
+
+    <form id="tx-form" style="display:flex;flex-direction:column;min-height:0;flex:1 1 auto;" novalidate>
+      <div class="sheet-body">
+        <input type="hidden" id="tx-edit-id" value="" />
+        <input type="hidden" id="tx-edit-is-kas" value="0" />
+
+        <div id="tx-kas-edit-note" class="alert-banner alert-warn hidden">
+          <span>Ini adalah transaksi pembayaran <strong>Uang Kas</strong>. Anda dapat memperbarui tanggal, nominal, atau keterangan dengan hati-hati; rincian bulan lunas tetap terjaga.</span>
+        </div>
+
+        <div id="tx-activity-auto-banner" class="activity-banner-pill hidden">
+          <span>Ditautkan ke kegiatan: <strong id="tx-activity-auto-name"></strong></span>
+        </div>
+
+        <!-- Waktu Otomatis WIB -->
+        <div class="wib-auto-pill">
+          <span>Waktu Tercatat (WIB)</span>
+          <span id="tx-wib-preview">-</span>
+        </div>
+
+        <!-- Pilihan MASUK / KELUAR -->
+        <div class="form-group">
+          <label class="form-label">Tipe Transaksi <span class="req">*</span></label>
+          <div class="segmented" id="tx-type-segmented" role="group" aria-label="Tipe transaksi">
+            <button type="button" class="segmented-btn is-active" data-tx-type="MASUK">MASUK (+)</button>
+            <button type="button" class="segmented-btn" data-tx-type="KELUAR">KELUAR (&minus;)</button>
+          </div>
+          <input type="hidden" id="tx-type-input" value="MASUK" />
+        </div>
+
+        <!-- Kategori (datalist + quick chip + manual) -->
+        <div class="form-group">
+          <label class="form-label" for="tx-kategori-input">
+            Kategori <span class="req">*</span>
+          </label>
+          <input
+            type="text"
+            id="tx-kategori-input"
+            class="form-input"
+            list="tx-kategori-datalist"
+            placeholder="Pilih cepat atau ketik kategori manual..."
+            required
+          />
+          <datalist id="tx-kategori-datalist"></datalist>
+          <div id="tx-quick-chips" class="quick-chip-row"></div>
+        </div>
+
+        <!-- Nominal Integer Rupiah -->
+        <div class="form-group">
+          <label class="form-label" for="tx-nominal-input">
+            Nominal (Rupiah bulat positif) <span class="req">*</span>
+          </label>
+          <div class="tx-nominal-input-wrap">
+            <span class="tx-nominal-prefix">Rp</span>
+            <input
+              type="text"
+              id="tx-nominal-input"
+              class="form-input tx-nominal-input"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="0"
+              required
+            />
+          </div>
+          <div class="form-hint">Hanya bilangan bulat positif tanpa desimal atau tanda minus.</div>
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" id="btn-tx-optional-toggle" class="optional-toggle" aria-expanded="false" aria-controls="tx-optional-fields">
+          <span>+ Opsi Tambahan (Keterangan, Ubah Waktu &amp; Kegiatan)</span>
+          <span class="chevron" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div id="tx-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="tx-keterangan-input">Keterangan</label>
+            <textarea
+              id="tx-keterangan-input"
+              class="form-textarea"
+              rows="2"
+              placeholder="Detail keperluan, nama vendor, atau catatan tambahan..."
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="tx-date-input">Tanggal (WIB)</label>
+              <input type="date" id="tx-date-input" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tx-time-input">Jam (WIB)</label>
+              <input type="time" id="tx-time-input" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="tx-activity-override">Tautan Kegiatan (Opsional)</label>
+            <select id="tx-activity-override" class="form-select">
+              <option value="">Tanpa Kegiatan (Umum)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="tx-sheet">Batal</button>
+        <button type="submit" id="btn-tx-submit" class="btn btn-primary">Simpan Transaksi</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: TAMBAH KEGIATAN BARU (#activity-modal)
+       ====================================================================== -->
+  <div id="activity-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title" aria-hidden="true">
+    <div class="sheet-header">
+      <div id="activity-modal-title" class="sheet-title">Buat Kegiatan Baru</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-modal="activity-modal" aria-label="Tutup">&times;</button>
+    </div>
+
+    <form id="activity-form" novalidate>
+      <div class="sheet-body">
+        <div class="form-group">
+          <label class="form-label" for="act-nama-input">Nama Kegiatan <span class="req">*</span></label>
+          <input type="text" id="act-nama-input" class="form-input" placeholder="Mis. Rapat Koordinasi Semester Genap" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="act-tanggal-input">Tanggal Kegiatan <span class="req">*</span></label>
+          <input type="date" id="act-tanggal-input" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="act-tempat-input">Nama Tempat <span class="req">*</span></label>
+          <input type="text" id="act-tempat-input" class="form-input" placeholder="Mis. SMPN 1 Mekarjaya" required />
+        </div>
+        <label class="switch" for="act-set-active-input">
+          <input type="checkbox" id="act-set-active-input" checked />
+          <span class="switch-track"></span>
+          <span class="switch-label">Langsung jadikan kegiatan aktif</span>
+        </label>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="activity-modal">Batal</button>
+        <button type="submit" id="btn-act-submit" class="btn btn-primary">Simpan Kegiatan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: PENGATURAN IURAN KAS (#kas-settings-modal)
+       ====================================================================== -->
+  <div id="kas-settings-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="kas-settings-title" aria-hidden="true">
+    <div class="sheet-header">
+      <div id="kas-settings-title" class="sheet-title">Pengaturan Iuran Kas</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-modal="kas-settings-modal" aria-label="Tutup">&times;</button>
+    </div>
+
+    <form id="kas-settings-form" novalidate>
+      <div class="sheet-body">
+        <div class="form-group">
+          <label class="form-label" for="kas-set-amount">
+            Besaran Iuran Kas / Bulan (Rp) <span class="req">*</span>
+          </label>
+          <div class="tx-nominal-input-wrap">
+            <span class="tx-nominal-prefix">Rp</span>
+            <input
+              type="text"
+              id="kas-set-amount"
+              class="form-input tx-nominal-input"
+              inputmode="numeric"
+              placeholder="20.000"
+              required
+            />
+          </div>
+          <div class="form-hint">Bilangan bulat positif Rupiah (contoh: 20000).</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="kas-set-start-month">
+            Bulan Mulai Perhitungan Kas <span class="req">*</span>
+          </label>
+          <input type="month" id="kas-set-start-month" class="form-input" required />
+          <div class="form-hint">Format YYYY-MM. Tunggakan dihitung dari bulan ini hingga bulan berjalan WIB.</div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="kas-settings-modal">Batal</button>
+        <button type="submit" id="btn-kas-settings-save" class="btn btn-primary">Simpan Pengaturan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 4: BAYAR KAS GURU (#kas-modal)
+       ====================================================================== -->
+  <div id="kas-modal" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="kas-modal-title" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div id="kas-modal-title" class="sheet-title">Catat Pembayaran Uang Kas</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-modal="kas-modal" aria-label="Tutup">&times;</button>
+    </div>
+
+    <form id="kas-pay-form" style="display:flex;flex-direction:column;min-height:0;flex:1 1 auto;" novalidate>
+      <div class="sheet-body">
+        <div class="form-group">
+          <label class="form-label" for="kas-guru-select">
+            Pilih Nama Guru <span class="req">*</span>
+          </label>
+          <select id="kas-guru-select" class="form-select" required>
+            <option value="">— Pilih Guru —</option>
+          </select>
+          <div id="kas-guru-status-hint" class="form-hint"></div>
+        </div>
+
+        <div class="form-group">
+          <div class="flex-between flex-wrap" style="margin-bottom:4px;">
+            <label class="form-label" style="margin:0;">
+              Pilih Bulan Pembayaran <span class="req">*</span>
+            </label>
+            <button type="button" id="btn-check-all-due" class="btn btn-outline btn-sm" style="min-height:34px;padding:4px 10px;font-size:0.75rem;">
+              Centang Semua Tunggakan
+            </button>
+          </div>
+
+          <div id="kas-months-grid" class="kas-months-grid" aria-live="polite"></div>
+
+          <button type="button" id="btn-add-future-month" class="btn btn-secondary btn-sm btn-block">
+            + Tambah Bulan Mendatang
+          </button>
+        </div>
+
+        <div class="kas-total-box">
+          <div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.82);font-weight:700;">TOTAL PEMBAYARAN OTOMATIS</div>
+            <div class="text-sm" id="kas-months-count-label">0 bulan &times; Rp 20.000</div>
+          </div>
+          <div class="kas-total-val" id="kas-nominal-display">Rp 0</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="kas-tanggal-input">Tanggal Bayar (WIB)</label>
+            <input type="date" id="kas-tanggal-input" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="kas-keterangan-input">Keterangan (Opsional)</label>
+            <input type="text" id="kas-keterangan-input" class="form-input" placeholder="Mis. Tunai saat rapat" />
+          </div>
+        </div>
+
+        <label id="kas-autogen-wrap" class="kas-autogen-box is-disabled" for="kas-autogen-code">
+          <input type="checkbox" id="kas-autogen-code" disabled />
+          <div>
+            <div class="font-bold text-sm" style="color:var(--brand-primary);">
+              Otomatis generate Kode 4 Digit Portal Sigma bila menjadi Lunas
+            </div>
+            <div id="kas-autogen-hint" class="text-xs text-muted">
+              Pilih bulan tunggakan hingga bulan berjalan agar opsi ini aktif.
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="kas-modal">Batal</button>
+        <button type="submit" id="btn-kas-pay-submit" class="btn btn-primary" disabled>
+          Simpan Pembayaran Kas
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: PRATINJAU STRUK PEMBAYARAN KAS (.png) (#receipt-preview-modal)
+       ====================================================================== -->
+  <div id="receipt-preview-modal" class="modal-dialog is-wide" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" aria-hidden="true">
+    <div class="sheet-header">
+      <div id="receipt-modal-title" class="sheet-title">Struk Bukti Pembayaran Kas</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-modal="receipt-preview-modal" aria-label="Tutup">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div id="receipt-code-highlight" class="code-highlight-box hidden">
+        <div class="text-xs font-bold" style="color:#7D5B1A;">KODE UNIK PORTAL SIGMA (TAMPIL 1 KALI)</div>
+        <div id="receipt-code-value" class="code-highlight-value">----</div>
+        <div class="text-xs text-muted" style="margin-bottom:8px;">
+          Segera salin atau bagikan struk ini kepada guru. Kode tidak disimpan polos dan tidak dapat dilihat ulang.
+        </div>
+        <button type="button" id="btn-copy-code4" class="btn btn-outline btn-sm">Salin Kode 4 Digit</button>
+      </div>
+
+      <div id="receipt-loading" class="text-center text-muted text-sm" style="padding:16px 0;">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="mt-sm">Menyiapkan gambar struk .png...</div>
+      </div>
+
+      <div id="receipt-preview-wrap" class="receipt-preview-wrap hidden">
+        <img id="receipt-preview-img" class="receipt-preview-img" alt="Pratinjau Struk Pembayaran Kas SIGMA R-2" />
+      </div>
+    </div>
+
+    <div class="sheet-footer footer-stack-mobile">
+      <button type="button" class="btn btn-secondary btn-sm" data-close-modal="receipt-preview-modal">Tutup</button>
+      <button type="button" id="btn-receipt-download" class="btn btn-outline btn-sm" disabled>
+        Unduh .png
+      </button>
+      <button type="button" id="btn-receipt-share" class="btn btn-primary btn-sm" disabled>
+        Bagikan via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- AREA CETAK PDF A4 -->
+  <div id="print-area" aria-hidden="true"></div>
+
+  <!-- SKRIP INTI -->
+  <script src="./js/core.js"></script>
+  <script src="./js/export.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Core = window.AppCore;
+      const ExportMod = window.AppExport;
+
+      /* ======================================================================
+         1. KONSTANTA & STATE MODUL
+         ====================================================================== */
+
+      const SYNC_SCOPES = ['Settings', 'MasterGuru', 'Activities', 'FinTransactions'];
+      const TX_PAGE_SIZE = 10;
+      const BOOTSTRAP_META_KEY = 'bootstrap_public';
+      const ACTIVITY_MODE_META_KEY = 'bendahara_activity_mode';
+
+      const DEFAULT_SETTINGS = {
+        kas_monthly_amount: '20000',
+        kas_start_month: '2026-01',
+        active_activity_id: '',
+        active_activity_name: '',
+        activity_mode_active: 'false',
+        kop_line1: 'MUSYAWARAH GURU MATA PELAJARAN (MGMP)',
+        kop_line2: 'MATEMATIKA SEKOLAH MENENGAH PERTAMA',
+        kop_line3: 'RAYON 2 KABUPATEN PANDEGLANG',
+        kop_address: 'Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )',
+        ketua_nama: 'ADE HIDAYATULLAH, M.Pd',
+        ketua_nip: '19920620 201902 1 003',
+        sekretaris_nama: 'Elies Rosiana, S.Pd',
+        sekretaris_nip: '19881210 202221 2 006',
+        bendahara_nama: 'Wiriyanti, S.Pd',
+        bendahara_nip: '19910602 202221 2 014'
+      };
+
+      const QUICK_CATEGORIES = {
+        MASUK: ['Iuran Kegiatan', 'Donasi', 'Sponsorship', 'Dana Sekolah', 'Saldo Awal', 'Lainnya'],
+        KELUAR: ['Konsumsi', 'ATK', 'Transport', 'Sewa Tempat', 'Cetak & Fotokopi', 'Honor Pemateri', 'Perlengkapan', 'Lainnya']
+      };
+
+      const BULAN_ID = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const BULAN_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      ];
+
+      const state = {
+        activeTab: 'catatan',
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        guruOptionsPublic: [],
+        gurus: [],
+        activities: [],
+        transactions: [],
+        activityModeOn: false,
+        activeActivityId: '',
+        activeActivityName: '',
+        txSearch: '',
+        txFilter: 'ALL',
+        txPage: 1,
+        kasSearch: '',
+        kasFilter: 'ALL',
+        kasModalGuruId: '',
+        kasModalExtraMonths: 0,
+        kasModalSelected: new Set(),
+        recapFilter: {
+          mode: 'bulan',
+          month: '',
+          startDate: '',
+          endDate: '',
+          activityId: 'ALL',
+          category: 'ALL',
+          tipe: 'ALL'
+        },
+        recapRows: [],
+        recapSummary: { totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0, txCount: 0 },
+        receiptBlob: null,
+        receiptFilename: '',
+        receiptShareText: '',
+        receiptObjectUrl: '',
+        receiptCode4Temp: '',
+        openModals: [],
+        session: null
+      };
+
+      /* ======================================================================
+         2. HELPER AMAN: ESCAPE, BOOLEAN, RUPIAH INTEGER, BULAN & SETTINGS
+         ====================================================================== */
+
+      function esc(val) {
+        return Core.escapeHtml(val);
+      }
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function isTrue(val) {
+        if (val === true || val === 1) return true;
+        if (typeof val === 'string') {
+          const s = val.trim().toUpperCase();
+          return s === 'TRUE' || s === '1' || s === 'YES';
+        }
+        return false;
+      }
+
+      function isGuruActive(g) {
+        if (!g || !g.guru_id) return false;
+        if (g.is_active === undefined || g.is_active === null || g.is_active === '') return true;
+        if (g.is_active === false || g.is_active === 0) return false;
+        if (typeof g.is_active === 'string') {
+          const s = g.is_active.trim().toUpperCase();
+          return s !== 'FALSE' && s !== '0' && s !== 'NO';
+        }
+        return true;
+      }
+
+      function isTxDeleted(tx) {
+        return Boolean(tx && isTrue(tx.is_deleted));
+      }
+
+      function hasPortalCode(guru) {
+        if (!guru) return false;
+        return Boolean(
+          isTrue(guru.has_portal_code) ||
+          (guru.portal_code_hash && String(guru.portal_code_hash).trim() !== '') ||
+          (guru.portal_code_updated_at && String(guru.portal_code_updated_at).trim() !== '')
+        );
+      }
+
+      function formatDigitsWithDots(digitsStr) {
+        const clean = String(digitsStr || '').replace(/\D+/g, '').replace(/^0+(?=\d)/, '');
+        if (!clean) return '';
+        return clean.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      /**
+       * Membersihkan & memvalidasi nominal Rupiah menjadi bilangan bulat positif murni (> 0).
+       * Menolak karakter non-digit, minus, dan desimal rusak (mis. "10000.5" atau "10000,50").
+       * @returns {{ ok: boolean, value: number, error: string }}
+       */
+      function parsePositiveIntRupiah(raw) {
+        if (raw === null || raw === undefined) {
+          return { ok: false, value: 0, error: 'Nominal wajib diisi.' };
+        }
+        let s = String(raw).trim();
+        if (!s) {
+          return { ok: false, value: 0, error: 'Nominal wajib diisi.' };
+        }
+        // Tolak tanda minus atau huruf selain awalan "Rp"
+        if (s.indexOf('-') !== -1) {
+          return { ok: false, value: 0, error: 'Nominal tidak boleh bernilai negatif.' };
+        }
+        s = s.replace(/^rp\.?\s*/i, '').replace(/\s+/g, '');
+        if (!s) {
+          return { ok: false, value: 0, error: 'Nominal wajib diisi angka bulat.' };
+        }
+        // Tolak koma desimal atau karakter aneh
+        if (s.indexOf(',') !== -1) {
+          return { ok: false, value: 0, error: 'Nominal harus bilangan bulat tanpa koma/desimal.' };
+        }
+        // Hanya boleh digit murni atau pengelompokan ribuan titik valid (mis. 20.000)
+        const isPureDigits = /^\d+$/.test(s);
+        const isGroupedThousands = /^\d{1,3}(\.\d{3})+$/.test(s);
+        if (!isPureDigits && !isGroupedThousands) {
+          return { ok: false, value: 0, error: 'Format nominal tidak valid. Gunakan angka bulat positif (mis. 25000 atau 25.000).' };
+        }
+        const digitsOnly = s.replace(/\./g, '');
+        const num = Number(digitsOnly);
+        if (!Number.isSafeInteger(num) || num <= 0) {
+          return { ok: false, value: 0, error: 'Nominal harus berupa bilangan bulat lebih dari 0.' };
+        }
+        return { ok: true, value: num, error: '' };
+      }
+
+      function bindNumericMaskInput(inputEl) {
+        if (!inputEl) return;
+        inputEl.addEventListener('input', function () {
+          const raw = inputEl.value;
+          // Jika user mengetik desimal/negatif, bersihkan otomatis ke digit saja
+          const digits = raw.replace(/\D+/g, '');
+          inputEl.value = formatDigitsWithDots(digits);
+        });
+      }
+
+      function getCurrentYmWib() {
+        const now = Core.nowWib();
+        return now.year + '-' + String(now.month).padStart(2, '0');
+      }
+
+      function isValidYm(ym) {
+        return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(ym || '').trim());
+      }
+
+      function addMonthsYm(ym, delta) {
+        if (!isValidYm(ym)) return getCurrentYmWib();
+        const parts = String(ym).split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10) - 1 + Number(delta || 0);
+        y += Math.floor(m / 12);
+        m = ((m % 12) + 12) % 12;
+        return y + '-' + String(m + 1).padStart(2, '0');
+      }
+
+      function compareYm(a, b) {
+        if (a === b) return 0;
+        return a < b ? -1 : 1;
+      }
+
+      function listMonthsRange(startYm, endYm, maxCount) {
+        const limit = maxCount || 120;
+        const start = isValidYm(startYm) ? startYm : getCurrentYmWib();
+        const end = isValidYm(endYm) ? endYm : start;
+        if (compareYm(start, end) > 0) return [];
+        const out = [];
+        let cursor = start;
+        let guard = 0;
+        while (compareYm(cursor, end) <= 0 && guard < limit) {
+          out.push(cursor);
+          cursor = addMonthsYm(cursor, 1);
+          guard++;
+        }
+        return out;
+      }
+
+      function formatYmLabel(ym, shortForm) {
+        if (!isValidYm(ym)) return String(ym || '-');
+        const parts = String(ym).split('-');
+        const y = parts[0];
+        const idx = parseInt(parts[1], 10) - 1;
+        return (shortForm ? BULAN_SHORT[idx] : BULAN_ID[idx]) + ' ' + y;
+      }
+
+      function parseSettingsRaw(raw) {
+        const merged = {};
+        if (!raw) return merged;
+        if (Array.isArray(raw)) {
+          for (let i = 0; i < raw.length; i++) {
+            const row = raw[i];
+            if (row && row.key !== undefined && row.key !== null && String(row.key).trim() !== '') {
+              merged[String(row.key).trim()] = row.value !== undefined && row.value !== null ? String(row.value) : '';
+            }
+          }
+        } else if (typeof raw === 'object') {
+          const keys = Object.keys(raw);
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            if (raw[k] !== undefined && raw[k] !== null) {
+              merged[k] = String(raw[k]);
+            }
+          }
+        }
+        return merged;
+      }
+
+      function applySettingsPatch(raw) {
+        const map = parseSettingsRaw(raw);
+        state.settings = Object.assign({}, state.settings, map);
+        // Normalisasi nilai numerik & start month default
+        const amtCheck = parsePositiveIntRupiah(state.settings.kas_monthly_amount);
+        if (!amtCheck.ok) {
+          state.settings.kas_monthly_amount = DEFAULT_SETTINGS.kas_monthly_amount;
+        } else {
+          state.settings.kas_monthly_amount = String(amtCheck.value);
+        }
+        if (!isValidYm(state.settings.kas_start_month)) {
+          state.settings.kas_start_month = DEFAULT_SETTINGS.kas_start_month;
+        }
+      }
+
+      function getKasMonthlyAmount() {
+        const parsed = parsePositiveIntRupiah(state.settings.kas_monthly_amount);
+        return parsed.ok ? parsed.value : 20000;
+      }
+
+      function getKasStartMonth() {
+        return isValidYm(state.settings.kas_start_month) ? state.settings.kas_start_month : DEFAULT_SETTINGS.kas_start_month;
+      }
+
+      function getKopObject() {
+        return {
+          kop_line1: state.settings.kop_line1 || DEFAULT_SETTINGS.kop_line1,
+          kop_line2: state.settings.kop_line2 || DEFAULT_SETTINGS.kop_line2,
+          kop_line3: state.settings.kop_line3 || DEFAULT_SETTINGS.kop_line3,
+          kop_address: state.settings.kop_address || DEFAULT_SETTINGS.kop_address
+        };
+      }
+
+      function getBendaharaSigner() {
+        return {
+          role: 'Bendahara',
+          name: state.settings.bendahara_nama || DEFAULT_SETTINGS.bendahara_nama,
+          nip: state.settings.bendahara_nip || DEFAULT_SETTINGS.bendahara_nip
+        };
+      }
+
+      function getKetuaSigner() {
+        return {
+          prefix: 'Mengetahui,',
+          role: 'Ketua MGMP Matematika Rayon 2',
+          name: state.settings.ketua_nama || DEFAULT_SETTINGS.ketua_nama,
+          nip: state.settings.ketua_nip || DEFAULT_SETTINGS.ketua_nip
+        };
+      }
+
+      function parseKasPeriodes(raw) {
+        if (Array.isArray(raw)) {
+          return raw.map(function (x) { return String(x || '').trim(); }).filter(isValidYm);
+        }
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(String(raw));
+          if (Array.isArray(parsed)) {
+            return parsed.map(function (x) { return String(x || '').trim(); }).filter(isValidYm);
+          }
+        } catch (_err) {
+          // Abaikan JSON tidak valid
+        }
+        return [];
+      }
+
+      function getActiveTransactions() {
+        return (Array.isArray(state.transactions) ? state.transactions : []).filter(function (tx) {
+          return tx && !isTxDeleted(tx);
+        });
+      }
+
+      function getActiveGurus() {
+        return (Array.isArray(state.gurus) ? state.gurus : [])
+          .filter(isGuruActive)
+          .slice()
+          .sort(function (a, b) {
+            return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+          });
+      }
+
+      function getActivitiesSorted() {
+        return (Array.isArray(state.activities) ? state.activities : [])
+          .filter(function (a) { return a && a.activity_id; })
+          .slice()
+          .sort(function (a, b) {
+            const da = String(a.tanggal_kegiatan || '');
+            const db = String(b.tanggal_kegiatan || '');
+            if (da !== db) return db.localeCompare(da);
+            return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+          });
+      }
+
+      function setButtonLoading(btn, isLoading, loadingText) {
+        if (!btn) return;
+        if (isLoading) {
+          if (!btn.dataset.origHtml) {
+            btn.dataset.origHtml = btn.innerHTML;
+          }
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner" aria-hidden="true"></span>' +
+            '<span>' + esc(loadingText || 'Memproses...') + '</span>';
+        } else {
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+            delete btn.dataset.origHtml;
+          }
+        }
+      }
+
+      /* ======================================================================
+         3. SINGLE SOURCE OF TRUTH KALKULATOR KEUANGAN & STATUS KAS GURU
+         ====================================================================== */
+
+      function computeGlobalSummary() {
+        const rows = getActiveTransactions();
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        let totalKas = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+          const tx = rows[i];
+          const nom = Math.round(Number(tx.nominal) || 0);
+          const tipe = String(tx.tipe || '').toUpperCase();
+          if (tipe === 'MASUK') {
+            totalMasuk += nom;
+            if (isTrue(tx.is_kas)) {
+              totalKas += nom;
+            }
+          } else if (tipe === 'KELUAR') {
+            totalKeluar += nom;
+          }
+        }
+
+        return {
+          totalMasuk: totalMasuk,
+          totalKeluar: totalKeluar,
+          saldoAkhir: totalMasuk - totalKeluar,
+          totalKas: totalKas,
+          txCount: rows.length
+        };
+      }
+
+      function computeGuruKasStatus(guru) {
+        const guruId = guru ? String(guru.guru_id || '') : '';
+        const monthly = getKasMonthlyAmount();
+        const startYm = getKasStartMonth();
+        const currentYm = getCurrentYmWib();
+        const requiredMonths = listMonthsRange(startYm, currentYm, 120);
+
+        const paidSet = new Set();
+        const rows = getActiveTransactions();
+        let totalPaidRp = 0;
+        let lastKasTx = null;
+
+        for (let i = 0; i < rows.length; i++) {
+          const tx = rows[i];
+          if (!isTrue(tx.is_kas)) continue;
+          if (String(tx.guru_id || '') !== guruId) continue;
+          if (String(tx.tipe || '').toUpperCase() !== 'MASUK') continue;
+
+          totalPaidRp += Math.round(Number(tx.nominal) || 0);
+          const periodes = parseKasPeriodes(tx.kas_periodes_json);
+          for (let j = 0; j < periodes.length; j++) {
+            paidSet.add(periodes[j]);
+          }
+          if (!lastKasTx || compareTxDateDesc(tx, lastKasTx) < 0) {
+            lastKasTx = tx;
+          }
+        }
+
+        const unpaidDueMonths = requiredMonths.filter(function (ym) {
+          return !paidSet.has(ym);
+        });
+
+        const paidListSorted = Array.from(paidSet).sort(compareYm);
+        const lastPaidYm = paidListSorted.length > 0 ? paidListSorted[paidListSorted.length - 1] : '';
+        const isLunas = unpaidDueMonths.length === 0;
+        const arrearsCount = unpaidDueMonths.length;
+        const arrearsNominal = arrearsCount * monthly;
+
+        return {
+          guruId: guruId,
+          monthly: monthly,
+          startYm: startYm,
+          currentYm: currentYm,
+          paidSet: paidSet,
+          paidListSorted: paidListSorted,
+          lastPaidYm: lastPaidYm,
+          unpaidDueMonths: unpaidDueMonths,
+          isLunas: isLunas,
+          arrearsCount: arrearsCount,
+          arrearsNominal: arrearsNominal,
+          totalPaidRp: totalPaidRp,
+          lastKasTx: lastKasTx,
+          hasCode: hasPortalCode(guru)
+        };
+      }
+
+      function compareTxDateDesc(a, b) {
+        const ka = String(a.tanggal_wib || '') + ' ' + String(a.waktu_wib || '00:00');
+        const kb = String(b.tanggal_wib || '') + ' ' + String(b.waktu_wib || '00:00');
+        if (ka !== kb) return kb.localeCompare(ka);
+        const ca = String(a.created_at || '');
+        const cb = String(b.created_at || '');
+        if (ca !== cb) return cb.localeCompare(ca);
+        return String(b.tx_id || '').localeCompare(String(a.tx_id || ''));
+      }
+
+      function compareTxDateAsc(a, b) {
+        return -compareTxDateDesc(a, b);
+      }
+
+      function computeKasCounts() {
+        const gurus = getActiveGurus();
+        let lunasCount = 0;
+        let belumCount = 0;
+        for (let i = 0; i < gurus.length; i++) {
+          const st = computeGuruKasStatus(gurus[i]);
+          if (st.isLunas) lunasCount++;
+          else belumCount++;
+        }
+        return { lunasCount: lunasCount, belumCount: belumCount, total: gurus.length };
+      }
+
+      /* ======================================================================
+         4. PENGATUR MODAL / BOTTOM SHEET & BACKDROP
+         ====================================================================== */
+
+      function openModal(modalId) {
+        const el = $(modalId);
+        const backdrop = $('sheet-backdrop');
+        if (!el) return;
+
+        // Tutup modal lain terlebih dahulu agar tidak bertumpuk z-index
+        for (let i = state.openModals.length - 1; i >= 0; i--) {
+          const otherId = state.openModals[i];
+          if (otherId !== modalId) {
+            closeModal(otherId, true);
+          }
+        }
+
+        if (backdrop) {
+          backdrop.classList.add('is-open');
+          backdrop.setAttribute('aria-hidden', 'false');
+        }
+        el.classList.add('is-open');
+        el.setAttribute('aria-hidden', 'false');
+
+        if (state.openModals.indexOf(modalId) === -1) {
+          state.openModals.push(modalId);
+        }
+      }
+
+      function closeModal(modalId, keepBackdrop) {
+        const el = $(modalId);
+        if (el) {
+          el.classList.remove('is-open');
+          el.setAttribute('aria-hidden', 'true');
+        }
+        state.openModals = state.openModals.filter(function (id) { return id !== modalId; });
+
+        if (modalId === 'receipt-preview-modal') {
+          cleanupReceiptPreview();
+        }
+
+        if (!keepBackdrop && state.openModals.length === 0) {
+          const backdrop = $('sheet-backdrop');
+          if (backdrop) {
+            backdrop.classList.remove('is-open');
+            backdrop.setAttribute('aria-hidden', 'true');
+          }
+        }
+      }
+
+      function closeAllModals() {
+        const ids = state.openModals.slice();
+        for (let i = 0; i < ids.length; i++) {
+          closeModal(ids[i], false);
+        }
+        const backdrop = $('sheet-backdrop');
+        if (backdrop) {
+          backdrop.classList.remove('is-open');
+          backdrop.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function cleanupReceiptPreview() {
+        if (state.receiptObjectUrl) {
+          URL.revokeObjectURL(state.receiptObjectUrl);
+          state.receiptObjectUrl = '';
+        }
+        state.receiptBlob = null;
+        state.receiptFilename = '';
+        state.receiptShareText = '';
+        state.receiptCode4Temp = '';
+
+        const img = $('receipt-preview-img');
+        if (img) img.removeAttribute('src');
+        const codeBox = $('receipt-code-highlight');
+        const codeVal = $('receipt-code-value');
+        if (codeBox) codeBox.classList.add('hidden');
+        if (codeVal) codeVal.textContent = '----';
+      }
+
+      /* ======================================================================
+         5. AUTH GATE & BOOTSTRAP PUBLIC
+         ====================================================================== */
+
+      function populateAuthGuruDropdown(optionsList) {
+        const sel = $('auth-guru-select');
+        if (!sel) return;
+
+        const eligible = (Array.isArray(optionsList) ? optionsList : []).filter(function (g) {
+          if (!isGuruActive(g)) return false;
+          const jab = String(g.jabatan || '').trim();
+          return (
+            jab === 'Ketua' ||
+            jab === 'Bendahara' ||
+            isTrue(g.allow_bendahara)
+          );
+        });
+
+        // Urutkan: Bendahara, Ketua, lalu nama A-Z
+        const rankMap = { Bendahara: 1, Ketua: 2 };
+        eligible.sort(function (a, b) {
+          const ra = rankMap[a.jabatan] || 3;
+          const rb = rankMap[b.jabatan] || 3;
+          if (ra !== rb) return ra - rb;
+          return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        });
+
+        if (eligible.length === 0) {
+          sel.innerHTML = '<option value="">Belum ada pengurus dengan akses Bendahara</option>';
+          return;
+        }
+
+        const html = ['<option value="">— Pilih Nama Anda —</option>'];
+        for (let i = 0; i < eligible.length; i++) {
+          const g = eligible[i];
+          const label = (g.nama || '-') + (g.jabatan ? ' (' + g.jabatan + ')' : '');
+          html.push('<option value="' + esc(g.guru_id) + '">' + esc(label) + '</option>');
+        }
+        sel.innerHTML = html.join('');
+      }
+
+      async function loadBootstrapPublic() {
+        // 1. Tampilkan cache dulu agar dropdown cepat muncul
+        try {
+          const cachedBoot = await Core.dbGet('meta', BOOTSTRAP_META_KEY);
+          if (cachedBoot && typeof cachedBoot === 'object') {
+            if (Array.isArray(cachedBoot.guruOptions)) {
+              state.guruOptionsPublic = cachedBoot.guruOptions;
+              populateAuthGuruDropdown(cachedBoot.guruOptions);
+            }
+            if (cachedBoot.settingsPublic) {
+              applySettingsPatch(cachedBoot.settingsPublic);
+            }
+          }
+        } catch (_err) {}
+
+        // 2. Tarik versi terbaru dari server bila online
+        if (!navigator.onLine) return;
+        try {
+          const res = await Core.request('bootstrap.public', {}, { silentBadge: true });
+          const data = (res && res.data) || {};
+          await Core.dbPut('meta', BOOTSTRAP_META_KEY, data);
+
+          if (Array.isArray(data.guruOptions)) {
+            state.guruOptionsPublic = data.guruOptions;
+            populateAuthGuruDropdown(data.guruOptions);
+          }
+          if (data.settingsPublic) {
+            applySettingsPatch(data.settingsPublic);
+          }
+          if (data.activeActivity && data.activeActivity.activity_id) {
+            state.activeActivityId = state.activeActivityId || data.activeActivity.activity_id;
+            state.activeActivityName = state.activeActivityName || data.activeActivity.nama_kegiatan || '';
+          }
+        } catch (err) {
+          if (state.guruOptionsPublic.length === 0) {
+            showAuthError((err && err.message) || 'Gagal memuat daftar pengurus. Periksa koneksi internet.');
+          }
+        }
+      }
+
+      function showAuthError(msg) {
+        const box = $('auth-error-banner');
+        const text = $('auth-error-text');
+        if (!box || !text) return;
+        if (!msg) {
+          box.classList.add('hidden');
+          text.textContent = '';
+          return;
+        }
+        text.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      function showLockBanner(msg) {
+        const box = $('auth-lock-banner');
+        const text = $('auth-lock-banner-text');
+        if (!box || !text) return;
+        if (!msg) {
+          box.classList.add('hidden');
+          return;
+        }
+        text.textContent = msg;
+        box.classList.remove('hidden');
+      }
+
+      async function handleAuthSubmit(ev) {
+        ev.preventDefault();
+        showAuthError('');
+        showLockBanner('');
+
+        const guruId = ($('auth-guru-select').value || '').trim();
+        const code = ($('auth-code-input').value || '').trim();
+
+        if (!guruId) {
+          showAuthError('Silakan pilih nama pengurus terlebih dahulu.');
+          Core.playSound('warn');
+          return;
+        }
+        if (!code) {
+          showAuthError('Silakan masukkan kode akses Bendahara.');
+          Core.playSound('warn');
+          return;
+        }
+
+        const btn = $('btn-auth-submit');
+        setButtonLoading(btn, true, 'Memverifikasi...');
+
+        try {
+          const res = await Core.request('auth.loginRole', {
+            module: 'BENDAHARA',
+            guruId: guruId,
+            code: code
+          });
+
+          const data = (res && res.data) || {};
+          if (!data.token) {
+            throw new Error('Respons autentikasi tidak menyertakan token sesi.');
+          }
+
+          Core.saveSession({
+            token: data.token,
+            role: data.role || 'BENDAHARA',
+            guru: data.guru || { guru_id: guruId }
+          });
+
+          $('auth-code-input').value = '';
+          Core.playSound('ok');
+          Core.toast('Selamat datang di Dompet Bendahara.', 'ok', 2600);
+
+          const session = Core.requireAuth(['KETUA', 'BENDAHARA'], onUnlocked);
+          if (!session) {
+            throw new Error('Akun ini tidak memiliki izin akses Dompet Bendahara.');
+          }
+        } catch (err) {
+          Core.playSound('err');
+          showAuthError((err && err.message) || 'Kode akses salah atau tidak memiliki izin.');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         6. CACHE-FIRST LOADING, SMART SYNC & ACTIVITY MODE PERSISTENCE
+         ====================================================================== */
+
+      async function loadLocalCache() {
+        try {
+          const [rawSettings, rawGurus, rawActivities, rawTxs, savedActMode] = await Promise.all([
+            Core.dbGet('cache', 'Settings'),
+            Core.dbGet('cache', 'MasterGuru'),
+            Core.dbGet('cache', 'Activities'),
+            Core.dbGet('cache', 'FinTransactions'),
+            Core.dbGet('meta', ACTIVITY_MODE_META_KEY)
+          ]);
+
+          if (rawSettings) applySettingsPatch(rawSettings);
+          if (Array.isArray(rawGurus)) state.gurus = rawGurus;
+          if (Array.isArray(rawActivities)) state.activities = rawActivities;
+          if (Array.isArray(rawTxs)) state.transactions = rawTxs;
+
+          // Restore Mode Kegiatan dari meta lokal atau Settings
+          if (savedActMode && typeof savedActMode === 'object') {
+            state.activityModeOn = Boolean(savedActMode.on);
+            state.activeActivityId = String(savedActMode.activity_id || state.settings.active_activity_id || '');
+            state.activeActivityName = String(savedActMode.activity_name || state.settings.active_activity_name || '');
+          } else {
+            state.activityModeOn = isTrue(state.settings.activity_mode_active);
+            state.activeActivityId = String(state.settings.active_activity_id || '');
+            state.activeActivityName = String(state.settings.active_activity_name || '');
+          }
+
+          syncActivityNameFromList();
+        } catch (_err) {
+          // Lanjut dengan state awal bila cache kosong
+        }
+      }
+
+      function syncActivityNameFromList() {
+        if (!state.activeActivityId) return;
+        const found = state.activities.find(function (a) { return a && a.activity_id === state.activeActivityId; });
+        if (found && found.nama_kegiatan) {
+          state.activeActivityName = found.nama_kegiatan;
+        }
+      }
+
+      async function persistActivityModeLocal() {
+        try {
+          await Core.dbPut(ACTIVITY_MODE_META_KEY ? 'meta' : 'meta', ACTIVITY_MODE_META_KEY, {
+            on: state.activityModeOn,
+            activity_id: state.activeActivityId,
+            activity_name: state.activeActivityName
+          });
+        } catch (_err) {}
+      }
+
+      async function refreshFromServer(force) {
+        if (!navigator.onLine) {
+          Core.updateSyncBadge('OFFLINE');
+          return;
+        }
+        try {
+          await Core.flushOutbox();
+          await Core.smartSync(SYNC_SCOPES, Boolean(force));
+          await loadLocalCache();
+          renderAll();
+        } catch (err) {
+          if (err && err.code !== 'E_AUTH_EXPIRED') {
+            Core.toast((err && err.message) || 'Gagal menyinkronkan data.', 'warn');
+          }
+        }
+      }
+
+      function onUnlocked(session) {
+        state.session = session;
+        Core.startIdleWatcher(Core.CONFIG.IDLE_TIMEOUT_MS, function (detail) {
+          closeAllModals();
+          $('auth-code-input').value = '';
+          showLockBanner(detail && detail.message ? detail.message : 'Sesi terkunci otomatis (idle 5 menit).');
+        });
+
+        loadLocalCache().then(function () {
+          renderAll();
+          refreshFromServer(false);
+        });
+      }
+
+      function renderAll() {
+        renderActivityModeCard();
+        renderTxTab();
+        renderKasSummaryCards();
+        renderKasRateBar();
+        renderKasGuruList();
+        populateRecapFilterOptions();
+        renderRecap();
+        updateFabVisibility();
+      }
+
+      /* ======================================================================
+         7. NAVIGASI 3 TAB & VISIBILITAS FAB
+         ====================================================================== */
+
+      function switchTab(tabName) {
+        const valid = ['catatan', 'kas', 'recap'];
+        const target = valid.indexOf(tabName) !== -1 ? tabName : 'catatan';
+        state.activeTab = target;
+
+        const navBtns = document.querySelectorAll('.bottom-nav-item[data-tab]');
+        for (let i = 0; i < navBtns.length; i++) {
+          const btn = navBtns[i];
+          const isMatch = btn.getAttribute('data-tab') === target;
+          btn.classList.toggle('is-active', isMatch);
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+
+        const panels = document.querySelectorAll('.tab-panel');
+        for (let i = 0; i < panels.length; i++) {
+          const panel = panels[i];
+          panel.classList.toggle('is-active', panel.id === 'tab-' + target);
+        }
+
+        updateFabVisibility();
+        Core.playSound('click');
+
+        if (target === 'kas') {
+          renderKasSummaryCards();
+          renderKasRateBar();
+          renderKasGuruList();
+        } else if (target === 'recap') {
+          populateRecapFilterOptions();
+          renderRecap();
+        } else {
+          renderTxTab();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateFabVisibility() {
+        const fab = $('btn-fab-add');
+        if (!fab) return;
+        const locked = document.body.classList.contains('auth-locked');
+        if (locked || state.activeTab !== 'catatan') {
+          fab.classList.add('hidden');
+        } else {
+          fab.classList.remove('hidden');
+        }
+      }
+
+      /* ======================================================================
+         8. TAB 1: CATATAN (MODE KEGIATAN, PENCARIAN, MAX 10/HAL, FAB SHEET)
+         ====================================================================== */
+
+      function renderActivityModeCard() {
+        const card = $('activity-mode-card');
+        const toggle = $('activity-mode-toggle');
+        const panel = $('activity-mode-panel');
+        const statusEl = $('activity-mode-status');
+        const sel = $('activity-select');
+        const metaEl = $('activity-selected-meta');
+
+        if (!card || !toggle || !panel || !sel) return;
+
+        toggle.checked = state.activityModeOn;
+        card.classList.toggle('is-on', state.activityModeOn);
+        panel.classList.toggle('is-open', state.activityModeOn);
+
+        const acts = getActivitiesSorted();
+        const opts = ['<option value="">— Pilih Kegiatan —</option>'];
+        for (let i = 0; i < acts.length; i++) {
+          const a = acts[i];
+          const label = (a.nama_kegiatan || a.activity_id) + (a.tanggal_kegiatan ? ' (' + a.tanggal_kegiatan + ')' : '');
+          opts.push(
+            '<option value="' + esc(a.activity_id) + '"' +
+              (a.activity_id === state.activeActivityId ? ' selected' : '') + '>' +
+              esc(label) +
+            '</option>'
+          );
+        }
+        sel.innerHTML = opts.join('');
+
+        const activeObj = acts.find(function (a) { return a.activity_id === state.activeActivityId; });
+        if (state.activityModeOn) {
+          if (activeObj) {
+            state.activeActivityName = activeObj.nama_kegiatan || '';
+            statusEl.textContent = 'Aktif: setiap catatan baru otomatis masuk rekap "' + state.activeActivityName + '".';
+            metaEl.textContent =
+              (activeObj.tanggal_kegiatan ? Core.formatDateWib(activeObj.tanggal_kegiatan) : '-') +
+              (activeObj.nama_tempat ? ' • ' + activeObj.nama_tempat : '');
+          } else if (state.activeActivityName) {
+            statusEl.textContent = 'Aktif: ' + state.activeActivityName;
+            metaEl.textContent = '';
+          } else {
+            statusEl.textContent = 'Aktif — pilih kegiatan di bawah atau buat kegiatan baru.';
+            metaEl.textContent = '';
+          }
+        } else {
+          statusEl.textContent = 'Nonaktif — transaksi dicatat sebagai transaksi umum.';
+          metaEl.textContent = '';
+        }
+      }
+
+      async function trySyncActivityModeSetting() {
+        if (!navigator.onLine) return;
+        try {
+          await Core.request('settings.update', {
+            entries: {
+              activity_mode_active: state.activityModeOn ? 'true' : 'false',
+              active_activity_id: state.activeActivityId || '',
+              active_activity_name: state.activeActivityName || ''
+            }
+          }, { silentBadge: true });
+        } catch (_err) {
+          // Jika role Bendahara dibatasi hanya kas params di server, mode tetap berjalan lokal sesi ini
+        }
+      }
+
+      async function handleActivityModeToggle() {
+        const toggle = $('activity-mode-toggle');
+        state.activityModeOn = Boolean(toggle.checked);
+        if (state.activityModeOn && !state.activeActivityId) {
+          const acts = getActivitiesSorted();
+          const flagged = acts.find(function (a) { return isTrue(a.is_active); }) || acts[0];
+          if (flagged) {
+            state.activeActivityId = flagged.activity_id;
+            state.activeActivityName = flagged.nama_kegiatan || '';
+          }
+        }
+        await persistActivityModeLocal();
+        renderActivityModeCard();
+        Core.playSound('click');
+        trySyncActivityModeSetting();
+        Core.toast(
+          state.activityModeOn
+            ? 'Mode Kegiatan Berlangsung aktif.'
+            : 'Mode Kegiatan Berlangsung dinonaktifkan.',
+          'ok',
+          2200
+        );
+      }
+
+      async function handleActivitySelectChange() {
+        const sel = $('activity-select');
+        const id = (sel.value || '').trim();
+        const found = state.activities.find(function (a) { return a && a.activity_id === id; });
+        state.activeActivityId = id;
+        state.activeActivityName = found ? (found.nama_kegiatan || '') : '';
+        await persistActivityModeLocal();
+        renderActivityModeCard();
+        trySyncActivityModeSetting();
+      }
+
+      function openNewActivityModal() {
+        const now = Core.nowWib();
+        $('act-nama-input').value = '';
+        $('act-tanggal-input').value = now.dateYmd;
+        $('act-tempat-input').value = '';
+        $('act-set-active-input').checked = true;
+        openModal('activity-modal');
+        setTimeout(function () { $('act-nama-input').focus(); }, 100);
+      }
+
+      async function handleActivityFormSubmit(ev) {
+        ev.preventDefault();
+        const nama = ($('act-nama-input').value || '').trim();
+        const tanggal = ($('act-tanggal-input').value || '').trim();
+        const tempat = ($('act-tempat-input').value || '').trim();
+        const setActive = Boolean($('act-set-active-input').checked);
+
+        if (!nama || !tanggal || !tempat) {
+          Core.toast('Lengkapi nama kegiatan, tanggal, dan tempat.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const btn = $('btn-act-submit');
+        setButtonLoading(btn, true, 'Menyimpan...');
+
+        const payload = {
+          nama_kegiatan: nama,
+          tanggal_kegiatan: tanggal,
+          nama_tempat: tempat,
+          setActive: setActive
+        };
+
+        try {
+          if (navigator.onLine) {
+            const res = await Core.request('activity.save', payload);
+            const act = res.data && res.data.activity;
+            if (act && act.activity_id) {
+              const idx = state.activities.findIndex(function (x) { return x.activity_id === act.activity_id; });
+              if (setActive) {
+                state.activities = state.activities.map(function (x) {
+                  return Object.assign({}, x, { is_active: false });
+                });
+              }
+              if (idx >= 0) state.activities[idx] = act;
+              else state.activities.unshift(act);
+              await Core.dbPut('cache', 'Activities', state.activities);
+
+              if (setActive) {
+                state.activityModeOn = true;
+                state.activeActivityId = act.activity_id;
+                state.activeActivityName = act.nama_kegiatan;
+                await persistActivityModeLocal();
+              }
+            }
+            Core.playSound('ok');
+            Core.toast('Kegiatan "' + nama + '" berhasil dibuat.', 'ok');
+          } else {
+            const tempId = 'ACT-LOCAL-' + Date.now();
+            const localRec = {
+              activity_id: tempId,
+              nama_kegiatan: nama,
+              tanggal_kegiatan: tanggal,
+              nama_tempat: tempat,
+              is_active: setActive,
+              created_at: Core.nowWib().iso
+            };
+            await Core.enqueueMutation('activity.save', payload, {
+              storeKey: 'Activities',
+              op: 'upsert',
+              idField: 'activity_id',
+              record: localRec
+            });
+            state.activities.unshift(localRec);
+            if (setActive) {
+              state.activityModeOn = true;
+              state.activeActivityId = tempId;
+              state.activeActivityName = nama;
+              await persistActivityModeLocal();
+            }
+            Core.playSound('warn');
+            Core.toast('Offline: kegiatan disimpan sementara dan akan disinkronkan saat online.', 'warn', 4200);
+          }
+
+          closeModal('activity-modal');
+          renderActivityModeCard();
+          populateRecapFilterOptions();
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menyimpan kegiatan.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      function getFilteredTransactions() {
+        const q = state.txSearch.trim().toLowerCase();
+        const rows = getActiveTransactions().slice().sort(compareTxDateDesc);
+
+        return rows.filter(function (tx) {
+          const tipe = String(tx.tipe || '').toUpperCase();
+          if (state.txFilter === 'MASUK' && tipe !== 'MASUK') return false;
+          if (state.txFilter === 'KELUAR' && tipe !== 'KELUAR') return false;
+          if (state.txFilter === 'KAS' && !isTrue(tx.is_kas)) return false;
+
+          if (!q) return true;
+          const haystack = [
+            tx.tx_id,
+            tx.tanggal_wib,
+            tx.kategori,
+            tx.keterangan,
+            tx.activity_name,
+            tx.guru_nama,
+            tx.tipe
+          ].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function renderTxTab() {
+        const listEl = $('tx-list');
+        const pagEl = $('tx-pagination');
+        const subEl = $('tx-total-subtitle');
+        if (!listEl || !pagEl) return;
+
+        const filtered = getFilteredTransactions();
+        const totalItems = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / TX_PAGE_SIZE));
+        if (state.txPage > totalPages) state.txPage = totalPages;
+        if (state.txPage < 1) state.txPage = 1;
+
+        if (subEl) {
+          subEl.textContent = totalItems > 0
+            ? totalItems + ' catatan ditemukan • Maksimal ' + TX_PAGE_SIZE + ' per halaman'
+            : 'Belum ada catatan transaksi yang cocok';
+        }
+
+        if (totalItems === 0) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Belum ada catatan transaksi</div>' +
+              '<div class="text-sm">Ketuk tombol <strong>+ Tambah</strong> di kanan bawah untuk mulai mencatat pemasukan atau pengeluaran.</div>' +
+            '</div>';
+          pagEl.innerHTML = '';
+          return;
+        }
+
+        const startIdx = (state.txPage - 1) * TX_PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + TX_PAGE_SIZE);
+
+        const html = [];
+        for (let i = 0; i < pageItems.length; i++) {
+          const tx = pageItems[i];
+          const isIn = String(tx.tipe || '').toUpperCase() === 'MASUK';
+          const isKas = isTrue(tx.is_kas);
+          const dateLabel = tx.tanggal_wib ? Core.formatDateWib(tx.tanggal_wib) : '-';
+          const timeLabel = tx.waktu_wib ? String(tx.waktu_wib) + ' WIB' : '';
+          const nomText = (isIn ? '+ ' : '- ') + Core.formatRupiah(tx.nominal);
+          const periodes = isKas ? parseKasPeriodes(tx.kas_periodes_json) : [];
+          const pendingBadge = tx._pendingSync
+            ? '<span class="badge badge-warn">Menunggu Sync</span>'
+            : '';
+
+          html.push(
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm" style="margin-bottom:4px;">' +
+                    '<span class="badge ' + (isIn ? 'badge-ok' : 'badge-err') + '">' + (isIn ? 'MASUK' : 'KELUAR') + '</span>' +
+                    (isKas ? '<span class="badge badge-gold">Uang Kas</span>' : '') +
+                    (tx.activity_name ? '<span class="badge badge-primary">' + esc(tx.activity_name) + '</span>' : '') +
+                    pendingBadge +
+                  '</div>' +
+                  '<div class="list-item-title">' + esc(tx.kategori || '-') + '</div>' +
+                  '<div class="list-item-meta">' +
+                    '<span>' + esc(dateLabel) + (timeLabel ? ' • ' + esc(timeLabel) : '') + '</span>' +
+                    (tx.guru_nama ? '<span>• ' + esc(tx.guru_nama) + '</span>' : '') +
+                  '</div>' +
+                  (periodes.length > 0
+                    ? '<div class="text-xs text-muted" style="margin-top:4px;">Periode: ' +
+                        esc(periodes.map(function (ym) { return formatYmLabel(ym, true); }).join(', ')) +
+                      '</div>'
+                    : '') +
+                  (tx.keterangan
+                    ? '<div class="text-sm text-muted" style="margin-top:4px;">' + esc(tx.keterangan) + '</div>'
+                    : '') +
+                '</div>' +
+                '<div class="tx-row-amount-wrap">' +
+                  '<span class="tx-amount ' + (isIn ? 'is-in' : 'is-out') + '">' + esc(nomText) + '</span>' +
+                  '<span class="text-xs text-muted">' + esc(tx.tx_id || '') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                (isKas
+                  ? '<button type="button" class="btn btn-outline btn-sm" data-tx-receipt="' + esc(tx.tx_id) + '">Struk .png</button>'
+                  : '') +
+                '<button type="button" class="btn btn-secondary btn-sm" data-tx-edit="' + esc(tx.tx_id) + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-tx-delete="' + esc(tx.tx_id) + '">Hapus</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }
+
+        listEl.innerHTML = html.join('');
+
+        // Pagination controls
+        pagEl.innerHTML =
+          '<button type="button" class="btn btn-outline btn-sm" data-tx-page="' + (state.txPage - 1) + '"' +
+            (state.txPage <= 1 ? ' disabled' : '') + '>' +
+            '&larr; Sebelumnya' +
+          '</button>' +
+          '<span class="pagination-info">Hal ' + state.txPage + ' dari ' + totalPages + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" data-tx-page="' + (state.txPage + 1) + '"' +
+            (state.txPage >= totalPages ? ' disabled' : '') + '>' +
+            'Berikutnya &rarr;' +
+          '</button>';
+      }
+
+      function renderQuickCategoryChips(tipe, currentVal) {
+        const cats = QUICK_CATEGORIES[tipe] || QUICK_CATEGORIES.MASUK;
+        const datalist = $('tx-kategori-datalist');
+        const chipWrap = $('tx-quick-chips');
+        if (!datalist || !chipWrap) return;
+
+        // Gabungkan kategori default + kategori unik yang pernah dipakai user
+        const seen = new Set(cats);
+        const rows = getActiveTransactions();
+        for (let i = 0; i < rows.length; i++) {
+          const k = String(rows[i].kategori || '').trim();
+          if (k && k !== 'Uang Kas') seen.add(k);
+        }
+
+        const dlHtml = [];
+        seen.forEach(function (k) {
+          dlHtml.push('<option value="' + esc(k) + '"></option>');
+        });
+        datalist.innerHTML = dlHtml.join('');
+
+        const chipHtml = [];
+        const curLower = String(currentVal || '').trim().toLowerCase();
+        for (let i = 0; i < cats.length; i++) {
+          const c = cats[i];
+          chipHtml.push(
+            '<button type="button" class="quick-cat-chip' + (c.toLowerCase() === curLower ? ' is-active' : '') +
+              '" data-quick-cat="' + esc(c) + '">' + esc(c) + '</button>'
+          );
+        }
+        chipWrap.innerHTML = chipHtml.join('');
+      }
+
+      function setTxFormType(tipe, preserveCat) {
+        const safeTipe = tipe === 'KELUAR' ? 'KELUAR' : 'MASUK';
+        $('tx-type-input').value = safeTipe;
+        const segBtns = document.querySelectorAll('#tx-type-segmented .segmented-btn');
+        for (let i = 0; i < segBtns.length; i++) {
+          segBtns[i].classList.toggle('is-active', segBtns[i].getAttribute('data-tx-type') === safeTipe);
+        }
+        renderQuickCategoryChips(safeTipe, preserveCat ? $('tx-kategori-input').value : '');
+      }
+
+      function populateTxActivityOverride(selectedId) {
+        const sel = $('tx-activity-override');
+        if (!sel) return;
+        const acts = getActivitiesSorted();
+        const html = ['<option value="">Tanpa Kegiatan (Umum)</option>'];
+        for (let i = 0; i < acts.length; i++) {
+          const a = acts[i];
+          html.push(
+            '<option value="' + esc(a.activity_id) + '"' + (a.activity_id === selectedId ? ' selected' : '') + '>' +
+              esc(a.nama_kegiatan || a.activity_id) + (a.tanggal_kegiatan ? ' (' + esc(a.tanggal_kegiatan) + ')' : '') +
+            '</option>'
+          );
+        }
+        sel.innerHTML = html.join('');
+      }
+
+      function updateTxWibPreview() {
+        const ymd = ($('tx-date-input').value || '').trim();
+        const hm = ($('tx-time-input').value || '').trim();
+        if (!ymd) {
+          $('tx-wib-preview').textContent = '-';
+          return;
+        }
+        $('tx-wib-preview').textContent = Core.formatDateWib(ymd, true) + (hm ? ' • ' + hm + ' WIB' : '');
+      }
+
+      function setOptionalFieldsOpen(isOpen) {
+        const toggle = $('btn-tx-optional-toggle');
+        const fields = $('tx-optional-fields');
+        if (!toggle || !fields) return;
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        fields.classList.toggle('is-open', isOpen);
+      }
+
+      function openTxSheet(editTx) {
+        const isEdit = Boolean(editTx && editTx.tx_id);
+        const now = Core.nowWib();
+
+        $('tx-sheet-title').textContent = isEdit ? 'Edit Catatan Transaksi' : 'Catat Transaksi Baru';
+        $('tx-edit-id').value = isEdit ? editTx.tx_id : '';
+        const editIsKas = isEdit && isTrue(editTx.is_kas);
+        $('tx-edit-is-kas').value = editIsKas ? '1' : '0';
+        $('tx-kas-edit-note').classList.toggle('hidden', !editIsKas);
+
+        const defaultType = isEdit ? (String(editTx.tipe || '').toUpperCase() === 'KELUAR' ? 'KELUAR' : 'MASUK') : 'MASUK';
+        const defaultKat = isEdit ? String(editTx.kategori || '') : '';
+        const defaultNom = isEdit ? formatDigitsWithDots(String(Math.round(Number(editTx.nominal) || 0))) : '';
+        const defaultDate = isEdit && editTx.tanggal_wib ? editTx.tanggal_wib : now.dateYmd;
+        const defaultTime = isEdit && editTx.waktu_wib ? String(editTx.waktu_wib).slice(0, 5) : now.timeHm;
+        const defaultKet = isEdit ? String(editTx.keterangan || '') : '';
+        const defaultActId = isEdit
+          ? String(editTx.activity_id || '')
+          : (state.activityModeOn ? state.activeActivityId : '');
+
+        $('tx-kategori-input').value = defaultKat;
+        $('tx-kategori-input').readOnly = editIsKas;
+        $('tx-nominal-input').value = defaultNom;
+        $('tx-date-input').value = defaultDate;
+        $('tx-time-input').value = defaultTime;
+        $('tx-keterangan-input').value = defaultKet;
+
+        // Kunci tipe jika edit transaksi kas (kas selalu MASUK)
+        const segBtns = document.querySelectorAll('#tx-type-segmented .segmented-btn');
+        for (let i = 0; i < segBtns.length; i++) {
+          segBtns[i].disabled = editIsKas;
+        }
+        setTxFormType(defaultType, true);
+        populateTxActivityOverride(defaultActId);
+        updateTxWibPreview();
+
+        // Tampilkan banner kegiatan aktif bila sedang Mode Kegiatan
+        const autoBanner = $('tx-activity-auto-banner');
+        const autoNameEl = $('tx-activity-auto-name');
+        if (!isEdit && state.activityModeOn && state.activeActivityId && state.activeActivityName) {
+          autoNameEl.textContent = state.activeActivityName;
+          autoBanner.classList.remove('hidden');
+        } else {
+          autoBanner.classList.add('hidden');
+        }
+
+        setOptionalFieldsOpen(isEdit && Boolean(defaultKet));
+        $('btn-tx-submit').textContent = isEdit ? 'Perbarui Transaksi' : 'Simpan Transaksi';
+
+        openModal('tx-sheet');
+        if (!isEdit) {
+          setTimeout(function () { $('tx-kategori-input').focus(); }, 180);
+        }
+      }
+
+      async function handleTxFormSubmit(ev) {
+        ev.preventDefault();
+
+        const editId = ($('tx-edit-id').value || '').trim();
+        const tipe = $('tx-type-input').value === 'KELUAR' ? 'KELUAR' : 'MASUK';
+        const kategori = ($('tx-kategori-input').value || '').trim();
+        const rawNominal = $('tx-nominal-input').value;
+        const nomCheck = parsePositiveIntRupiah(rawNominal);
+        const now = Core.nowWib();
+        const tanggalWib = ($('tx-date-input').value || '').trim() || now.dateYmd;
+        const waktuWib = ($('tx-time-input').value || '').trim() || now.timeHm;
+        const keterangan = ($('tx-keterangan-input').value || '').trim();
+        const overrideActId = ($('tx-activity-override').value || '').trim();
+
+        if (!kategori) {
+          Core.toast('Kategori transaksi wajib diisi.', 'warn');
+          Core.playSound('warn');
+          $('tx-kategori-input').focus();
+          return;
+        }
+
+        if (!nomCheck.ok) {
+          Core.toast(nomCheck.error, 'warn', 4200);
+          Core.playSound('warn');
+          $('tx-nominal-input').focus();
+          return;
+        }
+
+        const actObj = state.activities.find(function (a) { return a && a.activity_id === overrideActId; });
+        const activityId = overrideActId || '';
+        const activityName = actObj ? (actObj.nama_kegiatan || '') : (overrideActId && overrideActId === state.activeActivityId ? state.activeActivityName : '');
+
+        const payload = {
+          tanggal_wib: tanggalWib,
+          waktu_wib: waktuWib,
+          tipe: tipe,
+          kategori: kategori,
+          nominal: nomCheck.value,
+          activity_id: activityId,
+          activity_name: activityName,
+          keterangan: keterangan
+        };
+        if (editId) {
+          payload.tx_id = editId;
+        }
+
+        const btn = $('btn-tx-submit');
+        setButtonLoading(btn, true, 'Menyimpan...');
+
+        try {
+          if (navigator.onLine) {
+            const res = await Core.request('finance.saveTx', payload);
+            const savedTx = res.data && res.data.tx;
+            if (savedTx && savedTx.tx_id) {
+              const idx = state.transactions.findIndex(function (x) { return x && x.tx_id === savedTx.tx_id; });
+              if (idx >= 0) {
+                state.transactions[idx] = savedTx;
+              } else {
+                state.transactions.unshift(savedTx);
+              }
+              await Core.dbPut('cache', 'FinTransactions', state.transactions);
+            }
+            Core.playSound('ok');
+            Core.toast(editId ? 'Transaksi berhasil diperbarui.' : 'Transaksi berhasil dicatat.', 'ok');
+          } else {
+            const tempId = editId || ('TX-LOCAL-' + Date.now());
+            const existing = editId ? state.transactions.find(function (x) { return x.tx_id === editId; }) : null;
+            const localRec = Object.assign({}, existing || {}, payload, {
+              tx_id: tempId,
+              is_kas: existing ? existing.is_kas : false,
+              is_deleted: false,
+              created_at: (existing && existing.created_at) || now.iso,
+              updated_at: now.iso
+            });
+
+            await Core.enqueueMutation('finance.saveTx', payload, {
+              storeKey: 'FinTransactions',
+              op: 'upsert',
+              idField: 'tx_id',
+              record: localRec
+            });
+
+            const idx = state.transactions.findIndex(function (x) { return x && x.tx_id === tempId; });
+            if (idx >= 0) state.transactions[idx] = Object.assign({}, localRec, { _pendingSync: true });
+            else state.transactions.unshift(Object.assign({}, localRec, { _pendingSync: true }));
+
+            Core.playSound('warn');
+            Core.toast('Offline: catatan disimpan lokal & akan disinkronkan otomatis.', 'warn', 4200);
+          }
+
+          closeModal('tx-sheet');
+          if (!editId) state.txPage = 1;
+          renderAll();
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menyimpan transaksi.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      async function handleTxDelete(txId) {
+        const tx = state.transactions.find(function (x) { return x && x.tx_id === txId; });
+        if (!tx) return;
+
+        const ok = await Core.confirmDialog({
+          title: 'Hapus Catatan Transaksi?',
+          message:
+            'Hapus "' + (tx.kategori || '-') + '" sebesar ' + Core.formatRupiah(tx.nominal) +
+            ' (' + (tx.tanggal_wib || '-') + ')?' +
+            (isTrue(tx.is_kas) ? ' Menghapus pembayaran Uang Kas ini akan memengaruhi status lunas guru terkait.' : ''),
+          confirmText: 'Ya, Hapus',
+          cancelText: 'Batal',
+          danger: true
+        });
+        if (!ok) return;
+
+        try {
+          if (navigator.onLine) {
+            await Core.request('finance.deleteTx', { tx_id: txId });
+            state.transactions = state.transactions.filter(function (x) { return x && x.tx_id !== txId; });
+            await Core.dbPut('cache', 'FinTransactions', state.transactions);
+            Core.playSound('ok');
+            Core.toast('Catatan transaksi dihapus.', 'ok');
+          } else {
+            await Core.enqueueMutation('finance.deleteTx', { tx_id: txId }, {
+              storeKey: 'FinTransactions',
+              op: 'delete',
+              idField: 'tx_id',
+              id: txId
+            });
+            state.transactions = state.transactions.filter(function (x) { return x && x.tx_id !== txId; });
+            Core.playSound('warn');
+            Core.toast('Offline: penghapusan masuk antrean sinkronisasi.', 'warn');
+          }
+          renderAll();
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menghapus transaksi.', 'err');
+        }
+      }
+
+      /* ======================================================================
+         9. TAB 2: BUKU KAS (SUMMARY, PENGATURAN, DAFTAR GURU, BAYAR KAS, STRUK)
+         ====================================================================== */
+
+      function renderKasSummaryCards() {
+        const sum = computeGlobalSummary();
+        $('sum-global-in').textContent = Core.formatRupiah(sum.totalMasuk);
+        $('sum-global-out').textContent = Core.formatRupiah(sum.totalKeluar);
+        const saldoEl = $('sum-global-saldo');
+        saldoEl.textContent = Core.formatRupiah(sum.saldoAkhir);
+        saldoEl.classList.toggle('is-err', sum.saldoAkhir < 0);
+        $('sum-global-kas').textContent = Core.formatRupiah(sum.totalKas);
+      }
+
+      function renderKasRateBar() {
+        const monthly = getKasMonthlyAmount();
+        const startYm = getKasStartMonth();
+        const counts = computeKasCounts();
+        $('kas-rate-info').textContent =
+          Core.formatRupiah(monthly) + ' / bulan • Mulai ' + formatYmLabel(startYm, false) +
+          ' (s.d. ' + formatYmLabel(getCurrentYmWib(), true) + ')';
+        $('kas-counts-info').textContent =
+          counts.lunasCount + ' Lunas • ' + counts.belumCount + ' Belum Lunas • Total ' + counts.total + ' Guru Aktif';
+      }
+
+      function renderKasGuruList() {
+        const listEl = $('kas-guru-list');
+        if (!listEl) return;
+
+        const q = state.kasSearch.trim().toLowerCase();
+        const gurus = getActiveGurus();
+
+        const enriched = gurus.map(function (g) {
+          return {
+            guru: g,
+            status: computeGuruKasStatus(g)
+          };
+        }).filter(function (item) {
+          if (state.kasFilter === 'LUNAS' && !item.status.isLunas) return false;
+          if (state.kasFilter === 'BELUM' && item.status.isLunas) return false;
+          if (!q) return true;
+          const hay = [item.guru.nama, item.guru.asal_sekolah, item.guru.jabatan].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (enriched.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Tidak ada guru ditemukan</div>' +
+              '<div class="text-sm">Coba ubah kata kunci pencarian atau filter status kas.</div>' +
+            '</div>';
+          return;
+        }
+
+        const html = [];
+        for (let i = 0; i < enriched.length; i++) {
+          const g = enriched[i].guru;
+          const st = enriched[i].status;
+          const codeLabel = st.hasCode ? 'Reset Kode' : 'Generate Kode';
+          const codeBtnClass = st.isLunas ? 'btn-outline' : 'btn-secondary';
+
+          let statusDetail = '';
+          if (st.isLunas) {
+            statusDetail = st.lastPaidYm
+              ? 'Lunas s.d. ' + formatYmLabel(st.lastPaidYm, true) + ' • Total: ' + Core.formatRupiah(st.totalPaidRp)
+              : 'Tidak ada tunggakan saat ini.';
+          } else {
+            statusDetail = 'Tunggakan ' + st.arrearsCount + ' bulan (' + Core.formatRupiah(st.arrearsNominal) + ') s.d. ' + formatYmLabel(st.currentYm, true);
+          }
+
+          html.push(
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="list-item-title">' + esc(g.nama || '-') + '</div>' +
+                  '<div class="list-item-meta">' +
+                    '<span>' + esc(g.asal_sekolah || '-') + '</span>' +
+                    (g.jabatan ? '<span>• ' + esc(g.jabatan) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="text-xs text-muted" style="margin-top:4px;">' + esc(statusDetail) + '</div>' +
+                  '<div class="text-xs" style="margin-top:3px;color:var(--brand-primary);font-weight:600;">' +
+                    'Kode Portal 4 Digit: ' + (st.hasCode ? 'Sudah Dibuat' : 'Belum Dibuat') +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<span class="badge ' + (st.isLunas ? 'badge-ok' : 'badge-err') + '">' +
+                    (st.isLunas ? 'Lunas' : 'Belum Lunas') +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-kas-pay="' + esc(g.guru_id) + '">' +
+                  'Bayar Kas' +
+                '</button>' +
+                '<button type="button" class="btn ' + codeBtnClass + ' btn-sm" data-kas-gencode="' + esc(g.guru_id) + '"' +
+                  ' data-code-mode="' + (st.hasCode ? 'RESET' : 'GENERATE') + '"' +
+                  (!st.isLunas ? ' disabled aria-disabled="true" title="Guru belum lunas"' : '') + '>' +
+                  codeLabel +
+                '</button>' +
+              '</div>' +
+              (!st.isLunas
+                ? '<div class="code-reason-hint">Belum bisa ' + codeLabel.toLowerCase() +
+                  ': wajib melunasi ' + st.arrearsCount + ' bulan tunggakan (' + esc(Core.formatRupiah(st.arrearsNominal)) + ') terlebih dahulu.</div>'
+                : '') +
+            '</article>'
+          );
+        }
+
+        listEl.innerHTML = html.join('');
+      }
+
+      /* --- Pengaturan Kas (#kas-settings-modal) --- */
+      function openKasSettingsModal() {
+        $('kas-set-amount').value = formatDigitsWithDots(String(getKasMonthlyAmount()));
+        $('kas-set-start-month').value = getKasStartMonth();
+        openModal('kas-settings-modal');
+        setTimeout(function () { $('kas-set-amount').focus(); }, 100);
+      }
+
+      async function handleKasSettingsSubmit(ev) {
+        ev.preventDefault();
+        if (!navigator.onLine) {
+          Core.toast('Perlu koneksi internet untuk memperbarui pengaturan iuran kas.', 'warn');
+          return;
+        }
+
+        const amtCheck = parsePositiveIntRupiah($('kas-set-amount').value);
+        const startMonth = ($('kas-set-start-month').value || '').trim();
+
+        if (!amtCheck.ok) {
+          Core.toast(amtCheck.error, 'warn', 4200);
+          Core.playSound('warn');
+          return;
+        }
+        if (!isValidYm(startMonth)) {
+          Core.toast('Bulan mulai perhitungan harus berformat YYYY-MM.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const btn = $('btn-kas-settings-save');
+        setButtonLoading(btn, true, 'Menyimpan...');
+
+        try {
+          const res = await Core.request('settings.update', {
+            entries: {
+              kas_monthly_amount: String(amtCheck.value),
+              kas_start_month: startMonth
+            }
+          });
+
+          const updatedSettings = res.data && res.data.settings;
+          if (updatedSettings) {
+            applySettingsPatch(updatedSettings);
+            await Core.dbPut('cache', 'Settings', updatedSettings);
+          } else {
+            applySettingsPatch({
+              kas_monthly_amount: String(amtCheck.value),
+              kas_start_month: startMonth
+            });
+          }
+
+          closeModal('kas-settings-modal');
+          Core.playSound('ok');
+          Core.toast('Pengaturan iuran kas berhasil disimpan.', 'ok');
+          renderAll();
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal memperbarui pengaturan kas.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      /* --- Modal Bayar Kas (#kas-modal) --- */
+      function populateKasGuruSelect(preselectId) {
+        const sel = $('kas-guru-select');
+        const gurus = getActiveGurus();
+        const html = ['<option value="">— Pilih Nama Guru —</option>'];
+        for (let i = 0; i < gurus.length; i++) {
+          const g = gurus[i];
+          const st = computeGuruKasStatus(g);
+          const tag = st.isLunas ? '[Lunas]' : '[Tunggak ' + st.arrearsCount + ' bln]';
+          html.push(
+            '<option value="' + esc(g.guru_id) + '"' + (g.guru_id === preselectId ? ' selected' : '') + '>' +
+              esc((g.nama || '-') + ' — ' + (g.asal_sekolah || '-') + ' ' + tag) +
+            '</option>'
+          );
+        }
+        sel.innerHTML = html.join('');
+      }
+
+      function getKasModalMonthsToShow(guruStatus) {
+        const startYm = guruStatus.startYm;
+        const currentYm = guruStatus.currentYm;
+        let maxYm = currentYm;
+        if (compareYm(startYm, maxYm) > 0) {
+          maxYm = startYm;
+        }
+        if (guruStatus.lastPaidYm && compareYm(guruStatus.lastPaidYm, maxYm) > 0) {
+          maxYm = guruStatus.lastPaidYm;
+        }
+        if (state.kasModalExtraMonths > 0) {
+          maxYm = addMonthsYm(maxYm, state.kasModalExtraMonths);
+        }
+        return listMonthsRange(startYm, maxYm, 180);
+      }
+
+      function openKasPayModal(guruId) {
+        const gurus = getActiveGurus();
+        const chosenId = guruId || (gurus[0] ? gurus[0].guru_id : '');
+        state.kasModalGuruId = chosenId;
+        state.kasModalExtraMonths = 0;
+        state.kasModalSelected = new Set();
+
+        populateKasGuruSelect(chosenId);
+        $('kas-tanggal-input').value = Core.nowWib().dateYmd;
+        $('kas-keterangan-input').value = '';
+        $('kas-autogen-code').checked = false;
+
+        // Jika guru punya tunggakan, bantu centang bulan tunggakan pertama secara opsional atau biarkan kosong?
+        // Biarkan kosong atau centang semua tunggakan agar cepat? Sesuai UX FinTech, biarkan user jelas melihat & sediakan tombol cepat.
+        renderKasModalGrid();
+        openModal('kas-modal');
+      }
+
+      function renderKasModalGrid() {
+        const gridEl = $('kas-months-grid');
+        const hintEl = $('kas-guru-status-hint');
+        const guru = getActiveGurus().find(function (g) { return g.guru_id === state.kasModalGuruId; });
+
+        if (!guru) {
+          gridEl.innerHTML = '<div class="text-sm text-muted" style="grid-column:1/-1;">Pilih nama guru terlebih dahulu.</div>';
+          hintEl.textContent = '';
+          updateKasModalTotals(null);
+          return;
+        }
+
+        const st = computeGuruKasStatus(guru);
+        hintEl.textContent = st.isLunas
+          ? 'Status saat ini: Lunas s.d. ' + (st.lastPaidYm ? formatYmLabel(st.lastPaidYm, true) : formatYmLabel(st.currentYm, true)) + '. Anda tetap dapat membayar bulan mendatang.'
+          : 'Status saat ini: Menunggak ' + st.arrearsCount + ' bulan (' + Core.formatRupiah(st.arrearsNominal) + ').';
+
+        const months = getKasModalMonthsToShow(st);
+        const html = [];
+        for (let i = 0; i < months.length; i++) {
+          const ym = months[i];
+          const isPaid = st.paidSet.has(ym);
+          const isSelected = !isPaid && state.kasModalSelected.has(ym);
+          const isFuture = compareYm(ym, st.currentYm) > 0;
+          const isDue = !isPaid && !isFuture;
+
+          const cls = ['kas-month-item'];
+          if (isPaid) cls.push('is-paid');
+          else if (isSelected) cls.push('is-selected');
+          else if (isDue) cls.push('is-due');
+          else if (isFuture) cls.push('is-future');
+
+          let subTxt = 'Tersedia';
+          if (isPaid) subTxt = 'Sudah Lunas';
+          else if (isSelected) subTxt = 'Dipilih';
+          else if (isDue) subTxt = 'Tunggakan';
+          else if (isFuture) subTxt = 'Mendatang';
+
+          html.push(
+            '<label class="' + cls.join(' ') + '">' +
+              '<input type="checkbox" value="' + esc(ym) + '"' +
+                (isPaid ? ' checked disabled' : (isSelected ? ' checked' : '')) +
+                ' data-kas-month-cb />' +
+              '<span class="kas-month-label">' +
+                '<span>' + esc(formatYmLabel(ym, true)) + '</span>' +
+                (isSelected ? '<span class="tx-check-badge" aria-hidden="true">&#10003;</span>' : '') +
+              '</span>' +
+              '<span class="kas-month-status">' + esc(subTxt) + '</span>' +
+            '</label>'
+          );
+        }
+
+        gridEl.innerHTML = html.join('');
+        updateKasModalTotals(st);
+      }
+
+      function updateKasModalTotals(guruStatus) {
+        const monthly = getKasMonthlyAmount();
+        const selectedArr = Array.from(state.kasModalSelected).sort(compareYm);
+        const count = selectedArr.length;
+        const totalNominal = count * monthly;
+
+        $('kas-months-count-label').textContent = count + ' bulan × ' + Core.formatRupiah(monthly);
+        $('kas-nominal-display').textContent = Core.formatRupiah(totalNominal);
+        $('btn-kas-pay-submit').disabled = !(guruStatus && count > 0);
+
+        // Evaluasi kelayakan checkbox otomatis generate kode 4 digit
+        const wrap = $('kas-autogen-wrap');
+        const cb = $('kas-autogen-code');
+        const hint = $('kas-autogen-hint');
+
+        if (!guruStatus) {
+          wrap.classList.add('is-disabled');
+          cb.disabled = true;
+          cb.checked = false;
+          hint.textContent = 'Pilih nama guru terlebih dahulu.';
+          return;
+        }
+
+        const remainingDue = guruStatus.unpaidDueMonths.filter(function (ym) {
+          return !state.kasModalSelected.has(ym);
+        });
+        const willBeLunas = remainingDue.length === 0 && count > 0;
+
+        if (willBeLunas) {
+          wrap.classList.remove('is-disabled');
+          cb.disabled = false;
+          hint.textContent = guruStatus.hasCode
+            ? 'Pembayaran ini menjadikan/mempertahankan status Lunas. Centang jika ingin mereset kode 4 digit baru.'
+            : 'Pembayaran ini melunasi hingga bulan berjalan. Centang untuk langsung membuat kode 4 digit Portal Sigma.';
+        } else {
+          wrap.classList.add('is-disabled');
+          cb.disabled = true;
+          cb.checked = false;
+          hint.textContent = remainingDue.length > 0
+            ? 'Belum aktif: masih tersisa ' + remainingDue.length + ' bulan tunggakan setelah pilihan bulan saat ini.'
+            : 'Pilih minimal 1 bulan pembayaran untuk mengaktifkan opsi ini.';
+        }
+      }
+
+      async function handleKasPaySubmit(ev) {
+        ev.preventDefault();
+        if (!navigator.onLine) {
+          Core.toast('Perlu koneksi internet untuk mencatat pembayaran kas resmi dan kode akses.', 'warn', 4200);
+          return;
+        }
+
+        const guruId = state.kasModalGuruId;
+        const guru = getActiveGurus().find(function (g) { return g.guru_id === guruId; });
+        if (!guru) {
+          Core.toast('Pilih nama guru terlebih dahulu.', 'warn');
+          return;
+        }
+
+        const periodes = Array.from(state.kasModalSelected).sort(compareYm);
+        if (periodes.length === 0) {
+          Core.toast('Pilih minimal 1 bulan pembayaran kas.', 'warn');
+          return;
+        }
+
+        const monthly = getKasMonthlyAmount();
+        const nomCheck = parsePositiveIntRupiah(String(periodes.length * monthly));
+        if (!nomCheck.ok) {
+          Core.toast(nomCheck.error, 'err');
+          return;
+        }
+
+        const tanggalWib = ($('kas-tanggal-input').value || '').trim() || Core.nowWib().dateYmd;
+        const keterangan = ($('kas-keterangan-input').value || '').trim();
+        const autoGenCode4 = Boolean(!$('kas-autogen-code').disabled && $('kas-autogen-code').checked);
+
+        const btn = $('btn-kas-pay-submit');
+        setButtonLoading(btn, true, 'Memproses Kas...');
+
+        try {
+          const res = await Core.request('finance.recordKas', {
+            guru_id: guruId,
+            periodes: periodes,
+            nominal: nomCheck.value,
+            tanggal_wib: tanggalWib,
+            keterangan: keterangan,
+            autoGenCode4: autoGenCode4
+          });
+
+          const data = (res && res.data) || {};
+          const savedTx = data.tx || {
+            tx_id: 'TX-KAS',
+            tanggal_wib: tanggalWib,
+            waktu_wib: Core.nowWib().timeHm,
+            tipe: 'MASUK',
+            kategori: 'Uang Kas',
+            nominal: nomCheck.value,
+            is_kas: true,
+            guru_id: guruId,
+            guru_nama: guru.nama,
+            kas_periodes_json: JSON.stringify(periodes),
+            keterangan: keterangan
+          };
+
+          if (savedTx.tx_id) {
+            const idx = state.transactions.findIndex(function (x) { return x && x.tx_id === savedTx.tx_id; });
+            if (idx >= 0) state.transactions[idx] = savedTx;
+            else state.transactions.unshift(savedTx);
+            await Core.dbPut('cache', 'FinTransactions', state.transactions);
+          }
+
+          const code4Once = data.code4Once ? String(data.code4Once).trim() : '';
+          if (code4Once) {
+            // Hanya perbarui timestamp lokal tanpa pernah menyimpan kode polos
+            state.gurus = state.gurus.map(function (g) {
+              if (g.guru_id === guruId) {
+                return Object.assign({}, g, {
+                  portal_code_updated_at: Core.nowWib().iso,
+                  has_portal_code: true
+                });
+              }
+              return g;
+            });
+            await Core.dbPut('cache', 'MasterGuru', state.gurus);
+          }
+
+          closeModal('kas-modal');
+          renderAll();
+          Core.playSound('ok');
+          Core.toast('Pembayaran kas ' + (guru.nama || '') + ' berhasil dicatat.', 'ok');
+
+          // Langsung tampilkan modal pratinjau Struk .png
+          await openReceiptPreviewModal({
+            tx: savedTx,
+            guru: guru,
+            periodes: periodes,
+            code4Once: code4Once
+          });
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal mencatat pembayaran kas.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      /* --- Generate / Reset Kode 4 Digit (Wajib Lunas) --- */
+      async function handleGeneratePortalCode(guruId, mode) {
+        if (!navigator.onLine) {
+          Core.toast('Perlu koneksi internet untuk membuat atau mereset kode 4 digit.', 'warn');
+          return;
+        }
+
+        const guru = getActiveGurus().find(function (g) { return g.guru_id === guruId; });
+        if (!guru) return;
+
+        const st = computeGuruKasStatus(guru);
+        if (!st.isLunas) {
+          Core.playSound('warn');
+          Core.toast(
+            'Ditolak: ' + guru.nama + ' masih menunggak ' + st.arrearsCount +
+            ' bulan (' + Core.formatRupiah(st.arrearsNominal) + '). Lunasi terlebih dahulu sebelum generate kode.',
+            'warn',
+            5000
+          );
+          return;
+        }
+
+        const actionLabel = mode === 'RESET' ? 'Reset Kode 4 Digit' : 'Generate Kode 4 Digit';
+        const ok = await Core.confirmDialog({
+          title: actionLabel + '?',
+          message:
+            (mode === 'RESET'
+              ? 'Kode Portal Sigma lama milik ' + guru.nama + ' akan diganti dengan kode 4 digit baru. '
+              : 'Buat kode unik 4 digit Portal Sigma untuk ' + guru.nama + '. ') +
+            'Kode hanya tampil 1 kali pada struk bukti pembayaran kas.',
+          confirmText: 'Ya, ' + (mode === 'RESET' ? 'Reset Kode' : 'Generate Kode'),
+          cancelText: 'Batal',
+          danger: mode === 'RESET'
+        });
+        if (!ok) return;
+
+        try {
+          const res = await Core.request('guru.generatePortalCode', {
+            guru_id: guruId,
+            mode: mode
+          });
+          const data = (res && res.data) || {};
+          const code4Once = data.code4Once ? String(data.code4Once).trim() : '';
+
+          if (!code4Once) {
+            throw new Error('Server tidak mengembalikan kode 4 digit baru.');
+          }
+
+          state.gurus = state.gurus.map(function (g) {
+            if (g.guru_id === guruId) {
+              return Object.assign({}, g, {
+                portal_code_updated_at: data.updatedAt || Core.nowWib().iso,
+                has_portal_code: true
+              });
+            }
+            return g;
+          });
+          await Core.dbPut('cache', 'MasterGuru', state.gurus);
+          renderKasGuruList();
+
+          Core.playSound('ok');
+          Core.toast('Kode 4 digit untuk ' + guru.nama + ' berhasil dibuat.', 'ok');
+
+          // Render struk .png dengan kode 4 digit menonjol
+          const refTx = st.lastKasTx || {
+            tx_id: 'STATUS-LUNAS',
+            tanggal_wib: Core.nowWib().dateYmd,
+            waktu_wib: Core.nowWib().timeHm,
+            nominal: st.totalPaidRp || 0,
+            guru_nama: guru.nama,
+            kas_periodes_json: JSON.stringify(st.paidListSorted),
+            keterangan: 'Penerbitan kode akses Portal Sigma (status Lunas).'
+          };
+          const refPeriodes = st.lastKasTx
+            ? parseKasPeriodes(st.lastKasTx.kas_periodes_json)
+            : st.paidListSorted;
+
+          await openReceiptPreviewModal({
+            tx: refTx,
+            guru: guru,
+            periodes: refPeriodes,
+            code4Once: code4Once
+          });
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal membuat kode 4 digit.', 'err');
+        }
+      }
+
+      /* --- Modal Pratinjau Struk .png --- */
+      async function openReceiptPreviewModal(opts) {
+        cleanupReceiptPreview();
+
+        const tx = opts.tx || {};
+        const guru = opts.guru || {};
+        const periodes = Array.isArray(opts.periodes) ? opts.periodes : parseKasPeriodes(tx.kas_periodes_json);
+        const code4Once = opts.code4Once ? String(opts.code4Once).trim() : '';
+
+        $('receipt-loading').classList.remove('hidden');
+        $('receipt-preview-wrap').classList.add('hidden');
+        $('btn-receipt-download').disabled = true;
+        $('btn-receipt-share').disabled = true;
+
+        if (code4Once) {
+          state.receiptCode4Temp = code4Once;
+          $('receipt-code-value').textContent = code4Once;
+          $('receipt-code-highlight').classList.remove('hidden');
+        } else {
+          $('receipt-code-highlight').classList.add('hidden');
+        }
+
+        openModal('receipt-preview-modal');
+
+        try {
+          const blob = await ExportMod.renderKasReceiptPng({
+            tx: tx,
+            guru: guru,
+            periodes: periodes,
+            code4Once: code4Once,
+            kop: getKopObject(),
+            bendahara: getBendaharaSigner()
+          });
+
+          // Pastikan modal masih terbuka sebelum memasang hasil
+          if (state.openModals.indexOf('receipt-preview-modal') === -1) return;
+
+          const safeGuru = String(guru.nama || tx.guru_nama || 'guru')
+            .replace(/[^a-zA-Z0-9]+/g, '_')
+            .replace(/^_+|_+$/g, '')
+            .slice(0, 32) || 'guru';
+          const filename = 'Struk_Kas_' + safeGuru + '_' + (tx.tanggal_wib || Core.nowWib().dateYmd) + '.png';
+
+          const periodStr = periodes.length > 0
+            ? periodes.map(function (ym) { return formatYmLabel(ym, true); }).join(', ')
+            : '-';
+          let shareText =
+            'Bukti Pembayaran Uang Kas MGMP Matematika Rayon 2\n' +
+            'Nama: ' + (guru.nama || tx.guru_nama || '-') + '\n' +
+            'Periode: ' + periodStr + '\n' +
+            'Nominal: ' + Core.formatRupiah(tx.nominal || 0);
+          if (code4Once) {
+            shareText += '\nKode Portal Sigma (4 digit): ' + code4Once;
+          }
+
+          state.receiptBlob = blob;
+          state.receiptFilename = filename;
+          state.receiptShareText = shareText;
+          state.receiptObjectUrl = URL.createObjectURL(blob);
+
+          $('receipt-preview-img').src = state.receiptObjectUrl;
+          $('receipt-loading').classList.add('hidden');
+          $('receipt-preview-wrap').classList.remove('hidden');
+          $('btn-receipt-download').disabled = false;
+          $('btn-receipt-share').disabled = false;
+        } catch (err) {
+          $('receipt-loading').innerHTML =
+            '<span class="text-err font-bold">Gagal merender struk .png: ' + esc((err && err.message) || 'Terjadi kesalahan.') + '</span>';
+        }
+      }
+
+      /* ======================================================================
+         10. TAB 3: RECAP (FILTER, TABEL, PDF A4, EXCEL/.CSV, STRUK .PNG)
+         ====================================================================== */
+
+      function populateRecapFilterOptions() {
+        const actSel = $('recap-activity-filter');
+        const catSel = $('recap-category-filter');
+        if (!actSel || !catSel) return;
+
+        const prevAct = actSel.value || state.recapFilter.activityId || 'ALL';
+        const prevCat = catSel.value || state.recapFilter.category || 'ALL';
+
+        // Kegiatan unik dari Activities & FinTransactions
+        const actMap = new Map();
+        const acts = getActivitiesSorted();
+        for (let i = 0; i < acts.length; i++) {
+          actMap.set(acts[i].activity_id, acts[i].nama_kegiatan || acts[i].activity_id);
+        }
+        const txs = getActiveTransactions();
+        const catSet = new Set();
+
+        for (let i = 0; i < txs.length; i++) {
+          const tx = txs[i];
+          if (tx.activity_id && !actMap.has(tx.activity_id)) {
+            actMap.set(tx.activity_id, tx.activity_name || tx.activity_id);
+          }
+          const cat = String(tx.kategori || '').trim();
+          if (cat) catSet.add(cat);
+        }
+
+        const actOpts = [
+          '<option value="ALL">Semua Kegiatan &amp; Umum</option>',
+          '<option value="NONE">Non-Kegiatan (Umum)</option>'
+        ];
+        actMap.forEach(function (name, id) {
+          actOpts.push('<option value="' + esc(id) + '">' + esc(name) + '</option>');
+        });
+        actSel.innerHTML = actOpts.join('');
+        actSel.value = prevAct;
+        if (!actSel.value) actSel.value = 'ALL';
+
+        const catOpts = [
+          '<option value="ALL">Semua Kategori</option>',
+          '<option value="KAS_ONLY">Khusus Uang Kas</option>',
+          '<option value="NON_KAS">Selain Uang Kas</option>'
+        ];
+        Array.from(catSet).sort(function (a, b) {
+          return a.localeCompare(b, 'id');
+        }).forEach(function (cat) {
+          catOpts.push('<option value="CAT:' + esc(cat) + '">' + esc(cat) + '</option>');
+        });
+        catSel.innerHTML = catOpts.join('');
+        catSel.value = prevCat;
+        if (!catSel.value) catSel.value = 'ALL';
+      }
+
+      function setRecapRangeMode(mode) {
+        const safe = ['bulan', 'rentang', 'semua'].indexOf(mode) !== -1 ? mode : 'bulan';
+        state.recapFilter.mode = safe;
+        $('recap-range-mode').value = safe;
+
+        const segBtns = document.querySelectorAll('#recap-filter-form .segmented-btn[data-recap-mode]');
+        for (let i = 0; i < segBtns.length; i++) {
+          segBtns[i].classList.toggle('is-active', segBtns[i].getAttribute('data-recap-mode') === safe);
+        }
+        $('recap-month-wrap').classList.toggle('hidden', safe !== 'bulan');
+        $('recap-range-wrap').classList.toggle('hidden', safe !== 'rentang');
+      }
+
+      function getRecapPeriodeLabel() {
+        const f = state.recapFilter;
+        if (f.mode === 'bulan') {
+          return isValidYm(f.month) ? 'Bulan ' + formatYmLabel(f.month, false) : 'Bulan Berjalan';
+        }
+        if (f.mode === 'rentang') {
+          const s = f.startDate ? Core.formatDateWib(f.startDate) : 'Awal';
+          const e = f.endDate ? Core.formatDateWib(f.endDate) : 'Sekarang';
+          return s + ' s.d. ' + e;
+        }
+        return 'Semua Periode';
+      }
+
+      function getRecapFilterMetaLines() {
+        const lines = [
+          { label: 'Periode', value: getRecapPeriodeLabel() }
+        ];
+        const actSel = $('recap-activity-filter');
+        if (actSel && actSel.value !== 'ALL') {
+          lines.push({ label: 'Filter Kegiatan', value: actSel.options[actSel.selectedIndex].text });
+        }
+        const catSel = $('recap-category-filter');
+        if (catSel && catSel.value !== 'ALL') {
+          lines.push({ label: 'Filter Kategori', value: catSel.options[catSel.selectedIndex].text });
+        }
+        const typeSel = $('recap-type-filter');
+        if (typeSel && typeSel.value !== 'ALL') {
+          lines.push({ label: 'Filter Tipe', value: typeSel.options[typeSel.selectedIndex].text });
+        }
+        lines.push({ label: 'Dicetak Pada', value: Core.nowWib().formattedDate + ' • ' + Core.nowWib().timeHm + ' WIB' });
+        return lines;
+      }
+
+      function computeFilteredRecap() {
+        const f = state.recapFilter;
+        const rows = getActiveTransactions().slice().sort(compareTxDateAsc);
+
+        const filtered = rows.filter(function (tx) {
+          const tgl = String(tx.tanggal_wib || '').slice(0, 10);
+          if (f.mode === 'bulan' && isValidYm(f.month)) {
+            if (tgl.slice(0, 7) !== f.month) return false;
+          } else if (f.mode === 'rentang') {
+            if (f.startDate && tgl < f.startDate) return false;
+            if (f.endDate && tgl > f.endDate) return false;
+          }
+
+          if (f.activityId === 'NONE') {
+            if (tx.activity_id) return false;
+          } else if (f.activityId && f.activityId !== 'ALL') {
+            if (String(tx.activity_id || '') !== f.activityId) return false;
+          }
+
+          const isKas = isTrue(tx.is_kas);
+          if (f.category === 'KAS_ONLY') {
+            if (!isKas) return false;
+          } else if (f.category === 'NON_KAS') {
+            if (isKas) return false;
+          } else if (f.category && f.category.indexOf('CAT:') === 0) {
+            const targetCat = f.category.slice(4);
+            if (String(tx.kategori || '').trim() !== targetCat) return false;
+          }
+
+          if (f.tipe === 'MASUK' || f.tipe === 'KELUAR') {
+            if (String(tx.tipe || '').toUpperCase() !== f.tipe) return false;
+          }
+
+          return true;
+        });
+
+        let totalMasuk = 0;
+        let totalKeluar = 0;
+        for (let i = 0; i < filtered.length; i++) {
+          const nom = Math.round(Number(filtered[i].nominal) || 0);
+          if (String(filtered[i].tipe || '').toUpperCase() === 'MASUK') totalMasuk += nom;
+          else totalKeluar += nom;
+        }
+
+        state.recapRows = filtered;
+        state.recapSummary = {
+          totalMasuk: totalMasuk,
+          totalKeluar: totalKeluar,
+          saldoAkhir: totalMasuk - totalKeluar,
+          txCount: filtered.length
+        };
+      }
+
+      function renderRecap() {
+        computeFilteredRecap();
+        const s = state.recapSummary;
+        const rows = state.recapRows;
+
+        $('recap-sum-in').textContent = Core.formatRupiah(s.totalMasuk);
+        $('recap-sum-out').textContent = Core.formatRupiah(s.totalKeluar);
+        const saldoEl = $('recap-sum-saldo');
+        saldoEl.textContent = Core.formatRupiah(s.saldoAkhir);
+        saldoEl.classList.toggle('is-err', s.saldoAkhir < 0);
+        $('recap-sum-count').textContent = String(s.txCount);
+        $('recap-period-label').textContent = 'Periode: ' + getRecapPeriodeLabel();
+
+        const wrap = $('recap-table-wrap');
+        if (!wrap) return;
+
+        if (rows.length === 0) {
+          wrap.innerHTML =
+            '<div class="empty-state" style="border:none;">' +
+              '<div class="empty-state-title">Tidak ada transaksi pada filter ini</div>' +
+              '<div class="text-sm">Ubah rentang waktu, kegiatan, atau kategori untuk menampilkan laporan.</div>' +
+            '</div>';
+          return;
+        }
+
+        let runningBalance = 0;
+        const bodyHtml = [];
+        for (let i = 0; i < rows.length; i++) {
+          const tx = rows[i];
+          const isIn = String(tx.tipe || '').toUpperCase() === 'MASUK';
+          const nom = Math.round(Number(tx.nominal) || 0);
+          runningBalance += isIn ? nom : -nom;
+
+          const detailParts = [];
+          if (tx.guru_nama) detailParts.push(tx.guru_nama);
+          if (tx.keterangan) detailParts.push(tx.keterangan);
+          const periodes = isTrue(tx.is_kas) ? parseKasPeriodes(tx.kas_periodes_json) : [];
+          if (periodes.length > 0) {
+            detailParts.push('Bln: ' + periodes.map(function (ym) { return formatYmLabel(ym, true); }).join(', '));
+          }
+
+          bodyHtml.push(
+            '<tr>' +
+              '<td>' + (i + 1) + '</td>' +
+              '<td style="white-space:nowrap;">' + esc(tx.tanggal_wib || '-') +
+                (tx.waktu_wib ? '<br><span class="text-xs text-muted">' + esc(tx.waktu_wib) + ' WIB</span>' : '') +
+              '</td>' +
+              '<td><span class="badge ' + (isIn ? 'badge-ok' : 'badge-err') + '">' + (isIn ? 'MASUK' : 'KELUAR') + '</span></td>' +
+              '<td>' + esc(tx.kategori || '-') + '</td>' +
+              '<td>' + esc(tx.activity_name || 'Umum') + '</td>' +
+              '<td>' + esc(detailParts.join(' • ') || '-') + '</td>' +
+              '<td class="num text-ok">' + (isIn ? esc(Core.formatRupiah(nom)) : '-') + '</td>' +
+              '<td class="num text-err">' + (!isIn ? esc(Core.formatRupiah(nom)) : '-') + '</td>' +
+              '<td class="num font-bold">' + esc(Core.formatRupiah(runningBalance)) + '</td>' +
+            '</tr>'
+          );
+        }
+
+        wrap.innerHTML =
+          '<table class="data-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>No</th>' +
+                '<th>Tanggal</th>' +
+                '<th>Tipe</th>' +
+                '<th>Kategori</th>' +
+                '<th>Kegiatan</th>' +
+                '<th>Uraian / Guru</th>' +
+                '<th class="num">Masuk</th>' +
+                '<th class="num">Keluar</th>' +
+                '<th class="num">Saldo</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + bodyHtml.join('') + '</tbody>' +
+            '<tfoot class="recap-table-foot">' +
+              '<tr>' +
+                '<td colspan="6" style="text-align:right;">TOTAL TERFILTER</td>' +
+                '<td class="num text-ok">' + esc(Core.formatRupiah(s.totalMasuk)) + '</td>' +
+                '<td class="num text-err">' + esc(Core.formatRupiah(s.totalKeluar)) + '</td>' +
+                '<td class="num">' + esc(Core.formatRupiah(s.saldoAkhir)) + '</td>' +
+              '</tr>' +
+            '</tfoot>' +
+          '</table>';
+      }
+
+      async function handleRecapPdf() {
+        const btn = $('btn-recap-pdf');
+        setButtonLoading(btn, true, 'Menyiapkan...');
+        try {
+          const s = state.recapSummary;
+          const rows = state.recapRows;
+
+          let running = 0;
+          const trHtml = [];
+          for (let i = 0; i < rows.length; i++) {
+            const tx = rows[i];
+            const isIn = String(tx.tipe || '').toUpperCase() === 'MASUK';
+            const nom = Math.round(Number(tx.nominal) || 0);
+            running += isIn ? nom : -nom;
+            const desc = [
+              tx.kategori || '-',
+              tx.activity_name ? '[' + tx.activity_name + ']' : '',
+              tx.guru_nama ? '(' + tx.guru_nama + ')' : '',
+              tx.keterangan || ''
+            ].filter(Boolean).join(' ');
+
+            trHtml.push(
+              '<tr>' +
+                '<td class="center">' + (i + 1) + '</td>' +
+                '<td class="center" style="white-space:nowrap;">' + esc(tx.tanggal_wib || '-') + '</td>' +
+                '<td>' + esc(desc) + '</td>' +
+                '<td class="num">' + (isIn ? esc(Core.formatRupiah(nom)) : '-') + '</td>' +
+                '<td class="num">' + (!isIn ? esc(Core.formatRupiah(nom)) : '-') + '</td>' +
+                '<td class="num">' + esc(Core.formatRupiah(running)) + '</td>' +
+              '</tr>'
+            );
+          }
+
+          if (rows.length === 0) {
+            trHtml.push('<tr><td colspan="6" class="center">Tidak ada data transaksi pada filter yang dipilih.</td></tr>');
+          }
+
+          const bodyHtml =
+            '<table class="print-table print-avoid-break">' +
+              '<thead><tr>' +
+                '<th>Total Pemasukan</th>' +
+                '<th>Total Pengeluaran</th>' +
+                '<th>Saldo Akhir Filter</th>' +
+                '<th>Jumlah Transaksi</th>' +
+              '</tr></thead>' +
+              '<tbody><tr>' +
+                '<td class="center"><strong>' + esc(Core.formatRupiah(s.totalMasuk)) + '</strong></td>' +
+                '<td class="center"><strong>' + esc(Core.formatRupiah(s.totalKeluar)) + '</strong></td>' +
+                '<td class="center"><strong>' + esc(Core.formatRupiah(s.saldoAkhir)) + '</strong></td>' +
+                '<td class="center"><strong>' + esc(String(s.txCount)) + '</strong></td>' +
+              '</tr></tbody>' +
+            '</table>' +
+            '<table class="print-table">' +
+              '<thead><tr>' +
+                '<th style="width:6%;">No</th>' +
+                '<th style="width:14%;">Tanggal</th>' +
+                '<th style="width:38%;">Kategori / Kegiatan / Uraian</th>' +
+                '<th class="num" style="width:14%;">Masuk</th>' +
+                '<th class="num" style="width:14%;">Keluar</th>' +
+                '<th class="num" style="width:14%;">Saldo</th>' +
+              '</tr></thead>' +
+              '<tbody>' + trHtml.join('') + '</tbody>' +
+              '<tfoot><tr>' +
+                '<td colspan="3" style="text-align:right;font-weight:bold;">TOTAL</td>' +
+                '<td class="num"><strong>' + esc(Core.formatRupiah(s.totalMasuk)) + '</strong></td>' +
+                '<td class="num"><strong>' + esc(Core.formatRupiah(s.totalKeluar)) + '</strong></td>' +
+                '<td class="num"><strong>' + esc(Core.formatRupiah(s.saldoAkhir)) + '</strong></td>' +
+              '</tr></tfoot>' +
+            '</table>';
+
+          await ExportMod.printA4({
+            title: 'Rekap Keuangan Sigma Rayon 2',
+            kop: getKopObject(),
+            metaLines: getRecapFilterMetaLines(),
+            bodyHtml: bodyHtml,
+            leftSigner: getKetuaSigner(),
+            rightSigner: getBendaharaSigner()
+          });
+        } catch (err) {
+          Core.toast((err && err.message) || 'Gagal menyiapkan cetak PDF A4.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      async function handleRecapExcel() {
+        const btn = $('btn-recap-xlsx');
+        setButtonLoading(btn, true, 'Mengunduh...');
+        try {
+          const rows = state.recapRows;
+          const s = state.recapSummary;
+          let running = 0;
+
+          const exportRows = rows.map(function (tx, idx) {
+            const isIn = String(tx.tipe || '').toUpperCase() === 'MASUK';
+            const nom = Math.round(Number(tx.nominal) || 0);
+            running += isIn ? nom : -nom;
+            const periodes = isTrue(tx.is_kas) ? parseKasPeriodes(tx.kas_periodes_json).join(', ') : '';
+            return {
+              no: idx + 1,
+              tx_id: tx.tx_id || '',
+              tanggal: tx.tanggal_wib || '',
+              waktu: tx.waktu_wib || '',
+              tipe: isIn ? 'MASUK' : 'KELUAR',
+              kategori: tx.kategori || '',
+              kegiatan: tx.activity_name || 'Umum',
+              guru: tx.guru_nama || '',
+              periode_kas: periodes,
+              keterangan: tx.keterangan || '',
+              masuk: isIn ? nom : 0,
+              keluar: !isIn ? nom : 0,
+              saldo: running
+            };
+          });
+
+          exportRows.push({
+            no: '',
+            tx_id: '',
+            tanggal: '',
+            waktu: '',
+            tipe: 'TOTAL',
+            kategori: '',
+            kegiatan: '',
+            guru: '',
+            periode_kas: '',
+            keterangan: getRecapPeriodeLabel(),
+            masuk: s.totalMasuk,
+            keluar: s.totalKeluar,
+            saldo: s.saldoAkhir
+          });
+
+          await ExportMod.downloadExcel({
+            filename: 'Rekap_Keuangan_Sigma_R2_' + Core.nowWib().dateYmd,
+            sheetName: 'Rekap Keuangan',
+            columns: [
+              { key: 'no', label: 'No', width: 6 },
+              { key: 'tx_id', label: 'ID Transaksi', width: 18 },
+              { key: 'tanggal', label: 'Tanggal WIB', width: 14 },
+              { key: 'waktu', label: 'Waktu', width: 9 },
+              { key: 'tipe', label: 'Tipe', width: 10 },
+              { key: 'kategori', label: 'Kategori', width: 18 },
+              { key: 'kegiatan', label: 'Kegiatan', width: 22 },
+              { key: 'guru', label: 'Nama Guru', width: 22 },
+              { key: 'periode_kas', label: 'Periode Kas', width: 18 },
+              { key: 'keterangan', label: 'Keterangan', width: 28 },
+              { key: 'masuk', label: 'Masuk (Rp)', width: 15 },
+              { key: 'keluar', label: 'Keluar (Rp)', width: 15 },
+              { key: 'saldo', label: 'Saldo (Rp)', width: 15 }
+            ],
+            rows: exportRows
+          });
+        } catch (err) {
+          Core.toast((err && err.message) || 'Gagal mengekspor Excel.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      async function handleRecapPng() {
+        const btn = $('btn-recap-png');
+        setButtonLoading(btn, true, 'Membuat Struk...');
+        try {
+          const rows = state.recapRows;
+          const s = state.recapSummary;
+          const counts = computeKasCounts();
+
+          // Agregasi kategori utama untuk struk ringkasan
+          const agg = new Map();
+          for (let i = 0; i < rows.length; i++) {
+            const tx = rows[i];
+            const tipe = String(tx.tipe || '').toUpperCase() === 'KELUAR' ? 'KELUAR' : 'MASUK';
+            const kat = String(tx.kategori || 'Lainnya').trim();
+            const key = tipe + '||' + kat;
+            const prev = agg.get(key) || { kategori: kat, tipe: tipe, nominal: 0, count: 0 };
+            prev.nominal += Math.round(Number(tx.nominal) || 0);
+            prev.count += 1;
+            agg.set(key, prev);
+          }
+
+          const topRows = Array.from(agg.values()).sort(function (a, b) {
+            return b.nominal - a.nominal;
+          }).slice(0, 12);
+
+          const periodeLabel = getRecapPeriodeLabel();
+          const blob = await ExportMod.renderFinanceRecapPng({
+            title: 'Rekap Keuangan Sigma Rayon 2',
+            periodeLabel: periodeLabel,
+            summary: {
+              totalMasuk: s.totalMasuk,
+              totalKeluar: s.totalKeluar,
+              saldoAkhir: s.saldoAkhir,
+              txCount: s.txCount,
+              kasLunasCount: counts.lunasCount,
+              kasBelumCount: counts.belumCount
+            },
+            topRows: topRows,
+            kop: getKopObject(),
+            bendahara: getBendaharaSigner()
+          });
+
+          const filename = 'Rekap_Keuangan_Sigma_R2_' + Core.nowWib().dateYmd + '.png';
+          const shareText =
+            'Rekap Keuangan SIGMA R-2\n' +
+            'Periode: ' + periodeLabel + '\n' +
+            'Pemasukan: ' + Core.formatRupiah(s.totalMasuk) + '\n' +
+            'Pengeluaran: ' + Core.formatRupiah(s.totalKeluar) + '\n' +
+            'Saldo Akhir: ' + Core.formatRupiah(s.saldoAkhir);
+
+          await ExportMod.shareOrDownload(blob, filename, shareText);
+        } catch (err) {
+          Core.toast((err && err.message) || 'Gagal membuat gambar struk rekap.', 'err');
+        } finally {
+          setButtonLoading(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         11. PENGIKATAN EVENT LISTENER & INISIALISASI HALAMAN
+         ====================================================================== */
+
+      function bindEvents() {
+        // Auth Gate
+        $('auth-form').addEventListener('submit', handleAuthSubmit);
+        $('btn-toggle-auth-code').addEventListener('click', function () {
+          const inp = $('auth-code-input');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
+        // Bottom Navigation
+        document.querySelector('.bottom-nav-inner').addEventListener('click', function (ev) {
+          const btn = ev.target.closest('.bottom-nav-item[data-tab]');
+          if (!btn) return;
+          switchTab(btn.getAttribute('data-tab'));
+        });
+
+        // Backdrop & tombol tutup modal/sheet
+        $('sheet-backdrop').addEventListener('click', function () {
+          if (state.openModals.length > 0) {
+            closeModal(state.openModals[state.openModals.length - 1], false);
+          }
+        });
+
+        document.addEventListener('click', function (ev) {
+          const closeBtn = ev.target.closest('[data-close-modal]');
+          if (closeBtn) {
+            Core.playSound('click');
+            closeModal(closeBtn.getAttribute('data-close-modal'), false);
+          }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && state.openModals.length > 0) {
+            closeModal(state.openModals[state.openModals.length - 1], false);
+          }
+        });
+
+        // Numeric integer masks
+        bindNumericMaskInput($('tx-nominal-input'));
+        bindNumericMaskInput($('kas-set-amount'));
+
+        // Tab 1: Activity mode
+        $('activity-mode-toggle').addEventListener('change', handleActivityModeToggle);
+        $('activity-select').addEventListener('change', handleActivitySelectChange);
+        $('btn-new-activity').addEventListener('click', openNewActivityModal);
+        $('activity-form').addEventListener('submit', handleActivityFormSubmit);
+
+        // Tab 1: Search, filter chips, refresh, FAB
+        $('tx-search').addEventListener('input', function () {
+          state.txSearch = this.value || '';
+          state.txPage = 1;
+          renderTxTab();
+        });
+
+        $('tx-filter-chips').addEventListener('click', function (ev) {
+          const chip = ev.target.closest('[data-tx-filter]');
+          if (!chip) return;
+          state.txFilter = chip.getAttribute('data-tx-filter');
+          state.txPage = 1;
+          const all = this.querySelectorAll('.chip');
+          for (let i = 0; i < all.length; i++) all[i].classList.remove('is-active');
+          chip.classList.add('is-active');
+          Core.playSound('click');
+          renderTxTab();
+        });
+
+        $('btn-tx-refresh').addEventListener('click', function () {
+          Core.playSound('click');
+          refreshFromServer(true);
+        });
+
+        $('btn-fab-add').addEventListener('click', function () {
+          Core.playSound('click');
+          openTxSheet(null);
+        });
+
+        // Delegated actions on #tx-list & #tx-pagination
+        $('tx-list').addEventListener('click', function (ev) {
+          const editBtn = ev.target.closest('[data-tx-edit]');
+          if (editBtn) {
+            const txId = editBtn.getAttribute('data-tx-edit');
+            const tx = state.transactions.find(function (x) { return x && x.tx_id === txId; });
+            if (tx) openTxSheet(tx);
+            return;
+          }
+          const delBtn = ev.target.closest('[data-tx-delete]');
+          if (delBtn) {
+            handleTxDelete(delBtn.getAttribute('data-tx-delete'));
+            return;
+          }
+          const receiptBtn = ev.target.closest('[data-tx-receipt]');
+          if (receiptBtn) {
+            const txId = receiptBtn.getAttribute('data-tx-receipt');
+            const tx = state.transactions.find(function (x) { return x && x.tx_id === txId; });
+            if (tx) {
+              const guru = state.gurus.find(function (g) { return g && g.guru_id === tx.guru_id; }) || { nama: tx.guru_nama || '-' };
+              openReceiptPreviewModal({ tx: tx, guru: guru, periodes: parseKasPeriodes(tx.kas_periodes_json), code4Once: '' });
+            }
+          }
+        });
+
+        $('tx-pagination').addEventListener('click', function (ev) {
+          const pgBtn = ev.target.closest('[data-tx-page]');
+          if (!pgBtn || pgBtn.disabled) return;
+          const next = parseInt(pgBtn.getAttribute('data-tx-page'), 10);
+          if (!isNaN(next)) {
+            state.txPage = next;
+            Core.playSound('click');
+            renderTxTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        // Bottom Sheet #tx-sheet events
+        $('tx-type-segmented').addEventListener('click', function (ev) {
+          const btn = ev.target.closest('[data-tx-type]');
+          if (!btn || btn.disabled) return;
+          Core.playSound('click');
+          setTxFormType(btn.getAttribute('data-tx-type'), false);
+        });
+
+        $('tx-quick-chips').addEventListener('click', function (ev) {
+          const chip = ev.target.closest('[data-quick-cat]');
+          if (!chip) return;
+          if ($('tx-kategori-input').readOnly) return;
+          const cat = chip.getAttribute('data-quick-cat');
+          $('tx-kategori-input').value = cat;
+          renderQuickCategoryChips($('tx-type-input').value, cat);
+          Core.playSound('click');
+        });
+
+        $('btn-tx-optional-toggle').addEventListener('click', function () {
+          const expanded = this.getAttribute('aria-expanded') === 'true';
+          setOptionalFieldsOpen(!expanded);
+        });
+
+        $('tx-date-input').addEventListener('change', updateTxWibPreview);
+        $('tx-time-input').addEventListener('change', updateTxWibPreview);
+        $('tx-form').addEventListener('submit', handleTxFormSubmit);
+
+        // Tab 2: Buku Kas
+        $('btn-kas-settings').addEventListener('click', openKasSettingsModal);
+        $('kas-settings-form').addEventListener('submit', handleKasSettingsSubmit);
+        $('btn-kas-pay-top').addEventListener('click', function () { openKasPayModal(''); });
+
+        $('kas-guru-search').addEventListener('input', function () {
+          state.kasSearch = this.value || '';
+          renderKasGuruList();
+        });
+
+        $('kas-filter-chips').addEventListener('click', function (ev) {
+          const chip = ev.target.closest('[data-kas-filter]');
+          if (!chip) return;
+          state.kasFilter = chip.getAttribute('data-kas-filter');
+          const all = this.querySelectorAll('.chip');
+          for (let i = 0; i < all.length; i++) all[i].classList.remove('is-active');
+          chip.classList.add('is-active');
+          Core.playSound('click');
+          renderKasGuruList();
+        });
+
+        $('kas-guru-list').addEventListener('click', function (ev) {
+          const payBtn = ev.target.closest('[data-kas-pay]');
+          if (payBtn) {
+            Core.playSound('click');
+            openKasPayModal(payBtn.getAttribute('data-kas-pay'));
+            return;
+          }
+          const codeBtn = ev.target.closest('[data-kas-gencode]');
+          if (codeBtn) {
+            if (codeBtn.disabled) return;
+            handleGeneratePortalCode(
+              codeBtn.getAttribute('data-kas-gencode'),
+              codeBtn.getAttribute('data-code-mode') || 'GENERATE'
+            );
+          }
+        });
+
+        // #kas-modal events
+        $('kas-guru-select').addEventListener('change', function () {
+          state.kasModalGuruId = this.value || '';
+          state.kasModalExtraMonths = 0;
+          state.kasModalSelected = new Set();
+          renderKasModalGrid();
+        });
+
+        $('kas-months-grid').addEventListener('change', function (ev) {
+          const cb = ev.target.closest('[data-kas-month-cb]');
+          if (!cb || cb.disabled) return;
+          const ym = cb.value;
+          if (cb.checked) state.kasModalSelected.add(ym);
+          else state.kasModalSelected.delete(ym);
+          Core.playSound('click');
+          renderKasModalGrid();
+        });
+
+        $('btn-check-all-due').addEventListener('click', function () {
+          const guru = getActiveGurus().find(function (g) { return g.guru_id === state.kasModalGuruId; });
+          if (!guru) return;
+          const st = computeGuruKasStatus(guru);
+          if (st.unpaidDueMonths.length === 0) {
+            Core.toast('Guru ini tidak memiliki tunggakan hingga bulan berjalan.', 'ok', 2400);
+            return;
+          }
+          for (let i = 0; i < st.unpaidDueMonths.length; i++) {
+            state.kasModalSelected.add(st.unpaidDueMonths[i]);
+          }
+          Core.playSound('click');
+          renderKasModalGrid();
+        });
+
+        $('btn-add-future-month').addEventListener('click', function () {
+          state.kasModalExtraMonths += 1;
+          Core.playSound('click');
+          renderKasModalGrid();
+        });
+
+        $('kas-pay-form').addEventListener('submit', handleKasPaySubmit);
+
+        // Receipt Preview Modal events
+        $('btn-copy-code4').addEventListener('click', async function () {
+          const code = state.receiptCode4Temp;
+          if (!code) return;
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              await navigator.clipboard.writeText(code);
+              Core.toast('Kode ' + code + ' berhasil disalin.', 'ok', 2400);
+            } else {
+              throw new Error('Clipboard API tidak tersedia');
+            }
+          } catch (_err) {
+            Core.toast('Salin manual kode: ' + code, 'info', 4000);
+          }
+        });
+
+        $('btn-receipt-download').addEventListener('click', function () {
+          if (!state.receiptBlob) return;
+          Core.playSound('ok');
+          ExportMod.downloadBlob(state.receiptBlob, state.receiptFilename || 'Struk_Kas_SIGMA_R2.png');
+          Core.toast('Struk .png berhasil diunduh.', 'ok', 2500);
+        });
+
+        $('btn-receipt-share').addEventListener('click', async function () {
+          if (!state.receiptBlob) return;
+          Core.playSound('click');
+          try {
+            await ExportMod.shareOrDownload(
+              state.receiptBlob,
+              state.receiptFilename || 'Struk_Kas_SIGMA_R2.png',
+              state.receiptShareText || ''
+            );
+          } catch (err) {
+            Core.toast((err && err.message) || 'Gagal membagikan struk.', 'err');
+          }
+        });
+
+        // Tab 3: Recap
+        $('recap-filter-form').addEventListener('click', function (ev) {
+          const btn = ev.target.closest('.segmented-btn[data-recap-mode]');
+          if (!btn) return;
+          Core.playSound('click');
+          setRecapRangeMode(btn.getAttribute('data-recap-mode'));
+        });
+
+        $('recap-filter-form').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          state.recapFilter.mode = $('recap-range-mode').value || 'bulan';
+          state.recapFilter.month = ($('recap-month-input').value || '').trim();
+          state.recapFilter.startDate = ($('recap-date-start').value || '').trim();
+          state.recapFilter.endDate = ($('recap-date-end').value || '').trim();
+          state.recapFilter.activityId = $('recap-activity-filter').value || 'ALL';
+          state.recapFilter.category = $('recap-category-filter').value || 'ALL';
+          state.recapFilter.tipe = $('recap-type-filter').value || 'ALL';
+          Core.playSound('click');
+          renderRecap();
+        });
+
+        $('btn-recap-reset').addEventListener('click', function () {
+          const nowYm = getCurrentYmWib();
+          state.recapFilter = {
+            mode: 'bulan',
+            month: nowYm,
+            startDate: nowYm + '-01',
+            endDate: Core.nowWib().dateYmd,
+            activityId: 'ALL',
+            category: 'ALL',
+            tipe: 'ALL'
+          };
+          setRecapRangeMode('bulan');
+          $('recap-month-input').value = nowYm;
+          $('recap-date-start').value = state.recapFilter.startDate;
+          $('recap-date-end').value = state.recapFilter.endDate;
+          $('recap-activity-filter').value = 'ALL';
+          $('recap-category-filter').value = 'ALL';
+          $('recap-type-filter').value = 'ALL';
+          Core.playSound('click');
+          renderRecap();
+        });
+
+        $('btn-recap-pdf').addEventListener('click', handleRecapPdf);
+        $('btn-recap-xlsx').addEventListener('click', handleRecapExcel);
+        $('btn-recap-png').addEventListener('click', handleRecapPng);
+
+        // Global sync & idle-lock events from core.js
+        window.addEventListener('sigma:data-updated', function (ev) {
+          const d = (ev && ev.detail) || {};
+          if (d.changed || d.fromOutbox || d.changedScopes) {
+            loadLocalCache().then(renderAll);
+          }
+        });
+
+        window.addEventListener('sigma:sync-rollback', function () {
+          refreshFromServer(true);
+        });
+
+        window.addEventListener('sigma:idle-lock', function (ev) {
+          const d = (ev && ev.detail) || {};
+          closeAllModals();
+          updateFabVisibility();
+          $('auth-code-input').value = '';
+          showLockBanner(d.message || 'Sesi dikunci otomatis karena tidak ada aktivitas selama 5 menit.');
+        });
+      }
+
+      async function boot() {
+        const now = Core.nowWib();
+        const nowYm = getCurrentYmWib();
+        state.recapFilter.month = nowYm;
+        state.recapFilter.startDate = nowYm + '-01';
+        state.recapFilter.endDate = now.dateYmd;
+        $('recap-month-input').value = nowYm;
+        $('recap-date-start').value = state.recapFilter.startDate;
+        $('recap-date-end').value = state.recapFilter.endDate;
+
+        await Core.init({
+          syncScopes: SYNC_SCOPES,
+          requireIdleLock: true,
+          onLock: function (detail) {
+            closeAllModals();
+            updateFabVisibility();
+            showLockBanner((detail && detail.message) || 'Sesi terkunci otomatis (idle 5 menit).');
+          },
+          header: {
+            target: '#app-header-mount',
+            moduleTitle: 'Dompet Bendahara',
+            showBack: true,
+            backHref: './index.html',
+            lockOnBack: true,
+            showLogout: true,
+            showSync: true,
+            showSettings: false,
+            onSyncClick: function () {
+              refreshFromServer(true);
+            },
+            onLogout: function () {
+              closeAllModals();
+              updateFabVisibility();
+              $('auth-code-input').value = '';
+              showLockBanner('Sesi berhasil dikunci.');
+              Core.requireAuth(['KETUA', 'BENDAHARA']);
+            }
+          }
+        });
+
+        Core.bindImgFallback('#auth-logo-img', 'LOGO_SIGMA');
+        bindEvents();
+        Core.setupPullToRefresh('#main-content', function () {
+          if (Core.getSession()) {
+            return refreshFromServer(true);
+          }
+          return loadBootstrapPublic();
+        });
+
+        await loadBootstrapPublic();
+
+        const existingSession = Core.requireAuth(['KETUA', 'BENDAHARA'], onUnlocked);
+        if (!existingSession) {
+          updateFabVisibility();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>

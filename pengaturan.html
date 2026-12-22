@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04393E" />
+  <meta name="description" content="Pusat Pengaturan Ketua — SIGMA R-2 (Sistem Integrasi Guru Matematika Rayon 2)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Pusat Pengaturan Ketua — SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    /* Penyesuaian khusus halaman Pusat Pengaturan Ketua */
+    .settings-code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .code-module-panel {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .code-module-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-module-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+    }
+
+    .input-with-toggle {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-toggle .form-input {
+      padding-right: 46px;
+    }
+
+    .input-toggle-btn {
+      position: absolute;
+      right: 4px;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .input-toggle-btn:hover {
+      background: var(--bg-muted);
+      color: var(--brand-primary);
+    }
+
+    .gps-locked-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-muted);
+      margin-bottom: 14px;
+    }
+
+    .gps-locked-box.is-locked {
+      background: var(--status-ok-soft);
+      border-color: rgba(30, 126, 90, 0.35);
+    }
+
+    .gps-locked-box.is-unlocked {
+      background: var(--status-warn-soft);
+      border-color: rgba(183, 121, 31, 0.35);
+    }
+
+    .gps-coord-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .gps-metric {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(4, 57, 62, 0.1);
+    }
+
+    .gps-metric-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .gps-metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+      margin-top: 2px;
+    }
+
+    .kop-preview-box {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-soft);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .kop-preview-lines {
+      border-bottom: 3px double var(--brand-primary);
+      padding-bottom: 8px;
+    }
+
+    .kop-preview-l1 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-main);
+    }
+
+    .kop-preview-l2,
+    .kop-preview-l3 {
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      line-height: 1.25;
+    }
+
+    .kop-preview-addr {
+      font-size: 0.72rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .reset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .reset-option {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reset-option--all {
+      grid-column: 1 / -1;
+      background: var(--status-err-soft);
+      border-color: rgba(184, 50, 50, 0.35);
+    }
+
+    .bottom-nav-item.is-locked-tab {
+      opacity: 0.45;
+    }
+
+    .table-switch-cell {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .table-switch-cell .switch {
+      justify-content: center;
+      min-height: 36px;
+    }
+
+    .table-actions-cell {
+      white-space: nowrap;
+    }
+
+    .confirm-keyword-code {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--status-err-soft);
+      color: var(--status-err);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body class="auth-locked">
+  <!-- Header Resmi SIGMA R-2 (dirender oleh AppCore.renderHeader) -->
+  <div id="header-mount"></div>
+
+  <!-- ======================================================================
+       AUTH GATE KETUA (#auth-gate) — Bottom Nav tersembunyi saat aktif
+       ====================================================================== -->
+  <section id="auth-gate" class="auth-overlay is-open" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./assets/logo-sigma.png" data-fallback="LOGO_SIGMA" alt="Logo SIGMA R-2" />
+        <h1 id="auth-gate-title" class="auth-title">Pusat Pengaturan Ketua</h1>
+        <p class="auth-subtitle">Masukkan Kode Akses Ketua untuk mengelola kode modul, hak akses guru, titik GPS presensi, dan sistem SIGMA R-2.</p>
+      </div>
+
+      <div id="auth-gate-notice" class="alert-banner alert-gold hidden" role="status">
+        <div>
+          <strong>Pengaturan Awal Diperlukan</strong><br />
+          <span>Gunakan kode bawaan Ketua pada login pertama, lalu segera ganti dengan kode pribadi yang kuat.</span>
+        </div>
+      </div>
+
+      <form id="ketua-login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="ketua-login-code" class="form-label">Kode Akses Ketua <span class="req">*</span></label>
+          <div class="input-with-toggle">
+            <input
+              type="password"
+              id="ketua-login-code"
+              class="form-input auth-pin-input"
+              placeholder="Masukkan kode Ketua"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="input-toggle-btn" data-toggle-pw="ketua-login-code" aria-label="Tampilkan atau sembunyikan kode">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+          <div id="ketua-login-error" class="form-error hidden" role="alert"></div>
+        </div>
+
+        <button type="submit" id="btn-ketua-login" class="btn btn-primary btn-block">
+          <span>Buka Pengaturan Ketua</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <button type="button" id="btn-auth-back-home" class="btn btn-ghost btn-sm">
+          &larr; Kembali ke Beranda SIGMA R-2
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       KONTEN UTAMA 4 TAB PENGATURAN KETUA
+       ====================================================================== -->
+  <main id="pengaturan-main" class="app-main">
+    <!-- Banner Wajib Ganti Kode Default Ketua (#force-change-banner) -->
+    <div id="force-change-banner" class="alert-banner alert-err hidden" role="alert">
+      <div style="flex:1;">
+        <strong>Wajib Ganti Kode Akses Ketua Default!</strong>
+        <p class="text-sm" style="margin-top:4px;">
+          Anda masih menggunakan kode bawaan <code>sigmaketua</code>. Demi keamanan data MGMP, tab <strong>Kegiatan &amp; GPS</strong>, <strong>Statistik &amp; Kop</strong>, dan <strong>Sistem &amp; Reset</strong> dikunci sementara hingga Anda mengganti kode Ketua pada formulir di bawah ini.
+        </p>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: AKSES & KODE
+         ==================================================================== -->
+    <section id="tab-akses" class="tab-panel is-active" role="tabpanel" aria-labelledby="nav-tab-akses">
+      <!-- 1A. Form Ganti Kode Akses Ketua -->
+      <div id="ketua-code-card" class="card card-accent-teal">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kode Akses Ketua</h2>
+            <p class="card-subtitle">Mengubah kode Ketua akan langsung membatalkan seluruh sesi login lama di perangkat lain.</p>
+          </div>
+          <span id="badge-ketua-code-status" class="badge badge-ok">Aktif</span>
+        </div>
+
+        <form id="ketua-change-code-form" autocomplete="off">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ketua-old-code" class="form-label">Kode Ketua Saat Ini <span class="req">*</span></label>
+              <div class="input-with-toggle">
+                <input type="password" id="ketua-old-code" class="form-input" placeholder="Kode saat ini" required />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="ketua-old-code" aria-label="Tampilkan kode saat ini">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ketua-new-code" class="form-label">Kode Ketua Baru <span class="req">*</span></label>
+              <div class="input-with-toggle">
+                <input type="password" id="ketua-new-code" class="form-input" placeholder="Minimal 6 karakter" minlength="6" required />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="ketua-new-code" aria-label="Tampilkan kode baru">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ketua-confirm-code" class="form-label">Konfirmasi Kode Ketua Baru <span class="req">*</span></label>
+            <div class="input-with-toggle">
+              <input type="password" id="ketua-confirm-code" class="form-input" placeholder="Ketik ulang kode baru" minlength="6" required />
+              <button type="button" class="input-toggle-btn" data-toggle-pw="ketua-confirm-code" aria-label="Tampilkan konfirmasi kode">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <span class="form-hint">Jangan gunakan kode bawaan <code>sigmaketua</code>. Simpan kode baru di tempat aman.</span>
+          </div>
+
+          <div class="card-footer">
+            <span class="text-xs text-muted">Hash aman disimpan di ScriptProperties server.</span>
+            <button type="submit" id="btn-save-ketua-code" class="btn btn-primary">
+              Simpan Kode Ketua Baru
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 1B. Form Atur Kode Akses 4 Sub-Program (#codes-form) -->
+      <div class="card card-accent-gold">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kode Akses 4 Sub-Program</h2>
+            <p class="card-subtitle">Atur kode masuk untuk masing-masing modul. Kosongkan kolom bila tidak ingin mengubah kode modul tersebut.</p>
+          </div>
+        </div>
+
+        <form id="codes-form" autocomplete="off">
+          <div class="settings-code-grid">
+            <!-- Sekretaris -->
+            <div class="code-module-panel">
+              <div class="code-module-head">
+                <span class="code-module-title">Administrasi Sekretaris</span>
+                <span id="badge-code-sekretaris" class="badge badge-warn">Belum Diatur</span>
+              </div>
+              <div class="input-with-toggle">
+                <input type="password" id="code-sekretaris" name="sekretaris" class="form-input" placeholder="Kode baru Sekretaris (min. 4)" minlength="4" />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="code-sekretaris" aria-label="Tampilkan kode Sekretaris">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bendahara -->
+            <div class="code-module-panel">
+              <div class="code-module-head">
+                <span class="code-module-title">Dompet Bendahara</span>
+                <span id="badge-code-bendahara" class="badge badge-warn">Belum Diatur</span>
+              </div>
+              <div class="input-with-toggle">
+                <input type="password" id="code-bendahara" name="bendahara" class="form-input" placeholder="Kode baru Bendahara (min. 4)" minlength="4" />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="code-bendahara" aria-label="Tampilkan kode Bendahara">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Ruang Pustaka -->
+            <div class="code-module-panel">
+              <div class="code-module-head">
+                <span class="code-module-title">Ruang Pustaka</span>
+                <span id="badge-code-pustaka" class="badge badge-warn">Belum Diatur</span>
+              </div>
+              <div class="input-with-toggle">
+                <input type="password" id="code-pustaka" name="pustaka" class="form-input" placeholder="Kode baru Pustaka (min. 4)" minlength="4" />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="code-pustaka" aria-label="Tampilkan kode Pustaka">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Jejak Kehadiran -->
+            <div class="code-module-panel">
+              <div class="code-module-head">
+                <span class="code-module-title">Jejak Kehadiran</span>
+                <span id="badge-code-presensi" class="badge badge-warn">Belum Diatur</span>
+              </div>
+              <div class="input-with-toggle">
+                <input type="password" id="code-presensi" name="presensi" class="form-input" placeholder="Kode baru Presensi (min. 4)" minlength="4" />
+                <button type="button" class="input-toggle-btn" data-toggle-pw="code-presensi" aria-label="Tampilkan kode Presensi">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="text-xs text-muted">Portal Sigma menggunakan kode 4 digit personal per guru dari Bendahara.</span>
+            <button type="submit" id="btn-save-module-codes" class="btn btn-gold">
+              Simpan Kode Sub-Program
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 1C. Manajemen Hak Akses Guru (#guru-access-table) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Manajemen Guru &amp; Hak Akses Modul</h2>
+            <p class="card-subtitle">Aktifkan saklar izin agar guru terpilih dapat masuk ke modul terkait di seluruh perangkat.</p>
+          </div>
+          <button type="button" id="btn-add-guru" class="btn btn-primary btn-sm">
+            + Tambah Guru
+          </button>
+        </div>
+
+        <div class="search-bar">
+          <input type="search" id="guru-search-input" class="form-input" placeholder="Cari nama guru, sekolah, jabatan, atau NIP..." aria-label="Cari guru" />
+          <span id="guru-count-badge" class="badge badge-primary">0 Guru</span>
+        </div>
+
+        <div class="table-scroll-x">
+          <table id="guru-access-table" class="data-table">
+            <thead>
+              <tr>
+                <th>Nama Guru &amp; Sekolah</th>
+                <th>Jabatan</th>
+                <th style="text-align:center;">Sekretaris</th>
+                <th style="text-align:center;">Bendahara</th>
+                <th style="text-align:center;">Pustaka</th>
+                <th style="text-align:right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="guru-access-tbody">
+              <tr>
+                <td colspan="6" class="text-center text-muted" style="padding:24px;">Memuat daftar guru...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: KEGIATAN & GPS (#gps-lock-card)
+         ==================================================================== -->
+    <section id="tab-gps" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-gps">
+      <div id="gps-lock-card" class="card card-accent-teal">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kegiatan Aktif &amp; Kunci Titik GPS Pusat</h2>
+            <p class="card-subtitle">Tetapkan satu titik pusat presensi agar seluruh perangkat guru otomatis memvalidasi radius kehadiran pada koordinat yang sama.</p>
+          </div>
+          <span id="gps-lock-status-badge" class="badge badge-warn">Belum Dikunci</span>
+        </div>
+
+        <!-- Kartu Status Lokasi Terkunci -->
+        <div id="gps-locked-summary" class="gps-locked-box is-unlocked">
+          <div class="flex-between flex-wrap">
+            <div>
+              <strong id="gps-locked-headline" style="font-size:0.95rem;color:var(--brand-primary);">LOKASI BELUM DIKUNCI</strong>
+              <div id="gps-locked-subline" class="text-xs text-muted" style="margin-top:2px;">Ambil GPS sekarang atau masukkan koordinat, lalu tekan Kunci &amp; Simpan Lokasi Pusat.</div>
+            </div>
+            <a id="gps-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm hidden">
+              Lihat di Peta
+            </a>
+          </div>
+          <div class="gps-coord-readout">
+            <div class="gps-metric">
+              <div class="gps-metric-label">Latitude Pusat</div>
+              <div id="gps-readout-lat" class="gps-metric-val">-</div>
+            </div>
+            <div class="gps-metric">
+              <div class="gps-metric-label">Longitude Pusat</div>
+              <div id="gps-readout-lng" class="gps-metric-val">-</div>
+            </div>
+            <div class="gps-metric">
+              <div class="gps-metric-label">Radius &amp; Akurasi</div>
+              <div id="gps-readout-rad" class="gps-metric-val">100 m</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peringatan Akurasi GPS > 50m -->
+        <div id="gps-accuracy-warning" class="alert-banner alert-warn hidden" role="alert">
+          <div>
+            <strong>Akurasi GPS Rendah (<span id="gps-accuracy-warn-val">0</span> meter)</strong><br />
+            <span class="text-sm">Akurasi lebih dari 50 meter menandakan sinyal GPS indoor lemah. Coba pindah sebentar ke area terbuka lalu tekan Ambil GPS lagi, atau koreksi koordinat secara manual di bawah.</span>
+          </div>
+        </div>
+
+        <!-- Info Hasil Baca GPS Live -->
+        <div id="gps-live-result" class="alert-banner alert-ok hidden" role="status">
+          <div id="gps-live-result-text"></div>
+        </div>
+
+        <form id="gps-settings-form" autocomplete="off">
+          <div class="form-group">
+            <label for="active-activity-name" class="form-label">Nama Kegiatan Aktif <span class="req">*</span></label>
+            <input type="text" id="active-activity-name" class="form-input" placeholder="Contoh: Pertemuan Rutin MGMP Matematika Rayon 2" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="active-place-name" class="form-label">Nama Tempat / Lokasi <span class="req">*</span></label>
+              <input type="text" id="active-place-name" class="form-input" placeholder="Contoh: SMPN 1 Mekarjaya" required />
+            </div>
+            <div class="form-group">
+              <label for="center-radius-input" class="form-label">Radius Presensi (meter) <span class="req">*</span></label>
+              <input type="number" id="center-radius-input" class="form-input" min="10" max="5000" step="1" value="100" required />
+              <span class="form-hint">Rentang 10 – 5000 meter (default: 100 m).</span>
+            </div>
+          </div>
+
+          <div class="mb-md">
+            <button type="button" id="btn-capture-center-gps" class="btn btn-outline btn-block">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                <circle cx="12" cy="12" r="7" />
+              </svg>
+              <span>Ambil Koordinat GPS Sekarang</span>
+            </button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="center-lat-input" class="form-label">Latitude Pusat (6 Desimal) <span class="req">*</span></label>
+              <input type="number" id="center-lat-input" class="form-input" step="0.000001" min="-90" max="90" placeholder="-6.310000" required />
+            </div>
+            <div class="form-group">
+              <label for="center-lng-input" class="form-label">Longitude Pusat (6 Desimal) <span class="req">*</span></label>
+              <input type="number" id="center-lng-input" class="form-input" step="0.000001" min="-180" max="180" placeholder="105.980000" required />
+            </div>
+          </div>
+          <p class="form-hint mb-md">Anda dapat menyunting angka Latitude &amp; Longitude secara manual untuk kalibrasi jika GPS di dalam ruangan sedikit bergeser.</p>
+
+          <div class="card-footer">
+            <span id="gps-accuracy-hidden-info" class="text-xs text-muted">Akurasi terakhir: -</span>
+            <button type="submit" id="btn-lock-gps" class="btn btn-primary">
+              Kunci &amp; Simpan Lokasi Pusat
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: STATISTIK & KOP
+         ==================================================================== -->
+    <section id="tab-statistik" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-statistik">
+      <!-- 3A. Peringkat Kunjungan Portal Sigma (#visit-stats-list) -->
+      <div class="card card-accent-gold">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Guru Paling Sering Berkunjung ke Portal Sigma</h2>
+            <p class="card-subtitle">Rekap kunjungan tercatat otomatis saat guru masuk ke Portal Sigma.</p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span id="visit-total-badge" class="badge badge-gold">0 Kunjungan</span>
+            <button type="button" id="btn-refresh-visits" class="btn btn-secondary btn-sm">Segarkan</button>
+          </div>
+        </div>
+
+        <div id="visit-stats-list">
+          <div class="empty-state">
+            <div class="empty-state-title">Memuat Statistik Kunjungan...</div>
+            <p class="text-sm">Menarik data kunjungan Portal Sigma dari server.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B. Pengaturan Teks Kop MGMP & Pejabat (#kop-settings-form) -->
+      <div class="card card-accent-teal">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kop Surat MGMP &amp; Pejabat Penanda Tangan</h2>
+            <p class="card-subtitle">Digunakan otomatis pada cetak PDF A4, ekspor Word (.doc), struk kas, dan berita acara.</p>
+          </div>
+        </div>
+
+        <!-- Mini Pratinjau Kop -->
+        <div class="kop-preview-box" aria-label="Pratinjau Kop Surat">
+          <div class="kop-preview-lines">
+            <div id="preview-kop-line1" class="kop-preview-l1">MUSYAWARAH GURU MATA PELAJARAN (MGMP)</div>
+            <div id="preview-kop-line2" class="kop-preview-l2">MATEMATIKA SEKOLAH MENENGAH PERTAMA</div>
+            <div id="preview-kop-line3" class="kop-preview-l3">RAYON 2 KABUPATEN PANDEGLANG</div>
+            <div id="preview-kop-address" class="kop-preview-addr">Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )</div>
+          </div>
+        </div>
+
+        <form id="kop-settings-form" autocomplete="off">
+          <div class="form-group">
+            <label for="kop-line1" class="form-label">Kop Baris 1 <span class="req">*</span></label>
+            <input type="text" id="kop-line1" name="kop_line1" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="kop-line2" class="form-label">Kop Baris 2 <span class="req">*</span></label>
+            <input type="text" id="kop-line2" name="kop_line2" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="kop-line3" class="form-label">Kop Baris 3 <span class="req">*</span></label>
+            <input type="text" id="kop-line3" name="kop_line3" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="kop-address" class="form-label">Alamat Sekretariat Kop <span class="req">*</span></label>
+            <input type="text" id="kop-address" name="kop_address" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="letter-prefix-default" class="form-label">Kode Prefix Nomor Surat Default</label>
+            <input type="text" id="letter-prefix-default" name="letter_prefix_default" class="form-input" placeholder="MGMP-MAT.R2" />
+            <span class="form-hint">Contoh hasil penomoran otomatis: 001/MGMP-MAT.R2/XII/2026</span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-soft);margin:16px 0;" />
+
+          <h3 style="margin-bottom:10px;color:var(--brand-primary);">Pejabat Penanda Tangan</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ketua-nama" class="form-label">Nama Ketua <span class="req">*</span></label>
+              <input type="text" id="ketua-nama" name="ketua_nama" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label for="ketua-nip" class="form-label">NIP Ketua</label>
+              <input type="text" id="ketua-nip" name="ketua_nip" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sekretaris-nama" class="form-label">Nama Sekretaris <span class="req">*</span></label>
+              <input type="text" id="sekretaris-nama" name="sekretaris_nama" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label for="sekretaris-nip" class="form-label">NIP Sekretaris</label>
+              <input type="text" id="sekretaris-nip" name="sekretaris_nip" class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bendahara-nama" class="form-label">Nama Bendahara <span class="req">*</span></label>
+              <input type="text" id="bendahara-nama" name="bendahara_nama" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label for="bendahara-nip" class="form-label">NIP Bendahara</label>
+              <input type="text" id="bendahara-nip" name="bendahara_nip" class="form-input" />
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="text-xs text-muted">Perubahan langsung tersinkron ke seluruh modul cetak.</span>
+            <button type="submit" id="btn-save-kop" class="btn btn-primary">
+              Simpan Kop &amp; Pejabat
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: SISTEM & RESET (#reset-controls)
+         ==================================================================== -->
+    <section id="tab-sistem" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-sistem">
+      <!-- 4A. Informasi Sinkronisasi, Antrean Offline & Versi Cache -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Antrean Offline</span>
+          <span id="sys-outbox-count" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Versi Cache PWA</span>
+          <span id="sys-cache-version" class="stat-value" style="font-size:0.95rem;">-</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Status Koneksi</span>
+          <span id="sys-network-status" class="stat-value is-ok" style="font-size:1rem;">Online</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Sinkron Terakhir</span>
+          <span id="sys-last-sync" class="stat-value" style="font-size:0.88rem;">-</span>
+        </div>
+      </div>
+
+      <div class="card card-accent-teal">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sinkronisasi &amp; Pemeliharaan Lokal</h2>
+            <p class="card-subtitle">Kirim antrean tertunda dan tarik ulang seluruh data terbaru secara paksa dari Google Sheets.</p>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="btn-force-sync" class="btn btn-primary">
+            Sinkronisasi Paksa Sekarang
+          </button>
+          <button type="button" id="btn-clear-local-cache" class="btn btn-secondary">
+            Bersihkan Cache Lokal Perangkat
+          </button>
+        </div>
+      </div>
+
+      <!-- 4B. Kontrol Reset Data Server (#reset-controls) -->
+      <div id="reset-controls" class="card" style="border-top:3px solid var(--status-err);">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title text-err">Zona Berbahaya — Reset Data Server</h2>
+            <p class="card-subtitle">Reset menghapus data operasional pada Google Sheets sesuai cakupan yang dipilih. Setiap reset wajib mengetik konfirmasi <strong>RESET SIGMA</strong>.</p>
+          </div>
+          <span class="badge badge-err">Khusus Ketua</span>
+        </div>
+
+        <div class="reset-grid">
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Portal Sigma</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus pengumuman papan informasi, kotak saran, dan riwayat kunjungan portal.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="PORTAL" data-reset-label="Portal Sigma (Info, Saran & Kunjungan)">
+              Reset Portal
+            </button>
+          </div>
+
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Arsip Surat</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus seluruh data arsip surat masuk &amp; surat keluar dari tabel Letters.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="LETTERS" data-reset-label="Arsip Surat Masuk & Keluar">
+              Reset Surat
+            </button>
+          </div>
+
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Notulensi</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus seluruh catatan rapat dan agenda dari tabel Minutes.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="MINUTES" data-reset-label="Notulensi Rapat">
+              Reset Notulensi
+            </button>
+          </div>
+
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Dokumen &amp; Pustaka</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus daftar perangkat ajar, bank soal, program kerja, dan LPJ.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="DOCS" data-reset-label="Dokumen & Ruang Pustaka">
+              Reset Dokumen
+            </button>
+          </div>
+
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Keuangan</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus seluruh transaksi kas dan catatan keuangan di FinTransactions.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="FINANCE" data-reset-label="Keuangan & Buku Kas">
+              Reset Keuangan
+            </button>
+          </div>
+
+          <div class="reset-option">
+            <div>
+              <h3 style="font-size:0.92rem;">Reset Kehadiran</h3>
+              <p class="text-xs text-muted mt-sm">Menghapus seluruh log presensi, galeri kehadiran, dan rekap absensi.</p>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-reset-scope="ATTENDANCE" data-reset-label="Jejak Kehadiran & Presensi">
+              Reset Kehadiran
+            </button>
+          </div>
+
+          <div class="reset-option reset-option--all">
+            <div>
+              <h3 style="font-size:0.95rem;color:var(--status-err);">Reset Keseluruhan (Semua Data Operasional)</h3>
+              <p class="text-xs" style="color:#871F1F;margin-top:4px;">Menghapus seluruh data Portal, Surat, Notulensi, Dokumen, Keuangan, dan Kehadiran sekaligus untuk memulai tahun ajaran / periode baru. Data Master Guru dan kode akses tetap aman.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-reset-scope="ALL" data-reset-label="KESELURUHAN DATA (Semua Modul Operasional)">
+              Reset Keseluruhan
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION BAR (4 TAB)
+       ====================================================================== -->
+  <nav id="bottom-nav" class="bottom-nav no-print" aria-label="Navigasi Pengaturan Ketua">
+    <div class="bottom-nav-inner">
+      <button type="button" id="nav-tab-akses" class="bottom-nav-item is-active" data-tab="akses" aria-controls="tab-akses" aria-selected="true">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Akses &amp; Kode</span>
+      </button>
+
+      <button type="button" id="nav-tab-gps" class="bottom-nav-item" data-tab="gps" aria-controls="tab-gps" aria-selected="false">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Kegiatan &amp; GPS</span>
+      </button>
+
+      <button type="button" id="nav-tab-statistik" class="bottom-nav-item" data-tab="statistik" aria-controls="tab-statistik" aria-selected="false">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Statistik &amp; Kop</span>
+      </button>
+
+      <button type="button" id="nav-tab-sistem" class="bottom-nav-item" data-tab="sistem" aria-controls="tab-sistem" aria-selected="false">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Sistem &amp; Reset</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       BOTTOM SHEET: TAMBAH / EDIT GURU
+       ====================================================================== -->
+  <div id="guru-sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+  <div id="guru-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="guru-sheet-title" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3 id="guru-sheet-title" class="sheet-title">Tambah Data Guru</h3>
+      <button type="button" class="btn btn-ghost btn-icon" id="btn-close-guru-sheet" aria-label="Tutup">&times;</button>
+    </div>
+    <form id="guru-form" class="sheet-body" autocomplete="off">
+      <input type="hidden" id="guru-form-id" />
+
+      <div class="form-group">
+        <label for="guru-form-nama" class="form-label">Nama Lengkap &amp; Gelar <span class="req">*</span></label>
+        <input type="text" id="guru-form-nama" class="form-input" placeholder="Contoh: Ahmad Fauzi, S.Pd" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="guru-form-jk" class="form-label">Jenis Kelamin <span class="req">*</span></label>
+          <select id="guru-form-jk" class="form-select" required>
+            <option value="L">Laki-laki (L)</option>
+            <option value="P">Perempuan (P)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="guru-form-jabatan" class="form-label">Jabatan MGMP <span class="req">*</span></label>
+          <select id="guru-form-jabatan" class="form-select" required>
+            <option value="Anggota">Anggota</option>
+            <option value="Pengurus">Pengurus</option>
+            <option value="Sekretaris">Sekretaris</option>
+            <option value="Bendahara">Bendahara</option>
+            <option value="Wakil Ketua">Wakil Ketua</option>
+            <option value="Ketua">Ketua</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="guru-form-sekolah" class="form-label">Asal Sekolah <span class="req">*</span></label>
+          <input type="text" id="guru-form-sekolah" class="form-input" placeholder="Contoh: SMPN 1 Mekarjaya" required />
+        </div>
+        <div class="form-group">
+          <label for="guru-form-nip" class="form-label">NIP / NUPTK</label>
+          <input type="text" id="guru-form-nip" class="form-input" placeholder="Opsional (tanpa format khusus)" />
+        </div>
+      </div>
+
+      <div style="padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-base);border:1px solid var(--border-soft);margin-top:6px;">
+        <div class="form-label" style="margin-bottom:6px;">Hak Akses Modul Administrasi</div>
+        <div class="flat-divider-list">
+          <div class="flat-divider-row">
+            <span class="text-sm font-bold">Administrasi Sekretaris</span>
+            <label class="switch">
+              <input type="checkbox" id="guru-form-allow-sekretaris" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="flat-divider-row">
+            <span class="text-sm font-bold">Dompet Bendahara</span>
+            <label class="switch">
+              <input type="checkbox" id="guru-form-allow-bendahara" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="flat-divider-row">
+            <span class="text-sm font-bold">Ruang Pustaka</span>
+            <label class="switch">
+              <input type="checkbox" id="guru-form-allow-pustaka" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-guru-sheet">Batal</button>
+      <button type="submit" form="guru-form" id="btn-submit-guru" class="btn btn-primary">Simpan Guru</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL DIALOG KONFIRMASI RESET (WAJIB KETIK "RESET SIGMA")
+       ====================================================================== -->
+  <div id="reset-modal-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+  <div id="reset-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-hidden="true">
+    <div class="sheet-header">
+      <h3 id="reset-modal-title" class="sheet-title text-err">Konfirmasi Reset Data</h3>
+      <button type="button" class="btn btn-ghost btn-icon" id="btn-close-reset-modal" aria-label="Tutup">&times;</button>
+    </div>
+    <form id="reset-confirm-form" autocomplete="off">
+      <div class="sheet-body">
+        <div class="alert-banner alert-err">
+          <div>
+            <strong>Tindakan Permanen!</strong><br />
+            <span>Anda akan mereset: <strong id="reset-target-label">-</strong>. Data yang terhapus di Google Sheets tidak dapat dikembalikan otomatis.</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reset-confirm-input" class="form-label">
+            Ketik persis <span class="confirm-keyword-code">RESET SIGMA</span> untuk melanjutkan:
+          </label>
+          <input
+            type="text"
+            id="reset-confirm-input"
+            class="form-input"
+            placeholder="RESET SIGMA"
+            autocomplete="off"
+            required
+          />
+          <span class="form-hint">Huruf kapital penuh tanpa spasi berlebih.</span>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-reset-modal">Batal</button>
+        <button type="submit" id="btn-execute-reset" class="btn btn-danger" disabled>
+          Eksekusi Reset
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Core = window.AppCore;
+      const SYNC_SCOPES = ['settings', 'guru', 'activities'];
+      const DEFAULT_SETTINGS = {
+        active_activity_name: 'Rapat Koordinasi Awal',
+        active_place_name: 'Sekretariat MGMP Rayon 2',
+        center_lat: '',
+        center_lng: '',
+        center_radius_m: '100',
+        center_accuracy_m: '0',
+        center_locked: 'false',
+        kop_line1: 'MUSYAWARAH GURU MATA PELAJARAN (MGMP)',
+        kop_line2: 'MATEMATIKA SEKOLAH MENENGAH PERTAMA',
+        kop_line3: 'RAYON 2 KABUPATEN PANDEGLANG',
+        kop_address: 'Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )',
+        letter_prefix_default: 'MGMP-MAT.R2',
+        ketua_nama: 'ADE HIDAYATULLAH, M.Pd',
+        ketua_nip: '19920620 201902 1 003',
+        sekretaris_nama: 'Elies Rosiana, S.Pd',
+        sekretaris_nip: '19881210 202221 2 006',
+        bendahara_nama: 'Wiriyanti, S.Pd',
+        bendahara_nip: '19910602 202221 2 014'
+      };
+
+      const state = {
+        activeTab: 'akses',
+        mustChangeKetua: false,
+        settingsMap: Object.assign({}, DEFAULT_SETTINGS),
+        codesConfigured: {
+          sekretaris: false,
+          bendahara: false,
+          pustaka: false,
+          presensi: false
+        },
+        guruList: [],
+        guruSearch: '',
+        visitStats: {
+          totalVisits: 0,
+          leaderboardVisits: []
+        },
+        lastCapturedAccuracy: 0,
+        pendingResetScope: null,
+        pendingResetLabel: ''
+      };
+
+      /* ======================================================================
+         UTILITAS HELPER NORMALISASI DATA & UI
+         ====================================================================== */
+
+      function toBool(val) {
+        if (val === true || val === 1) return true;
+        if (val === false || val === 0 || val === null || val === undefined) return false;
+        const s = String(val).trim().toLowerCase();
+        return s === 'true' || s === '1' || s === 'yes' || s === 'ya';
+      }
+
+      function normalizeSettingsMap(raw) {
+        const out = Object.assign({}, DEFAULT_SETTINGS);
+        if (!raw) return out;
+
+        if (Array.isArray(raw)) {
+          for (let i = 0; i < raw.length; i++) {
+            const item = raw[i];
+            if (item && item.key !== undefined && item.key !== null) {
+              out[String(item.key)] = item.value !== undefined && item.value !== null ? String(item.value) : '';
+            }
+          }
+          return out;
+        }
+
+        if (typeof raw === 'object') {
+          const keys = Object.keys(raw);
+          for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            const v = raw[k];
+            if (v !== undefined && v !== null) {
+              out[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+            }
+          }
+        }
+        return out;
+      }
+
+      function setButtonBusy(btn, busy, busyLabel) {
+        if (!btn) return;
+        if (busy) {
+          if (!btn.dataset.origHtml) {
+            btn.dataset.origHtml = btn.innerHTML;
+          }
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner" aria-hidden="true"></span><span>' +
+            Core.escapeHtml(busyLabel || 'Memproses...') +
+            '</span>';
+        } else {
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+          }
+        }
+      }
+
+      function formatTimestampShort(isoStr) {
+        if (!isoStr) return '-';
+        try {
+          const dt = new Date(isoStr);
+          if (isNaN(dt.getTime())) return String(isoStr);
+          return new Intl.DateTimeFormat('id-ID', {
+            timeZone: Core.CONFIG.TIMEZONE,
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(dt) + ' WIB';
+        } catch (_err) {
+          return String(isoStr);
+        }
+      }
+
+      /* ======================================================================
+         AUTH GATE, FORCE CHANGE BANNER & KUNCI TAB
+         ====================================================================== */
+
+      function setAuthGateVisible(visible) {
+        const gate = document.getElementById('auth-gate');
+        if (visible) {
+          document.body.classList.add('auth-locked');
+          if (gate) {
+            gate.classList.add('is-open');
+            gate.removeAttribute('aria-hidden');
+          }
+          const codeInput = document.getElementById('ketua-login-code');
+          if (codeInput) {
+            codeInput.value = '';
+            setTimeout(function () {
+              codeInput.focus();
+            }, 80);
+          }
+        } else {
+          document.body.classList.remove('auth-locked');
+          if (gate) {
+            gate.classList.remove('is-open');
+            gate.setAttribute('aria-hidden', 'true');
+          }
+        }
+      }
+
+      function handleLockScreen() {
+        closeGuruSheet();
+        closeResetModal();
+        state.mustChangeKetua = false;
+        setAuthGateVisible(true);
+      }
+
+      function applyForceChangeState(mustChange) {
+        state.mustChangeKetua = Boolean(mustChange);
+        const banner = document.getElementById('force-change-banner');
+        const badgeKetua = document.getElementById('badge-ketua-code-status');
+        const navButtons = document.querySelectorAll('#bottom-nav .bottom-nav-item');
+
+        if (state.mustChangeKetua) {
+          if (banner) banner.classList.remove('hidden');
+          if (badgeKetua) {
+            badgeKetua.className = 'badge badge-err';
+            badgeKetua.textContent = 'Default — Wajib Ganti';
+          }
+          for (let i = 0; i < navButtons.length; i++) {
+            const tab = navButtons[i].getAttribute('data-tab');
+            if (tab !== 'akses') {
+              navButtons[i].classList.add('is-locked-tab');
+              navButtons[i].setAttribute('aria-disabled', 'true');
+            }
+          }
+          switchTab('akses', true);
+          const oldInput = document.getElementById('ketua-old-code');
+          if (oldInput && !oldInput.value) {
+            oldInput.placeholder = 'Ketik sigmaketua';
+          }
+        } else {
+          if (banner) banner.classList.add('hidden');
+          if (badgeKetua) {
+            badgeKetua.className = 'badge badge-ok';
+            badgeKetua.textContent = 'Kode Aman';
+          }
+          for (let i = 0; i < navButtons.length; i++) {
+            navButtons[i].classList.remove('is-locked-tab');
+            navButtons[i].removeAttribute('aria-disabled');
+          }
+        }
+      }
+
+      function switchTab(tabKey, force) {
+        if (!force && state.mustChangeKetua && tabKey !== 'akses') {
+          Core.playSound('warn');
+          Core.toast('Ganti kode default Ketua ("sigmaketua") terlebih dahulu untuk membuka tab lainnya.', 'warn', 4200);
+          const card = document.getElementById('ketua-code-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        state.activeTab = tabKey;
+
+        const panels = document.querySelectorAll('.tab-panel');
+        for (let i = 0; i < panels.length; i++) {
+          const isMatch = panels[i].id === 'tab-' + tabKey;
+          panels[i].classList.toggle('is-active', isMatch);
+        }
+
+        const navBtns = document.querySelectorAll('#bottom-nav .bottom-nav-item');
+        for (let i = 0; i < navBtns.length; i++) {
+          const isMatch = navBtns[i].getAttribute('data-tab') === tabKey;
+          navBtns[i].classList.toggle('is-active', isMatch);
+          navBtns[i].setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        }
+
+        if (tabKey === 'statistik') {
+          loadVisitStats(false);
+        } else if (tabKey === 'sistem') {
+          refreshSystemMetrics();
+        }
+      }
+
+      /* ======================================================================
+         RENDER & SINKRONISASI DATA
+         ====================================================================== */
+
+      function extractCodesConfigured(settingsMap, cachedMeta) {
+        const result = Object.assign(
+          {
+            sekretaris: false,
+            bendahara: false,
+            pustaka: false,
+            presensi: false
+          },
+          cachedMeta || {}
+        );
+
+        // Deteksi fleksibel bila server menyertakan indikator di Settings
+        const jsonCandidate =
+          settingsMap.codes_configured ||
+          settingsMap.module_codes_configured ||
+          settingsMap.configured_codes ||
+          '';
+
+        if (jsonCandidate) {
+          try {
+            const parsed = typeof jsonCandidate === 'string' ? JSON.parse(jsonCandidate) : jsonCandidate;
+            if (parsed && typeof parsed === 'object') {
+              ['sekretaris', 'bendahara', 'pustaka', 'presensi'].forEach(function (k) {
+                if (parsed[k] !== undefined) result[k] = toBool(parsed[k]);
+              });
+            }
+          } catch (_err) {}
+        }
+
+        ['sekretaris', 'bendahara', 'pustaka', 'presensi'].forEach(function (mod) {
+          const candidates = [
+            mod + '_code_set',
+            'code_' + mod + '_set',
+            mod + '_configured',
+            'has_' + mod + '_code'
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            if (settingsMap[candidates[i]] !== undefined && settingsMap[candidates[i]] !== '') {
+              result[mod] = toBool(settingsMap[candidates[i]]);
+            }
+          }
+        });
+
+        return result;
+      }
+
+      function renderCodeBadges() {
+        const modules = ['sekretaris', 'bendahara', 'pustaka', 'presensi'];
+        for (let i = 0; i < modules.length; i++) {
+          const mod = modules[i];
+          const badge = document.getElementById('badge-code-' + mod);
+          if (!badge) continue;
+          const isSet = Boolean(state.codesConfigured[mod]);
+          badge.className = 'badge ' + (isSet ? 'badge-ok' : 'badge-warn');
+          badge.textContent = isSet ? 'Sudah Diatur' : 'Belum Diatur';
+        }
+      }
+
+      function renderGpsSettings() {
+        const s = state.settingsMap;
+        const actName = s.active_activity_name || DEFAULT_SETTINGS.active_activity_name;
+        const placeName = s.active_place_name || DEFAULT_SETTINGS.active_place_name;
+        const radiusM = Number(s.center_radius_m) || 100;
+        const latStr = s.center_lat !== '' && s.center_lat !== undefined ? Number(s.center_lat).toFixed(6) : '';
+        const lngStr = s.center_lng !== '' && s.center_lng !== undefined ? Number(s.center_lng).toFixed(6) : '';
+        const accM = Number(s.center_accuracy_m) || 0;
+        const isLocked = toBool(s.center_locked) && latStr !== '' && lngStr !== '';
+
+        const actInput = document.getElementById('active-activity-name');
+        const placeInput = document.getElementById('active-place-name');
+        const radInput = document.getElementById('center-radius-input');
+        const latInput = document.getElementById('center-lat-input');
+        const lngInput = document.getElementById('center-lng-input');
+
+        if (actInput) actInput.value = actName;
+        if (placeInput) placeInput.value = placeName;
+        if (radInput) radInput.value = String(radiusM);
+        if (latInput && latStr) latInput.value = latStr;
+        if (lngInput && lngStr) lngInput.value = lngStr;
+
+        const badge = document.getElementById('gps-lock-status-badge');
+        const summaryBox = document.getElementById('gps-locked-summary');
+        const headline = document.getElementById('gps-locked-headline');
+        const subline = document.getElementById('gps-locked-subline');
+        const mapsLink = document.getElementById('gps-maps-link');
+        const rLat = document.getElementById('gps-readout-lat');
+        const rLng = document.getElementById('gps-readout-lng');
+        const rRad = document.getElementById('gps-readout-rad');
+        const accInfo = document.getElementById('gps-accuracy-hidden-info');
+
+        if (isLocked) {
+          if (badge) {
+            badge.className = 'badge badge-ok';
+            badge.textContent = 'LOKASI TERKUNCI';
+          }
+          if (summaryBox) {
+            summaryBox.classList.remove('is-unlocked');
+            summaryBox.classList.add('is-locked');
+          }
+          if (headline) headline.textContent = 'LOKASI TERKUNCI — ' + actName;
+          if (subline) {
+            subline.textContent =
+              'Tempat: ' + placeName + ' • Seluruh perangkat guru otomatis menggunakan titik ini.';
+          }
+          if (mapsLink) {
+            mapsLink.href = 'https://www.google.com/maps?q=' + encodeURIComponent(latStr + ',' + lngStr);
+            mapsLink.classList.remove('hidden');
+          }
+        } else {
+          if (badge) {
+            badge.className = 'badge badge-warn';
+            badge.textContent = 'Belum Dikunci';
+          }
+          if (summaryBox) {
+            summaryBox.classList.remove('is-locked');
+            summaryBox.classList.add('is-unlocked');
+          }
+          if (headline) headline.textContent = 'LOKASI BELUM DIKUNCI';
+          if (subline) {
+            subline.textContent =
+              'Ambil koordinat GPS sekarang atau masukkan koordinat manual, lalu tekan Kunci & Simpan Lokasi Pusat.';
+          }
+          if (mapsLink) mapsLink.classList.add('hidden');
+        }
+
+        if (rLat) rLat.textContent = latStr || '-';
+        if (rLng) rLng.textContent = lngStr || '-';
+        if (rRad) rRad.textContent = radiusM + ' m' + (accM > 0 ? ' (±' + Math.round(accM) + 'm)' : '');
+        if (accInfo) {
+          accInfo.textContent =
+            accM > 0 ? 'Akurasi tersimpan: ±' + Math.round(accM) + ' meter' : 'Akurasi terakhir: kalibrasi manual / belum diambil';
+        }
+      }
+
+      function updateKopPreview() {
+        const l1 = (document.getElementById('kop-line1') || {}).value || DEFAULT_SETTINGS.kop_line1;
+        const l2 = (document.getElementById('kop-line2') || {}).value || DEFAULT_SETTINGS.kop_line2;
+        const l3 = (document.getElementById('kop-line3') || {}).value || DEFAULT_SETTINGS.kop_line3;
+        const addr = (document.getElementById('kop-address') || {}).value || DEFAULT_SETTINGS.kop_address;
+
+        const p1 = document.getElementById('preview-kop-line1');
+        const p2 = document.getElementById('preview-kop-line2');
+        const p3 = document.getElementById('preview-kop-line3');
+        const pa = document.getElementById('preview-kop-address');
+
+        if (p1) p1.textContent = l1;
+        if (p2) p2.textContent = l2;
+        if (p3) p3.textContent = l3;
+        if (pa) pa.textContent = addr;
+      }
+
+      function renderKopForm() {
+        const s = state.settingsMap;
+        const fieldMap = {
+          'kop-line1': 'kop_line1',
+          'kop-line2': 'kop_line2',
+          'kop-line3': 'kop_line3',
+          'kop-address': 'kop_address',
+          'letter-prefix-default': 'letter_prefix_default',
+          'ketua-nama': 'ketua_nama',
+          'ketua-nip': 'ketua_nip',
+          'sekretaris-nama': 'sekretaris_nama',
+          'sekretaris-nip': 'sekretaris_nip',
+          'bendahara-nama': 'bendahara_nama',
+          'bendahara-nip': 'bendahara_nip'
+        };
+
+        Object.keys(fieldMap).forEach(function (id) {
+          const el = document.getElementById(id);
+          const key = fieldMap[id];
+          if (el) {
+            el.value = s[key] !== undefined ? s[key] : (DEFAULT_SETTINGS[key] || '');
+          }
+        });
+
+        updateKopPreview();
+      }
+
+      function renderGuruTable() {
+        const tbody = document.getElementById('guru-access-tbody');
+        const countBadge = document.getElementById('guru-count-badge');
+        if (!tbody) return;
+
+        const activeGurus = state.guruList.filter(function (g) {
+          return g && g.is_active !== false && String(g.is_active).toUpperCase() !== 'FALSE';
+        });
+
+        const keyword = state.guruSearch.trim().toLowerCase();
+        const filtered = activeGurus.filter(function (g) {
+          if (!keyword) return true;
+          const haystack = [g.nama, g.asal_sekolah, g.jabatan, g.nip, g.guru_id]
+            .map(function (x) { return String(x || '').toLowerCase(); })
+            .join(' ');
+          return haystack.indexOf(keyword) !== -1;
+        });
+
+        if (countBadge) {
+          countBadge.textContent = activeGurus.length + ' Guru';
+        }
+
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" class="text-center text-muted" style="padding:24px;">' +
+            (activeGurus.length === 0
+              ? 'Belum ada data guru. Klik "+ Tambah Guru" untuk menambahkan.'
+              : 'Tidak ada guru yang cocok dengan pencarian Anda.') +
+            '</td></tr>';
+          return;
+        }
+
+        // Urutkan jabatan pengurus di atas lalu alfabetis nama
+        const roleOrder = { Ketua: 1, 'Wakil Ketua': 2, Sekretaris: 3, Bendahara: 4, Pengurus: 5, Anggota: 6 };
+        filtered.sort(function (a, b) {
+          const ra = roleOrder[a.jabatan] || 9;
+          const rb = roleOrder[b.jabatan] || 9;
+          if (ra !== rb) return ra - rb;
+          return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        });
+
+        let html = '';
+        for (let i = 0; i < filtered.length; i++) {
+          const g = filtered[i];
+          const gid = Core.escapeHtml(g.guru_id || '');
+          const allowSek = toBool(g.allow_sekretaris);
+          const allowBen = toBool(g.allow_bendahara);
+          const allowPus = toBool(g.allow_pustaka);
+          const nipClean = String(g.nip || '').replace(/^'/, '');
+
+          html +=
+            '<tr data-guru-row="' + gid + '">' +
+              '<td>' +
+                '<div class="font-bold">' + Core.escapeHtml(g.nama || '-') + '</div>' +
+                '<div class="text-xs text-muted">' +
+                  Core.escapeHtml(g.asal_sekolah || '-') +
+                  (nipClean ? ' &bull; NIP ' + Core.escapeHtml(nipClean) : '') +
+                '</div>' +
+              '</td>' +
+              '<td><span class="badge ' + (g.jabatan === 'Ketua' ? 'badge-gold' : 'badge-muted') + '">' + Core.escapeHtml(g.jabatan || 'Anggota') + '</span></td>' +
+              '<td class="table-switch-cell">' +
+                '<label class="switch" title="Izin akses Sekretaris untuk ' + Core.escapeHtml(g.nama) + '">' +
+                  '<input type="checkbox" data-perm-toggle="allow_sekretaris" data-guru-id="' + gid + '"' + (allowSek ? ' checked' : '') + ' />' +
+                  '<span class="switch-track"></span>' +
+                '</label>' +
+              '</td>' +
+              '<td class="table-switch-cell">' +
+                '<label class="switch" title="Izin akses Bendahara untuk ' + Core.escapeHtml(g.nama) + '">' +
+                  '<input type="checkbox" data-perm-toggle="allow_bendahara" data-guru-id="' + gid + '"' + (allowBen ? ' checked' : '') + ' />' +
+                  '<span class="switch-track"></span>' +
+                '</label>' +
+              '</td>' +
+              '<td class="table-switch-cell">' +
+                '<label class="switch" title="Izin akses Ruang Pustaka untuk ' + Core.escapeHtml(g.nama) + '">' +
+                  '<input type="checkbox" data-perm-toggle="allow_pustaka" data-guru-id="' + gid + '"' + (allowPus ? ' checked' : '') + ' />' +
+                  '<span class="switch-track"></span>' +
+                '</label>' +
+              '</td>' +
+              '<td class="table-actions-cell text-right">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-guru-edit="' + gid + '" style="margin-right:4px;">Edit</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-guru-delete="' + gid + '">Hapus</button>' +
+              '</td>' +
+            '</tr>';
+        }
+
+        tbody.innerHTML = html;
+      }
+
+      function renderVisitStats() {
+        const wrap = document.getElementById('visit-stats-list');
+        const totalBadge = document.getElementById('visit-total-badge');
+        if (!wrap) return;
+
+        const total = Number(state.visitStats.totalVisits) || 0;
+        const rows = Array.isArray(state.visitStats.leaderboardVisits) ? state.visitStats.leaderboardVisits : [];
+
+        if (totalBadge) {
+          totalBadge.textContent = total + ' Kunjungan';
+        }
+
+        if (rows.length === 0) {
+          wrap.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Belum Ada Kunjungan Portal</div>' +
+              '<p class="text-sm">Statistik akan muncul otomatis ketika guru mulai mengakses Portal Sigma.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < rows.length; i++) {
+          const item = rows[i];
+          const rank = i + 1;
+          const isTop = rank <= 3;
+          const lastVisitText = item.last_visit ? formatTimestampShort(item.last_visit) : '-';
+
+          html +=
+            '<div class="leaderboard-item' + (isTop ? ' is-top' : '') + '">' +
+              '<div class="rank-badge">' + rank + '</div>' +
+              '<div class="list-item-main">' +
+                '<div class="list-item-title">' + Core.escapeHtml(item.nama || item.guru_nama || '-') + '</div>' +
+                '<div class="list-item-meta">' +
+                  '<span>' + Core.escapeHtml(item.asal_sekolah || '-') + '</span>' +
+                  '<span>&bull; Terakhir: ' + Core.escapeHtml(lastVisitText) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<span class="badge ' + (isTop ? 'badge-gold' : 'badge-primary') + '">' +
+                Core.escapeHtml(String(item.count || 0)) + '&times;' +
+              '</span>' +
+            '</div>';
+        }
+
+        wrap.innerHTML = html;
+      }
+
+      async function refreshSystemMetrics() {
+        const outboxEl = document.getElementById('sys-outbox-count');
+        const cacheVerEl = document.getElementById('sys-cache-version');
+        const netEl = document.getElementById('sys-network-status');
+        const syncEl = document.getElementById('sys-last-sync');
+
+        try {
+          const queued = await Core.dbGetAll('sync_queue');
+          if (outboxEl) {
+            outboxEl.textContent = String(queued.length);
+            outboxEl.className = 'stat-value ' + (queued.length > 0 ? 'is-warn' : 'is-ok');
+          }
+        } catch (_err) {
+          if (outboxEl) outboxEl.textContent = '0';
+        }
+
+        if (cacheVerEl) {
+          cacheVerEl.textContent = Core.CONFIG.CACHE_VERSION;
+        }
+
+        if (netEl) {
+          const online = navigator.onLine;
+          netEl.textContent = online ? 'Online' : 'Offline';
+          netEl.className = 'stat-value ' + (online ? 'is-ok' : 'is-err');
+        }
+
+        try {
+          const lastSyncAt = await Core.dbGet('meta', 'lastSyncAt');
+          if (syncEl) {
+            syncEl.textContent = lastSyncAt ? formatTimestampShort(new Date(lastSyncAt).toISOString()) : 'Belum pernah';
+          }
+        } catch (_err) {
+          if (syncEl) syncEl.textContent = '-';
+        }
+      }
+
+      /* ======================================================================
+         PEMUATAN DATA DARI CACHE & SERVER
+         ====================================================================== */
+
+      async function hydrateFromLocalCache() {
+        try {
+          const cachedSettings = await Core.dbGet('cache', 'settings');
+          const cachedGuru = await Core.dbGet('cache', 'guru');
+          const cachedCodes = await Core.dbGet('meta', 'codesConfigured');
+          const cachedVisits = await Core.dbGet('cache', 'visit_stats');
+
+          if (cachedSettings) {
+            state.settingsMap = normalizeSettingsMap(cachedSettings);
+          }
+          state.codesConfigured = extractCodesConfigured(state.settingsMap, cachedCodes);
+
+          if (Array.isArray(cachedGuru)) {
+            state.guruList = cachedGuru;
+          }
+          if (cachedVisits && typeof cachedVisits === 'object') {
+            state.visitStats = cachedVisits;
+          }
+
+          renderCodeBadges();
+          renderGuruTable();
+          renderGpsSettings();
+          renderKopForm();
+          renderVisitStats();
+          refreshSystemMetrics();
+        } catch (_err) {}
+      }
+
+      async function loadVisitStats(showToastOnDone) {
+        if (state.mustChangeKetua) return;
+        try {
+          const res = await Core.request('settings.getVisitStats', {}, { silentBadge: true });
+          const data = (res && res.data) || {};
+          state.visitStats = {
+            totalVisits: Number(data.totalVisits) || 0,
+            leaderboardVisits: Array.isArray(data.leaderboardVisits) ? data.leaderboardVisits : []
+          };
+          await Core.dbPut('cache', 'visit_stats', state.visitStats);
+          renderVisitStats();
+          if (showToastOnDone) {
+            Core.toast('Statistik kunjungan berhasil diperbarui.', 'ok', 2200);
+          }
+        } catch (err) {
+          if (showToastOnDone) {
+            Core.toast((err && err.message) || 'Gagal memuat statistik kunjungan.', 'err');
+          }
+        }
+      }
+
+      async function syncAllSettingsData(force) {
+        try {
+          const syncRes = await Core.smartSync(SYNC_SCOPES, Boolean(force));
+          const changed = (syncRes && syncRes.changed) || {};
+
+          const rawSettings = changed.settings || (await Core.dbGet('cache', 'settings'));
+          const rawGuru = changed.guru || (await Core.dbGet('cache', 'guru'));
+          const cachedCodes = await Core.dbGet('meta', 'codesConfigured');
+
+          if (rawSettings) {
+            state.settingsMap = normalizeSettingsMap(rawSettings);
+            if (state.settingsMap.must_change_ketua !== undefined) {
+              const serverMustChange = toBool(state.settingsMap.must_change_ketua);
+              const sess = Core.getSession({ ignoreIdle: true });
+              if (sess) {
+                sess.mustChangeKetua = serverMustChange;
+                Core.saveSession(sess);
+              }
+              applyForceChangeState(serverMustChange);
+            }
+          }
+
+          state.codesConfigured = extractCodesConfigured(state.settingsMap, cachedCodes);
+
+          if (Array.isArray(rawGuru)) {
+            state.guruList = rawGuru;
+          }
+
+          renderCodeBadges();
+          renderGuruTable();
+          renderGpsSettings();
+          renderKopForm();
+          await refreshSystemMetrics();
+
+          if (!state.mustChangeKetua) {
+            loadVisitStats(false);
+          }
+        } catch (err) {
+          if (err && err.code !== 'E_AUTH_EXPIRED') {
+            Core.toast((err && err.message) || 'Gagal menyinkronkan data pengaturan.', 'warn');
+          }
+        }
+      }
+
+      async function onKetuaUnlocked(session) {
+        setAuthGateVisible(false);
+        applyForceChangeState(Boolean(session && session.mustChangeKetua));
+        Core.startIdleWatcher(Core.CONFIG.IDLE_TIMEOUT_MS, handleLockScreen);
+        await hydrateFromLocalCache();
+        await syncAllSettingsData(true);
+      }
+
+      /* ======================================================================
+         HANDLER FORM: LOGIN KETUA & GANTI KODE KETUA
+         ====================================================================== */
+
+      async function handleKetuaLogin(ev) {
+        ev.preventDefault();
+        const codeInput = document.getElementById('ketua-login-code');
+        const errEl = document.getElementById('ketua-login-error');
+        const submitBtn = document.getElementById('btn-ketua-login');
+
+        const code = String((codeInput && codeInput.value) || '').trim();
+        if (!code) {
+          if (errEl) {
+            errEl.textContent = 'Masukkan Kode Akses Ketua terlebih dahulu.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (errEl) errEl.classList.add('hidden');
+        Core.playSound('click');
+        setButtonBusy(submitBtn, true, 'Memverifikasi...');
+
+        try {
+          const res = await Core.request('auth.loginKetua', { code: code }, { token: '' });
+          const data = (res && res.data) || {};
+          if (!data.token) {
+            throw new Error('Server tidak mengembalikan token sesi Ketua.');
+          }
+
+          const mustChange = Boolean(data.mustChangeKetua);
+          const session = Core.saveSession({
+            token: data.token,
+            role: data.role || 'KETUA',
+            mustChangeKetua: mustChange,
+            guru: data.guru || { nama: 'Ketua MGMP', jabatan: 'Ketua' }
+          });
+
+          Core.playSound('ok');
+          if (mustChange) {
+            Core.toast('Login berhasil. Harap segera ganti kode default Ketua.', 'warn', 4200);
+          } else {
+            Core.toast('Selamat datang di Pusat Pengaturan Ketua.', 'ok', 2600);
+          }
+
+          await onKetuaUnlocked(session);
+        } catch (err) {
+          Core.playSound('err');
+          const msg = (err && err.message) || 'Kode Akses Ketua tidak valid.';
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+          }
+          Core.toast(msg, 'err');
+        } finally {
+          setButtonBusy(submitBtn, false);
+        }
+      }
+
+      async function handleChangeKetuaCode(ev) {
+        ev.preventDefault();
+        const oldInput = document.getElementById('ketua-old-code');
+        const newInput = document.getElementById('ketua-new-code');
+        const confirmInput = document.getElementById('ketua-confirm-code');
+        const btn = document.getElementById('btn-save-ketua-code');
+
+        const oldCode = String(oldInput.value || '').trim();
+        const newCode = String(newInput.value || '').trim();
+        const confirmCode = String(confirmInput.value || '').trim();
+
+        if (!oldCode || !newCode) {
+          Core.toast('Kode saat ini dan kode baru wajib diisi.', 'warn');
+          return;
+        }
+        if (newCode.length < 6) {
+          Core.toast('Kode Ketua baru minimal 6 karakter.', 'warn');
+          return;
+        }
+        if (newCode.toLowerCase() === 'sigmaketua') {
+          Core.toast('Kode baru tidak boleh menggunakan kode bawaan "sigmaketua".', 'err');
+          return;
+        }
+        if (newCode !== confirmCode) {
+          Core.toast('Konfirmasi kode baru tidak cocok.', 'warn');
+          return;
+        }
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Menyimpan Kode...');
+
+        try {
+          const res = await Core.request('auth.changeKetuaCode', {
+            oldCode: oldCode,
+            newCode: newCode
+          });
+          const data = (res && res.data) || {};
+
+          const currentSession = Core.getSession({ ignoreIdle: true }) || { role: 'KETUA' };
+          const updatedSession = Core.saveSession(
+            Object.assign({}, currentSession, {
+              token: data.token || currentSession.token,
+              mustChangeKetua: false
+            })
+          );
+
+          oldInput.value = '';
+          newInput.value = '';
+          confirmInput.value = '';
+
+          applyForceChangeState(false);
+          Core.playSound('ok');
+          Core.toast('Kode Ketua berhasil diperbarui! Seluruh tab pengaturan kini terbuka.', 'ok', 4000);
+
+          if (updatedSession) {
+            await syncAllSettingsData(true);
+          }
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal mengganti kode Ketua.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         HANDLER FORM: KODE 4 SUB-PROGRAM (settings.setCodes)
+         ====================================================================== */
+
+      async function handleSaveModuleCodes(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('btn-save-module-codes');
+        const fields = ['sekretaris', 'bendahara', 'pustaka', 'presensi'];
+        const moduleCodes = {};
+
+        for (let i = 0; i < fields.length; i++) {
+          const key = fields[i];
+          const el = document.getElementById('code-' + key);
+          const val = String((el && el.value) || '').trim();
+          if (val) {
+            if (val.length < 4) {
+              Core.toast('Kode modul ' + key + ' minimal 4 karakter.', 'warn');
+              return;
+            }
+            moduleCodes[key] = val;
+          }
+        }
+
+        if (Object.keys(moduleCodes).length === 0) {
+          Core.toast('Isi minimal satu kolom kode sub-program yang ingin diatur atau diubah.', 'warn');
+          return;
+        }
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Menyimpan...');
+
+        try {
+          const res = await Core.request('settings.setCodes', { moduleCodes: moduleCodes });
+          const data = (res && res.data) || {};
+
+          if (data.configured && typeof data.configured === 'object') {
+            state.codesConfigured = Object.assign({}, state.codesConfigured, {
+              sekretaris: toBool(data.configured.sekretaris),
+              bendahara: toBool(data.configured.bendahara),
+              pustaka: toBool(data.configured.pustaka),
+              presensi: toBool(data.configured.presensi)
+            });
+          } else {
+            Object.keys(moduleCodes).forEach(function (k) {
+              state.codesConfigured[k] = true;
+            });
+          }
+
+          await Core.dbPut('meta', 'codesConfigured', state.codesConfigured);
+          renderCodeBadges();
+
+          for (let i = 0; i < fields.length; i++) {
+            const el = document.getElementById('code-' + fields[i]);
+            if (el) el.value = '';
+          }
+
+          Core.playSound('ok');
+          Core.toast('Kode akses sub-program berhasil disimpan ke server.', 'ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menyimpan kode sub-program.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         HANDLER MANAJEMEN GURU & SAKLAR HAK AKSES (guru.save / guru.delete)
+         ====================================================================== */
+
+      function openGuruSheet(guru) {
+        const backdrop = document.getElementById('guru-sheet-backdrop');
+        const sheet = document.getElementById('guru-sheet');
+        const title = document.getElementById('guru-sheet-title');
+
+        const isEdit = Boolean(guru && guru.guru_id);
+        if (title) title.textContent = isEdit ? 'Edit Data & Izin Guru' : 'Tambah Data Guru';
+
+        document.getElementById('guru-form-id').value = isEdit ? guru.guru_id : '';
+        document.getElementById('guru-form-nama').value = isEdit ? (guru.nama || '') : '';
+        document.getElementById('guru-form-jk').value = isEdit ? (guru.jenis_kelamin || 'L') : 'L';
+        document.getElementById('guru-form-jabatan').value = isEdit ? (guru.jabatan || 'Anggota') : 'Anggota';
+        document.getElementById('guru-form-sekolah').value = isEdit ? (guru.asal_sekolah || '') : '';
+        document.getElementById('guru-form-nip').value = isEdit ? String(guru.nip || '').replace(/^'/, '') : '';
+        document.getElementById('guru-form-allow-sekretaris').checked = isEdit ? toBool(guru.allow_sekretaris) : false;
+        document.getElementById('guru-form-allow-bendahara').checked = isEdit ? toBool(guru.allow_bendahara) : false;
+        document.getElementById('guru-form-allow-pustaka').checked = isEdit ? toBool(guru.allow_pustaka) : false;
+
+        if (backdrop) {
+          backdrop.classList.add('is-open');
+          backdrop.removeAttribute('aria-hidden');
+        }
+        if (sheet) {
+          sheet.classList.add('is-open');
+          sheet.removeAttribute('aria-hidden');
+        }
+        setTimeout(function () {
+          const namaInput = document.getElementById('guru-form-nama');
+          if (namaInput) namaInput.focus();
+        }, 120);
+      }
+
+      function closeGuruSheet() {
+        const backdrop = document.getElementById('guru-sheet-backdrop');
+        const sheet = document.getElementById('guru-sheet');
+        if (backdrop) {
+          backdrop.classList.remove('is-open');
+          backdrop.setAttribute('aria-hidden', 'true');
+        }
+        if (sheet) {
+          sheet.classList.remove('is-open');
+          sheet.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      function applyDefaultPermissionsByJabatan() {
+        const idVal = document.getElementById('guru-form-id').value;
+        if (idVal) return; // Jangan timpa izin saat sedang mode edit guru yang sudah ada
+        const jab = document.getElementById('guru-form-jabatan').value;
+        document.getElementById('guru-form-allow-sekretaris').checked = jab === 'Ketua' || jab === 'Sekretaris';
+        document.getElementById('guru-form-allow-bendahara').checked = jab === 'Ketua' || jab === 'Bendahara';
+        document.getElementById('guru-form-allow-pustaka').checked = jab === 'Ketua' || jab === 'Pengurus' || jab === 'Wakil Ketua';
+      }
+
+      async function handleSaveGuruForm(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('btn-submit-guru');
+
+        const payload = {
+          nama: String(document.getElementById('guru-form-nama').value || '').trim(),
+          jenis_kelamin: document.getElementById('guru-form-jk').value || 'L',
+          nip: String(document.getElementById('guru-form-nip').value || '').trim(),
+          asal_sekolah: String(document.getElementById('guru-form-sekolah').value || '').trim(),
+          jabatan: document.getElementById('guru-form-jabatan').value || 'Anggota',
+          allow_sekretaris: document.getElementById('guru-form-allow-sekretaris').checked,
+          allow_bendahara: document.getElementById('guru-form-allow-bendahara').checked,
+          allow_pustaka: document.getElementById('guru-form-allow-pustaka').checked
+        };
+
+        const existingId = String(document.getElementById('guru-form-id').value || '').trim();
+        if (existingId) {
+          payload.guru_id = existingId;
+        }
+
+        if (!payload.nama || !payload.asal_sekolah) {
+          Core.toast('Nama guru dan asal sekolah wajib diisi.', 'warn');
+          return;
+        }
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Menyimpan...');
+
+        try {
+          const res = await Core.request('guru.save', payload);
+          const saved = (res && res.data && res.data.guru) || null;
+
+          if (saved && saved.guru_id) {
+            const idx = state.guruList.findIndex(function (x) { return x.guru_id === saved.guru_id; });
+            if (idx >= 0) {
+              state.guruList[idx] = saved;
+            } else {
+              state.guruList.push(saved);
+            }
+            await Core.dbPut('cache', 'guru', state.guruList);
+            renderGuruTable();
+          } else {
+            await syncAllSettingsData(true);
+          }
+
+          closeGuruSheet();
+          Core.playSound('ok');
+          Core.toast(existingId ? 'Data guru berhasil diperbarui.' : 'Guru baru berhasil ditambahkan.', 'ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menyimpan data guru.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      async function handlePermissionToggle(inputEl) {
+        const guruId = inputEl.getAttribute('data-guru-id');
+        const permField = inputEl.getAttribute('data-perm-toggle');
+        const newVal = inputEl.checked;
+
+        const guru = state.guruList.find(function (g) { return g.guru_id === guruId; });
+        if (!guru) return;
+
+        inputEl.disabled = true;
+        Core.playSound('click');
+
+        const payload = {
+          guru_id: guru.guru_id,
+          nama: guru.nama,
+          jenis_kelamin: guru.jenis_kelamin || 'L',
+          nip: String(guru.nip || '').replace(/^'/, ''),
+          asal_sekolah: guru.asal_sekolah,
+          jabatan: guru.jabatan || 'Anggota',
+          allow_sekretaris: permField === 'allow_sekretaris' ? newVal : toBool(guru.allow_sekretaris),
+          allow_bendahara: permField === 'allow_bendahara' ? newVal : toBool(guru.allow_bendahara),
+          allow_pustaka: permField === 'allow_pustaka' ? newVal : toBool(guru.allow_pustaka)
+        };
+
+        try {
+          const res = await Core.request('guru.save', payload);
+          const saved = (res && res.data && res.data.guru) || Object.assign({}, guru, payload);
+          const idx = state.guruList.findIndex(function (g) { return g.guru_id === guruId; });
+          if (idx >= 0) {
+            state.guruList[idx] = saved;
+          }
+          await Core.dbPut('cache', 'guru', state.guruList);
+          Core.playSound('ok');
+          Core.toast('Hak akses ' + guru.nama + ' tersimpan ke server.', 'ok', 2200);
+        } catch (err) {
+          // Kembalikan posisi saklar bila gagal
+          inputEl.checked = !newVal;
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal mengubah hak akses guru.', 'err');
+        } finally {
+          inputEl.disabled = false;
+        }
+      }
+
+      async function handleDeleteGuru(guruId) {
+        const guru = state.guruList.find(function (g) { return g.guru_id === guruId; });
+        if (!guru) return;
+
+        const ok = await Core.confirmDialog({
+          title: 'Hapus Data Guru?',
+          message:
+            'Guru "' + guru.nama + '" (' + (guru.asal_sekolah || '-') + ') akan dinonaktifkan dari daftar aktif MasterGuru. Riwayat transaksi & kehadiran lama tetap aman.',
+          confirmText: 'Ya, Hapus Guru',
+          cancelText: 'Batal',
+          danger: true
+        });
+        if (!ok) return;
+
+        try {
+          await Core.request('guru.delete', { guru_id: guruId });
+          state.guruList = state.guruList.filter(function (g) { return g.guru_id !== guruId; });
+          await Core.dbPut('cache', 'guru', state.guruList);
+          renderGuruTable();
+          Core.playSound('ok');
+          Core.toast('Guru "' + guru.nama + '" berhasil dihapus.', 'ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menghapus data guru.', 'err');
+        }
+      }
+
+      /* ======================================================================
+         HANDLER GPS & KUNCI LOKASI PUSAT (settings.lockLocation)
+         ====================================================================== */
+
+      async function handleCaptureCenterGps() {
+        const btn = document.getElementById('btn-capture-center-gps');
+        const warnBanner = document.getElementById('gps-accuracy-warning');
+        const warnVal = document.getElementById('gps-accuracy-warn-val');
+        const liveBanner = document.getElementById('gps-live-result');
+        const liveText = document.getElementById('gps-live-result-text');
+        const accInfo = document.getElementById('gps-accuracy-hidden-info');
+
+        if (warnBanner) warnBanner.classList.add('hidden');
+        if (liveBanner) liveBanner.classList.add('hidden');
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Mengambil Sinyal GPS (maks. 12 dtk)...');
+
+        try {
+          const pos = await Core.getCurrentGps(12000);
+          const lat6 = Number(pos.lat).toFixed(6);
+          const lng6 = Number(pos.lng).toFixed(6);
+          const acc = Math.round(Number(pos.accuracy) || 0);
+
+          state.lastCapturedAccuracy = acc;
+
+          document.getElementById('center-lat-input').value = lat6;
+          document.getElementById('center-lng-input').value = lng6;
+
+          if (accInfo) {
+            accInfo.textContent = 'Akurasi GPS perangkat: ±' + acc + ' meter';
+          }
+
+          if (liveBanner && liveText) {
+            liveText.innerHTML =
+              '<strong>Koordinat GPS Terbaca:</strong> <code>' +
+              Core.escapeHtml(lat6) + ', ' + Core.escapeHtml(lng6) +
+              '</code> (Akurasi: <strong>&plusmn;' + Core.escapeHtml(String(acc)) + ' meter</strong>). Tekan <strong>Kunci &amp; Simpan Lokasi Pusat</strong> untuk mengaktifkan.';
+            liveBanner.classList.remove('hidden');
+          }
+
+          if (acc > 50) {
+            if (warnVal) warnVal.textContent = String(acc);
+            if (warnBanner) warnBanner.classList.remove('hidden');
+            Core.playSound('warn');
+            Core.toast('Koordinat terbaca, namun akurasi GPS > 50m (±' + acc + 'm). Pertimbangkan kalibrasi ulang.', 'warn', 4500);
+          } else {
+            Core.playSound('ok');
+            Core.toast('Koordinat GPS berhasil diambil (akurasi ±' + acc + ' m).', 'ok');
+          }
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal mengambil koordinat GPS.', 'err', 5000);
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      async function handleLockGps(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('btn-lock-gps');
+
+        const namaKegiatan = String(document.getElementById('active-activity-name').value || '').trim();
+        const namaTempat = String(document.getElementById('active-place-name').value || '').trim();
+        const latNum = Number(document.getElementById('center-lat-input').value);
+        const lngNum = Number(document.getElementById('center-lng-input').value);
+        const radiusM = Math.round(Number(document.getElementById('center-radius-input').value));
+
+        if (!namaKegiatan || !namaTempat) {
+          Core.toast('Nama kegiatan dan nama tempat wajib diisi.', 'warn');
+          return;
+        }
+        if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90 || !Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
+          Core.toast('Koordinat Latitude (-90 s.d. 90) dan Longitude (-180 s.d. 180) harus valid.', 'err');
+          return;
+        }
+        if (!Number.isFinite(radiusM) || radiusM < 10 || radiusM > 5000) {
+          Core.toast('Radius presensi harus antara 10 hingga 5000 meter.', 'warn');
+          return;
+        }
+
+        const lat6 = Number(latNum.toFixed(6));
+        const lng6 = Number(lngNum.toFixed(6));
+        const accuracyM = state.lastCapturedAccuracy > 0 ? state.lastCapturedAccuracy : Number(state.settingsMap.center_accuracy_m) || 0;
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Mengunci Lokasi...');
+
+        try {
+          const res = await Core.request('settings.lockLocation', {
+            namaKegiatan: namaKegiatan,
+            namaTempat: namaTempat,
+            lat: lat6,
+            lng: lng6,
+            radiusM: radiusM,
+            accuracyM: accuracyM,
+            locked: true
+          });
+
+          const data = (res && res.data) || {};
+          if (data.settings) {
+            state.settingsMap = Object.assign({}, state.settingsMap, normalizeSettingsMap(data.settings));
+          } else {
+            state.settingsMap.active_activity_name = namaKegiatan;
+            state.settingsMap.active_place_name = namaTempat;
+            state.settingsMap.center_lat = lat6.toFixed(6);
+            state.settingsMap.center_lng = lng6.toFixed(6);
+            state.settingsMap.center_radius_m = String(radiusM);
+            state.settingsMap.center_accuracy_m = String(accuracyM);
+            state.settingsMap.center_locked = 'true';
+          }
+
+          await Core.dbPut('cache', 'settings', state.settingsMap);
+          renderGpsSettings();
+
+          const liveBanner = document.getElementById('gps-live-result');
+          if (liveBanner) liveBanner.classList.add('hidden');
+
+          Core.playSound('ok');
+          Core.toast('Lokasi pusat berhasil DIKUNCI & disinkronkan ke seluruh perangkat guru.', 'ok', 4000);
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal mengunci titik GPS pusat.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         HANDLER KOP & PEJABAT (settings.update)
+         ====================================================================== */
+
+      async function handleSaveKop(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById('btn-save-kop');
+
+        const entries = {
+          kop_line1: String(document.getElementById('kop-line1').value || '').trim(),
+          kop_line2: String(document.getElementById('kop-line2').value || '').trim(),
+          kop_line3: String(document.getElementById('kop-line3').value || '').trim(),
+          kop_address: String(document.getElementById('kop-address').value || '').trim(),
+          letter_prefix_default: String(document.getElementById('letter-prefix-default').value || '').trim() || 'MGMP-MAT.R2',
+          ketua_nama: String(document.getElementById('ketua-nama').value || '').trim(),
+          ketua_nip: String(document.getElementById('ketua-nip').value || '').trim(),
+          sekretaris_nama: String(document.getElementById('sekretaris-nama').value || '').trim(),
+          sekretaris_nip: String(document.getElementById('sekretaris-nip').value || '').trim(),
+          bendahara_nama: String(document.getElementById('bendahara-nama').value || '').trim(),
+          bendahara_nip: String(document.getElementById('bendahara-nip').value || '').trim()
+        };
+
+        if (!entries.kop_line1 || !entries.kop_line2 || !entries.kop_line3 || !entries.ketua_nama) {
+          Core.toast('Baris Kop MGMP dan nama pejabat utama wajib diisi.', 'warn');
+          return;
+        }
+
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Menyimpan Kop...');
+
+        try {
+          const res = await Core.request('settings.update', { entries: entries });
+          const data = (res && res.data) || {};
+          if (data.settings) {
+            state.settingsMap = Object.assign({}, state.settingsMap, normalizeSettingsMap(data.settings));
+          } else {
+            state.settingsMap = Object.assign({}, state.settingsMap, entries);
+          }
+
+          await Core.dbPut('cache', 'settings', state.settingsMap);
+          renderKopForm();
+          Core.playSound('ok');
+          Core.toast('Pengaturan Kop MGMP & Pejabat berhasil disimpan.', 'ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal menyimpan pengaturan Kop.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+        }
+      }
+
+      /* ======================================================================
+         HANDLER SISTEM, FORCE SYNC & RESET DATA SERVER (settings.reset)
+         ====================================================================== */
+
+      async function handleForceSync() {
+        const btn = document.getElementById('btn-force-sync');
+        Core.playSound('click');
+        setButtonBusy(btn, true, 'Menyinkronkan...');
+
+        try {
+          await Core.flushOutbox();
+          await syncAllSettingsData(true);
+          Core.playSound('ok');
+          Core.toast('Sinkronisasi paksa berhasil diselesaikan.', 'ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Sinkronisasi paksa belum berhasil.', 'err');
+        } finally {
+          setButtonBusy(btn, false);
+          refreshSystemMetrics();
+        }
+      }
+
+      async function handleClearLocalCache() {
+        const ok = await Core.confirmDialog({
+          title: 'Bersihkan Cache Lokal Perangkat?',
+          message: 'Hanya data cache sementara di browser perangkat ini yang akan dibersihkan lalu ditarik ulang dari server. Data di Google Sheets tidak berubah.',
+          confirmText: 'Ya, Bersihkan Cache',
+          cancelText: 'Batal',
+          danger: false
+        });
+        if (!ok) return;
+
+        try {
+          await Core.dbClear('cache');
+          await Core.dbDelete('meta', 'versions');
+          Core.toast('Cache lokal dibersihkan. Menarik ulang data terbaru...', 'ok');
+          await syncAllSettingsData(true);
+        } catch (err) {
+          Core.toast((err && err.message) || 'Gagal membersihkan cache lokal.', 'err');
+        }
+      }
+
+      function openResetModal(scope, label) {
+        state.pendingResetScope = scope;
+        state.pendingResetLabel = label || scope;
+
+        const targetLabel = document.getElementById('reset-target-label');
+        const input = document.getElementById('reset-confirm-input');
+        const execBtn = document.getElementById('btn-execute-reset');
+        const backdrop = document.getElementById('reset-modal-backdrop');
+        const modal = document.getElementById('reset-modal');
+
+        if (targetLabel) targetLabel.textContent = state.pendingResetLabel;
+        if (input) input.value = '';
+        if (execBtn) execBtn.disabled = true;
+
+        if (backdrop) {
+          backdrop.classList.add('is-open');
+          backdrop.removeAttribute('aria-hidden');
+        }
+        if (modal) {
+          modal.classList.add('is-open');
+          modal.removeAttribute('aria-hidden');
+        }
+
+        setTimeout(function () {
+          if (input) input.focus();
+        }, 100);
+      }
+
+      function closeResetModal() {
+        state.pendingResetScope = null;
+        state.pendingResetLabel = '';
+        const backdrop = document.getElementById('reset-modal-backdrop');
+        const modal = document.getElementById('reset-modal');
+        if (backdrop) {
+          backdrop.classList.remove('is-open');
+          backdrop.setAttribute('aria-hidden', 'true');
+        }
+        if (modal) {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      }
+
+      async function handleExecuteReset(ev) {
+        ev.preventDefault();
+        const input = document.getElementById('reset-confirm-input');
+        const execBtn = document.getElementById('btn-execute-reset');
+        const typed = String((input && input.value) || '').trim();
+
+        if (!state.pendingResetScope) return;
+        if (typed !== 'RESET SIGMA') {
+          Core.playSound('warn');
+          Core.toast('Ketik persis "RESET SIGMA" untuk mengonfirmasi reset.', 'warn');
+          return;
+        }
+
+        Core.playSound('click');
+        setButtonBusy(execBtn, true, 'Mereset Data...');
+
+        try {
+          await Core.request('settings.reset', {
+            scope: state.pendingResetScope,
+            confirmText: 'RESET SIGMA'
+          });
+
+          const resetLabel = state.pendingResetLabel;
+          closeResetModal();
+
+          await Core.dbClear('cache');
+          await Core.dbDelete('meta', 'versions');
+          await syncAllSettingsData(true);
+
+          Core.playSound('ok');
+          Core.toast('Reset berhasil: ' + resetLabel + '.', 'ok', 4200);
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Reset data gagal diproses.', 'err');
+        } finally {
+          setButtonBusy(execBtn, false);
+        }
+      }
+
+      /* ======================================================================
+         PENGIKATAN EVENT & INISIALISASI HALAMAN
+         ====================================================================== */
+
+      function bindEvents() {
+        // Toggle tampil/sembunyi sandi
+        document.addEventListener('click', function (ev) {
+          const toggleBtn = ev.target.closest('[data-toggle-pw]');
+          if (!toggleBtn) return;
+          const targetId = toggleBtn.getAttribute('data-toggle-pw');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          input.type = input.type === 'password' ? 'text' : 'password';
+        });
+
+        // Tombol Kembali ke Beranda di dalam Auth Gate
+        const backHomeBtn = document.getElementById('btn-auth-back-home');
+        if (backHomeBtn) {
+          backHomeBtn.addEventListener('click', function () {
+            Core.playSound('click');
+            Core.clearSession();
+            Core.stopIdleWatcher();
+            window.location.href = './index.html';
+          });
+        }
+
+        // Form Login Ketua
+        const loginForm = document.getElementById('ketua-login-form');
+        if (loginForm) loginForm.addEventListener('submit', handleKetuaLogin);
+
+        // Form Ganti Kode Ketua
+        const changeKetuaForm = document.getElementById('ketua-change-code-form');
+        if (changeKetuaForm) changeKetuaForm.addEventListener('submit', handleChangeKetuaCode);
+
+        // Form Kode 4 Sub-Program
+        const codesForm = document.getElementById('codes-form');
+        if (codesForm) codesForm.addEventListener('submit', handleSaveModuleCodes);
+
+        // Pencarian & Tambah Guru
+        const guruSearch = document.getElementById('guru-search-input');
+        if (guruSearch) {
+          guruSearch.addEventListener('input', function () {
+            state.guruSearch = guruSearch.value || '';
+            renderGuruTable();
+          });
+        }
+
+        const addGuruBtn = document.getElementById('btn-add-guru');
+        if (addGuruBtn) {
+          addGuruBtn.addEventListener('click', function () {
+            Core.playSound('click');
+            openGuruSheet(null);
+          });
+        }
+
+        // Delegasi event tabel guru (toggle saklar, edit, hapus)
+        const guruTable = document.getElementById('guru-access-table');
+        if (guruTable) {
+          guruTable.addEventListener('change', function (ev) {
+            const toggle = ev.target.closest('[data-perm-toggle]');
+            if (toggle) {
+              handlePermissionToggle(toggle);
+            }
+          });
+
+          guruTable.addEventListener('click', function (ev) {
+            const editBtn = ev.target.closest('[data-guru-edit]');
+            if (editBtn) {
+              Core.playSound('click');
+              const gid = editBtn.getAttribute('data-guru-edit');
+              const guru = state.guruList.find(function (g) { return g.guru_id === gid; });
+              if (guru) openGuruSheet(guru);
+              return;
+            }
+
+            const delBtn = ev.target.closest('[data-guru-delete]');
+            if (delBtn) {
+              Core.playSound('click');
+              handleDeleteGuru(delBtn.getAttribute('data-guru-delete'));
+            }
+          });
+        }
+
+        // Bottom sheet guru
+        const guruForm = document.getElementById('guru-form');
+        if (guruForm) guruForm.addEventListener('submit', handleSaveGuruForm);
+
+        const jabSelect = document.getElementById('guru-form-jabatan');
+        if (jabSelect) jabSelect.addEventListener('change', applyDefaultPermissionsByJabatan);
+
+        ['btn-close-guru-sheet', 'btn-cancel-guru-sheet', 'guru-sheet-backdrop'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', closeGuruSheet);
+        });
+
+        // GPS & Kunci Lokasi
+        const captureGpsBtn = document.getElementById('btn-capture-center-gps');
+        if (captureGpsBtn) captureGpsBtn.addEventListener('click', handleCaptureCenterGps);
+
+        const gpsForm = document.getElementById('gps-settings-form');
+        if (gpsForm) gpsForm.addEventListener('submit', handleLockGps);
+
+        // Statistik & Kop
+        const refreshVisitsBtn = document.getElementById('btn-refresh-visits');
+        if (refreshVisitsBtn) {
+          refreshVisitsBtn.addEventListener('click', function () {
+            Core.playSound('click');
+            loadVisitStats(true);
+          });
+        }
+
+        const kopForm = document.getElementById('kop-settings-form');
+        if (kopForm) kopForm.addEventListener('submit', handleSaveKop);
+
+        ['kop-line1', 'kop-line2', 'kop-line3', 'kop-address'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateKopPreview);
+        });
+
+        // Sistem & Reset
+        const forceSyncBtn = document.getElementById('btn-force-sync');
+        if (forceSyncBtn) forceSyncBtn.addEventListener('click', handleForceSync);
+
+        const clearCacheBtn = document.getElementById('btn-clear-local-cache');
+        if (clearCacheBtn) clearCacheBtn.addEventListener('click', handleClearLocalCache);
+
+        const resetControls = document.getElementById('reset-controls');
+        if (resetControls) {
+          resetControls.addEventListener('click', function (ev) {
+            const btn = ev.target.closest('[data-reset-scope]');
+            if (!btn) return;
+            Core.playSound('warn');
+            openResetModal(btn.getAttribute('data-reset-scope'), btn.getAttribute('data-reset-label'));
+          });
+        }
+
+        const resetConfirmInput = document.getElementById('reset-confirm-input');
+        const execResetBtn = document.getElementById('btn-execute-reset');
+        if (resetConfirmInput && execResetBtn) {
+          resetConfirmInput.addEventListener('input', function () {
+            execResetBtn.disabled = resetConfirmInput.value.trim() !== 'RESET SIGMA';
+          });
+        }
+
+        const resetForm = document.getElementById('reset-confirm-form');
+        if (resetForm) resetForm.addEventListener('submit', handleExecuteReset);
+
+        ['btn-close-reset-modal', 'btn-cancel-reset-modal', 'reset-modal-backdrop'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', closeResetModal);
+        });
+
+        // Navigasi 4 Tab Bawah
+        const navItems = document.querySelectorAll('#bottom-nav .bottom-nav-item');
+        for (let i = 0; i < navItems.length; i++) {
+          navItems[i].addEventListener('click', function () {
+            Core.playSound('click');
+            switchTab(this.getAttribute('data-tab'), false);
+          });
+        }
+
+        // Escape key menutup modal / bottom sheet
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            closeGuruSheet();
+            closeResetModal();
+          }
+        });
+
+        // Event global dari AppCore
+        window.addEventListener('sigma:idle-lock', handleLockScreen);
+        window.addEventListener('online', refreshSystemMetrics);
+        window.addEventListener('offline', refreshSystemMetrics);
+        window.addEventListener('sigma:data-updated', function () {
+          refreshSystemMetrics();
+        });
+      }
+
+      async function checkBootstrapSetupHint() {
+        try {
+          const res = await Core.request('bootstrap.public', {}, { token: '', silentBadge: true });
+          const data = (res && res.data) || {};
+          const notice = document.getElementById('auth-gate-notice');
+          if (notice && (data.mustChangeKetua === true || data.systemReady === false)) {
+            notice.classList.remove('hidden');
+          }
+        } catch (_err) {
+          // Non-fatal bila offline
+        }
+      }
+
+      async function boot() {
+        // Render Header Resmi dengan lockOnBack (clearSession saat kembali ke index.html) & Kunci Manual
+        Core.renderHeader({
+          target: '#header-mount',
+          moduleTitle: 'Pengaturan Ketua',
+          subtitle: Core.CONFIG.APP_SUBTITLE,
+          showBack: true,
+          backHref: './index.html',
+          lockOnBack: true,
+          showSettings: false,
+          showLogout: true,
+          showSync: true,
+          onLogout: function () {
+            handleLockScreen();
+            Core.toast('Sesi Ketua berhasil dikunci.', 'ok');
+          },
+          onSyncClick: function () {
+            if (!Core.getSession()) {
+              Core.toast('Masuk sebagai Ketua terlebih dahulu untuk menyinkronkan.', 'warn');
+              return;
+            }
+            handleForceSync();
+          }
+        });
+
+        // Inisialisasi AppCore + Idle Lock 5 menit otomatis
+        await Core.init({
+          page: 'pengaturan',
+          requireIdleLock: true,
+          syncScopes: SYNC_SCOPES,
+          onLock: handleLockScreen
+        });
+
+        bindEvents();
+
+        // Pull-to-refresh ringan pada kontainer utama
+        Core.setupPullToRefresh('#pengaturan-main', function () {
+          if (Core.getSession()) {
+            return syncAllSettingsData(true);
+          }
+          return null;
+        });
+
+        // Cek apakah sudah ada sesi Ketua aktif yang valid
+        const existingSession = Core.requireAuth(['KETUA']);
+        if (existingSession) {
+          try {
+            await Core.request('auth.verifySession', {}, { silentBadge: true });
+            await onKetuaUnlocked(existingSession);
+          } catch (_err) {
+            Core.clearSession();
+            handleLockScreen();
+            checkBootstrapSetupHint();
+          }
+        } else {
+          setAuthGateVisible(true);
+          checkBootstrapSetupHint();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04393E" />
+  <meta name="description" content="Administrasi Sekretaris SIGMA R-2 — Arsip Surat, Notulensi, Papan Informasi, Kotak Saran, Data Guru & Dokumen Organisasi MGMP Matematika SMP Rayon 2 Kabupaten Pandeglang." />
+  <title>Administrasi Sekretaris — SIGMA R-2</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    /* Pelengkap tipis khusus sekretaris.html berbasis Design Tokens app.css */
+    .draft-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--brand-gold-soft);
+      border: 1px solid rgba(201, 157, 74, 0.35);
+      font-size: 0.78rem;
+      color: #6B4D14;
+    }
+    .draft-bar-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .draft-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .draft-mini-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(4, 57, 62, 0.2);
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .draft-mini-btn:hover {
+      background: var(--brand-primary-soft);
+    }
+    .attachment-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-soft);
+      margin-top: 8px;
+    }
+    .attachment-preview-img {
+      width: 52px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .attachment-info {
+      min-width: 0;
+      flex: 1 1 160px;
+    }
+    .attachment-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .attachment-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .preview-thumb-lg {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      margin-top: 8px;
+      background: var(--bg-muted);
+    }
+    .doc-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--border-soft);
+    }
+    .snippet-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-soft);
+      font-size: 0.84rem;
+      color: var(--text-main);
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .reply-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--status-ok-soft);
+      border: 1px solid rgba(30, 126, 90, 0.25);
+      font-size: 0.82rem;
+      color: #14593F;
+      margin-top: 6px;
+    }
+    .chip-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .chip-scroll .chip {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .scanner-backdrop {
+      z-index: calc(var(--z-modal) + 10);
+    }
+    .scanner-modal {
+      z-index: calc(var(--z-modal) + 20);
+      max-width: 520px;
+    }
+    .rich-preview-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border-soft);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+    .rich-preview-box p { margin-bottom: 8px; }
+    .rich-preview-box ul, .rich-preview-box ol { margin: 6px 0 10px; padding-left: 22px; }
+  </style>
+</head>
+<body class="auth-locked">
+
+  <!-- ======================================================================
+       HEADER RESMI (Dirender dinamis oleh AppCore.renderHeader)
+       ====================================================================== -->
+  <div id="header-mount"></div>
+
+  <!-- ======================================================================
+       AUTH GATE & IDLE LOCK OVERLAY (#auth-gate)
+       ====================================================================== -->
+  <section id="auth-gate" class="auth-overlay is-open" aria-modal="true" role="dialog" aria-label="Masuk Administrasi Sekretaris">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./assets/logo-sigma.png" data-fallback="LOGO_SIGMA" alt="Logo SIGMA R-2" />
+        <div class="auth-title">Administrasi Sekretaris</div>
+        <div class="auth-subtitle">MGMP Matematika SMP Rayon 2 Kab. Pandeglang</div>
+      </div>
+
+      <div id="auth-system-notice" class="alert-banner alert-warn hidden" role="alert"></div>
+
+      <form id="auth-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="auth-guru-select">Nama Pengurus Berhak <span class="req">*</span></label>
+          <select id="auth-guru-select" class="form-select" required>
+            <option value="">Memuat daftar guru...</option>
+          </select>
+          <div class="form-hint">Hanya Ketua, Sekretaris, atau guru dengan izin Sekretaris.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="auth-code-input">Kode Akses Sekretaris <span class="req">*</span></label>
+          <input
+            type="password"
+            id="auth-code-input"
+            class="form-input auth-pin-input"
+            placeholder="••••••"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div id="auth-error-msg" class="form-error mb-sm hidden" role="alert"></div>
+
+        <button type="submit" id="btn-auth-submit" class="btn btn-primary btn-block">
+          <span>Masuk Ruang Sekretaris</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="./index.html" class="btn btn-ghost btn-sm">← Kembali ke Beranda Launcher</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       KONTEN UTAMA (5 TAB SUB-PROGRAM SEKRETARIS)
+       ====================================================================== -->
+  <main class="app-main" id="main-content">
+
+    <!-- Banner Sesi Aktif Ringkas -->
+    <div id="active-operator-bar" class="flex-between mb-md hidden" style="padding:10px 14px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-soft);">
+      <div style="min-width:0;">
+        <div class="text-xs text-muted">Masuk sebagai</div>
+        <div id="operator-name-label" class="font-bold" style="color:var(--brand-primary);font-size:0.9rem;">-</div>
+      </div>
+      <span id="operator-role-badge" class="badge badge-gold">SEKRETARIS</span>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: ARSIP SURAT (#tab-surat)
+         ==================================================================== -->
+    <section id="tab-surat" class="tab-panel is-active" aria-label="Arsip Surat">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Arsip Surat</h1>
+          <p class="section-subtitle">Kelola surat keluar (nomor otomatis) &amp; surat masuk lengkap cetak A4 dan Word.</p>
+        </div>
+        <button type="button" id="btn-resume-draft-top" class="btn btn-outline btn-sm hidden">
+          Pulihkan Draf
+        </button>
+      </div>
+
+      <div class="segmented mb-sm" role="tablist" aria-label="Filter jenis surat">
+        <button type="button" class="segmented-btn is-active" data-letter-filter="ALL">Semua</button>
+        <button type="button" class="segmented-btn" data-letter-filter="KELUAR">Surat Keluar</button>
+        <button type="button" class="segmented-btn" data-letter-filter="MASUK">Surat Masuk</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="search" id="letter-search" class="form-input" placeholder="Cari nomor surat, perihal, atau tujuan/asal..." aria-label="Cari surat" />
+      </div>
+
+      <div id="letter-list" class="list-stack"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: NOTULENSI (#tab-notulensi)
+         ==================================================================== -->
+    <section id="tab-notulensi" class="tab-panel" aria-label="Notulensi Rapat">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Notulensi Kegiatan</h1>
+          <p class="section-subtitle">Resume rapat &amp; pertemuan MGMP siap cetak A4 dan ekspor Word.</p>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="search" id="minute-search" class="form-input" placeholder="Cari judul rapat, lokasi, atau isi catatan..." aria-label="Cari notulensi" />
+      </div>
+
+      <div id="minute-list" class="list-stack"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: PESAN — PAPAN INFORMASI & KOTAK SARAN (#tab-pesan)
+         ==================================================================== -->
+    <section id="tab-pesan" class="tab-panel" aria-label="Pesan dan Informasi Portal">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Pesan &amp; Informasi Portal</h1>
+          <p class="section-subtitle">Kelola Papan Informasi Portal Sigma dan tanggapi Kotak Saran guru.</p>
+        </div>
+      </div>
+
+      <div class="segmented mb-md" role="tablist" aria-label="Sub-tab Pesan">
+        <button type="button" class="segmented-btn is-active" data-pesan-subtab="announcements" id="btn-subtab-announcements">
+          Papan Informasi
+        </button>
+        <button type="button" class="segmented-btn" data-pesan-subtab="suggestions" id="btn-subtab-suggestions">
+          Kotak Saran <span id="subtab-saran-count" class="badge badge-err hidden" style="margin-left:4px;padding:1px 6px;">0</span>
+        </button>
+      </div>
+
+      <!-- Sub-tab 1: Papan Informasi -->
+      <div id="pesan-pane-announcements">
+        <div class="search-bar">
+          <input type="search" id="announcement-search" class="form-input" placeholder="Cari judul atau ringkasan informasi..." aria-label="Cari papan informasi" />
+        </div>
+        <div id="announcement-admin-list" class="list-stack"></div>
+      </div>
+
+      <!-- Sub-tab 2: Kotak Saran Masuk -->
+      <div id="pesan-pane-suggestions" class="hidden">
+        <div class="chip-group" aria-label="Filter status saran">
+          <button type="button" class="chip is-active" data-saran-filter="ALL">Semua</button>
+          <button type="button" class="chip" data-saran-filter="BARU">Baru</button>
+          <button type="button" class="chip" data-saran-filter="PUBLISHED">Dipublikasi</button>
+          <button type="button" class="chip" data-saran-filter="ARCHIVED">Diarsipkan</button>
+        </div>
+        <div id="suggestion-inbox-list" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: DATA GURU (#tab-guru)
+         ==================================================================== -->
+    <section id="tab-guru" class="tab-panel" aria-label="Data Master Guru">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Data Guru Rayon 2</h1>
+          <p class="section-subtitle">Basis data MasterGuru anggota &amp; pengurus MGMP Matematika.</p>
+        </div>
+      </div>
+
+      <div id="guru-summary-stats" class="stat-grid"></div>
+
+      <div class="search-bar">
+        <input type="search" id="guru-search" class="form-input" placeholder="Cari nama guru, sekolah, NIP, atau jabatan..." aria-label="Cari guru" />
+      </div>
+
+      <div id="guru-list" class="list-stack"></div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 5: DOKUMEN ORGANISASI MENYELURUH (#tab-dokumen)
+         ==================================================================== -->
+    <section id="tab-dokumen" class="tab-panel" aria-label="Arsip Dokumen Organisasi">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Arsip Dokumen Organisasi</h1>
+          <p class="section-subtitle">Pusat arsip menyeluruh + saklar tampil di Portal Sigma &amp; pintasan cetak rekap.</p>
+        </div>
+      </div>
+
+      <div class="chip-scroll" id="doc-category-chips" aria-label="Filter kategori dokumen">
+        <button type="button" class="chip is-active" data-doc-cat="ALL">Semua</button>
+        <button type="button" class="chip" data-doc-cat="PERANGKAT_AJAR">Perangkat Ajar</button>
+        <button type="button" class="chip" data-doc-cat="BANK_SOAL">Bank Soal</button>
+        <button type="button" class="chip" data-doc-cat="KEUANGAN">Keuangan</button>
+        <button type="button" class="chip" data-doc-cat="KESEKRETARIATAN">Kesekretariatan</button>
+        <button type="button" class="chip" data-doc-cat="KEHADIRAN">Kehadiran</button>
+        <button type="button" class="chip" data-doc-cat="PROGRAM_KERJA">Program Kerja</button>
+        <button type="button" class="chip" data-doc-cat="LPJ">LPJ</button>
+        <button type="button" class="chip" data-doc-cat="LAINNYA">Lainnya</button>
+      </div>
+
+      <div class="search-bar">
+        <input type="search" id="doc-search" class="form-input" placeholder="Cari judul dokumen, surat, notulensi, atau kategori..." aria-label="Cari dokumen" />
+      </div>
+
+      <div id="admin-doc-list" class="list-stack"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       TOMBOL FAB KONTEKSTUAL (+ TAMBAH) (#btn-fab-add)
+       ====================================================================== -->
+  <button type="button" id="btn-fab-add" class="fab-add no-print" aria-label="Tambah data baru">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+    <span id="fab-label">Buat Surat</span>
+  </button>
+
+  <!-- ======================================================================
+       5 TAB BOTTOM NAVIGATION
+       ====================================================================== -->
+  <nav class="bottom-nav no-print" aria-label="Navigasi Administrasi Sekretaris">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item is-active" data-tab="surat" aria-controls="tab-surat">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Arsip Surat</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab="notulensi" aria-controls="tab-notulensi">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Notulensi</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab="pesan" aria-controls="tab-pesan">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Pesan</span>
+        <span id="nav-saran-badge" class="bottom-nav-badge hidden">0</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab="guru" aria-controls="tab-guru">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Data Guru</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item" data-tab="dokumen" aria-controls="tab-dokumen">
+        <span class="bottom-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </span>
+        <span class="bottom-nav-label">Dokumen</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       BACKDROP SHEET UTAMA
+       ====================================================================== -->
+  <div id="sheet-backdrop" class="sheet-backdrop no-print"></div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 1: BUAT & EDIT SURAT (#letter-sheet-modal)
+       ====================================================================== -->
+  <div id="letter-sheet-modal" class="bottom-sheet no-print" role="dialog" aria-modal="true" aria-label="Formulir Surat">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div id="letter-sheet-title" class="sheet-title">Buat Surat Baru</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <!-- Bar Auto-Save Draf Lokal -->
+      <div id="letter-draft-bar" class="draft-bar">
+        <span id="letter-draft-status" class="draft-bar-status">Auto-save draf aktif</span>
+        <div class="draft-bar-actions">
+          <button type="button" id="btn-restore-draft" class="draft-mini-btn hidden">Pulihkan Draf</button>
+          <button type="button" id="btn-clear-draft" class="draft-mini-btn hidden">Bersihkan Draf</button>
+        </div>
+      </div>
+
+      <form id="letter-form">
+        <input type="hidden" id="letter-id-input" />
+
+        <div class="form-group">
+          <label class="form-label">Jenis Surat <span class="req">*</span></label>
+          <div class="segmented" role="radiogroup" aria-label="Jenis surat">
+            <button type="button" class="segmented-btn is-active" data-letter-type="KELUAR" id="btn-ltype-keluar">Surat Keluar</button>
+            <button type="button" class="segmented-btn" data-letter-type="MASUK" id="btn-ltype-masuk">Surat Masuk</button>
+          </div>
+          <input type="hidden" id="letter-jenis-input" value="KELUAR" />
+        </div>
+
+        <div id="letter-auto-wrap" class="form-group">
+          <label class="switch">
+            <input type="checkbox" id="letter-autonum-check" checked />
+            <span class="switch-track"></span>
+            <span class="switch-label">Auto-Generate Nomor Surat Keluar</span>
+          </label>
+          <div class="form-hint" id="letter-autonum-hint">Nomor akan dibuat otomatis oleh server (mis. 001/MGMP-MAT.R2/XII/2026).</div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="letter-nomor-input">Nomor Surat</label>
+            <input type="text" id="letter-nomor-input" class="form-input" placeholder="Otomatis saat terbit" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="letter-tanggal-input">Tanggal Surat <span class="req">*</span></label>
+            <input type="date" id="letter-tanggal-input" class="form-input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="letter-perihal-input">Perihal <span class="req">*</span></label>
+          <input type="text" id="letter-perihal-input" class="form-input" placeholder="Contoh: Undangan Rapat Koordinasi MGMP" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="letter-party-label" for="letter-party-input">Kepada / Tujuan Surat <span class="req">*</span></label>
+          <input type="text" id="letter-party-input" class="form-input" placeholder="Contoh: Seluruh Guru Matematika SMP Rayon 2" required />
+        </div>
+
+        <!-- Editor Isi Surat (#letter-editor) -->
+        <div class="form-group">
+          <label class="form-label" for="letter-editor">Isi Surat</label>
+          <div class="editor-wrap">
+            <div class="editor-toolbar" id="letter-editor-toolbar" role="toolbar" aria-label="Format teks isi surat">
+              <button type="button" class="editor-btn" data-cmd="bold" title="Tebal" aria-label="Tebal"><strong>B</strong></button>
+              <button type="button" class="editor-btn" data-cmd="italic" title="Miring" aria-label="Miring"><em>I</em></button>
+              <button type="button" class="editor-btn" data-cmd="underline" title="Garis Bawah" aria-label="Garis Bawah"><u>U</u></button>
+              <button type="button" class="editor-btn" data-cmd="insertOrderedList" title="Daftar Bernomor" aria-label="Daftar Bernomor">1.</button>
+              <button type="button" class="editor-btn" data-cmd="insertUnorderedList" title="Daftar Poin" aria-label="Daftar Poin">&bull;</button>
+              <button type="button" class="editor-btn" data-cmd="justifyLeft" title="Rata Kiri" aria-label="Rata Kiri">Kiri</button>
+              <button type="button" class="editor-btn" data-cmd="justifyCenter" title="Rata Tengah" aria-label="Rata Tengah">Tengah</button>
+              <button type="button" class="editor-btn" data-cmd="justifyRight" title="Rata Kanan" aria-label="Rata Kanan">Kanan</button>
+              <button type="button" class="editor-btn" data-cmd="justifyFull" title="Rata Kiri-Kanan" aria-label="Rata Kiri-Kanan">Rata</button>
+            </div>
+            <div
+              id="letter-editor"
+              class="editor-area"
+              contenteditable="true"
+              data-placeholder="Ketik isi surat resmi di sini..."
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Editor isi surat"
+            ></div>
+          </div>
+          <div class="form-hint">Saat dicetak A4 / diunduh Word, Kop MGMP dan tanda tangan Ketua &amp; Sekretaris ditambahkan otomatis.</div>
+        </div>
+
+        <!-- Lampiran & Scanner Kamera (#letter-scan-btn) -->
+        <div class="form-group">
+          <label class="form-label">Lampiran / Scan Surat (Maks 4 MB)</label>
+          <div class="btn-group">
+            <label class="btn btn-outline btn-sm" for="letter-file-input" style="cursor:pointer;">
+              Pilih Berkas
+            </label>
+            <input type="file" id="letter-file-input" class="sr-only" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf" />
+            <button type="button" id="letter-scan-btn" class="btn btn-gold btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Scanner Kamera</span>
+            </button>
+          </div>
+          <div id="letter-attachment-preview" class="hidden"></div>
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" class="optional-toggle" data-toggle-optional="letter-optional-fields" aria-expanded="false">
+          <span>+ Opsi Tambahan (Status &amp; Tampil di Portal)</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="letter-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="letter-status-input">Status Surat</label>
+            <select id="letter-status-input" class="form-select">
+              <option value="TERBIT">TERBIT</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="DIARSIPKAN">DIARSIPKAN</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="switch">
+              <input type="checkbox" id="letter-portal-check" />
+              <span class="switch-track"></span>
+              <span class="switch-label">Tampilkan arsip surat ini di Portal Sigma</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="letter-form" id="btn-save-letter" class="btn btn-primary">Simpan Surat</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 2: FORM NOTULENSI (#minute-sheet-modal)
+       ====================================================================== -->
+  <div id="minute-sheet-modal" class="bottom-sheet no-print" role="dialog" aria-modal="true" aria-label="Formulir Notulensi">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div id="minute-sheet-title" class="sheet-title">Tambah Notulensi Rapat</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <form id="minute-form">
+        <input type="hidden" id="minute-id-input" />
+
+        <div class="form-group">
+          <label class="form-label" for="minute-tanggal-input">Tanggal Rapat <span class="req">*</span></label>
+          <input type="date" id="minute-tanggal-input" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="minute-judul-input">Judul Rapat / Kegiatan <span class="req">*</span></label>
+          <input type="text" id="minute-judul-input" class="form-input" placeholder="Contoh: Rapat Penyusunan Kisi-Kisi SAS Ganjil" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="minute-isi-input">Isi Catatan / Keputusan Rapat <span class="req">*</span></label>
+          <textarea id="minute-isi-input" class="form-textarea" rows="6" placeholder="Tuliskan poin-poin pembahasan dan hasil keputusan rapat..." required></textarea>
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" class="optional-toggle" data-toggle-optional="minute-optional-fields" aria-expanded="false">
+          <span>+ Opsi Tambahan (Lokasi, Peserta, Lampiran &amp; Portal)</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="minute-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="minute-activity-select">Tautkan Kegiatan (Opsional)</label>
+            <select id="minute-activity-select" class="form-select">
+              <option value="">— Tanpa tautan kegiatan —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="minute-lokasi-input">Lokasi Rapat</label>
+            <input type="text" id="minute-lokasi-input" class="form-input" placeholder="Contoh: SMPN 1 Mekarjaya" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="minute-peserta-input">Peserta Ringkas</label>
+            <input type="text" id="minute-peserta-input" class="form-input" placeholder="Contoh: 24 Guru Matematika Rayon 2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="minute-file-input">Lampiran Berkas (Maks 4 MB)</label>
+            <input type="file" id="minute-file-input" class="form-input" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,image/*,application/pdf" />
+            <div id="minute-attachment-preview" class="hidden"></div>
+          </div>
+          <div class="form-group">
+            <label class="switch">
+              <input type="checkbox" id="minute-portal-check" checked />
+              <span class="switch-track"></span>
+              <span class="switch-label">Tampilkan di Portal Sigma</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="minute-form" id="btn-save-minute" class="btn btn-primary">Simpan Notulensi</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 3: PAPAN INFORMASI PORTAL (#announcement-sheet-modal)
+       ====================================================================== -->
+  <div id="announcement-sheet-modal" class="bottom-sheet no-print" role="dialog" aria-modal="true" aria-label="Formulir Papan Informasi">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div id="ann-sheet-title" class="sheet-title">Tambah Informasi Portal</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <form id="announcement-form">
+        <input type="hidden" id="ann-id-input" />
+
+        <div class="form-group">
+          <label class="form-label" for="ann-judul-input">Judul Informasi <span class="req">*</span></label>
+          <input type="text" id="ann-judul-input" class="form-input" placeholder="Contoh: Jadwal Pertemuan MGMP Bulan Ini" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ann-tanggal-input">Tanggal Informasi <span class="req">*</span></label>
+          <input type="date" id="ann-tanggal-input" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ann-ringkasan-input">Ringkasan Singkat <span class="req">*</span></label>
+          <textarea id="ann-ringkasan-input" class="form-textarea" rows="2" placeholder="Ringkasan yang tampil pada kartu beranda Portal Sigma..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ann-isi-input">Isi Lengkap <span class="req">*</span></label>
+          <textarea id="ann-isi-input" class="form-textarea" rows="5" placeholder="Tulis penjelasan lengkap informasi untuk seluruh guru..." required></textarea>
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" class="optional-toggle" data-toggle-optional="ann-optional-fields" aria-expanded="false">
+          <span>+ Opsi Tambahan (Gambar &amp; Status Tayang)</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="ann-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="ann-image-input">Gambar Ilustrasi / Poster (Opsional, otomatis dikompresi)</label>
+            <input type="file" id="ann-image-input" class="form-input" accept="image/*" />
+            <div id="ann-image-preview-wrap" class="hidden"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ann-status-input">Status Tayang Portal</label>
+            <select id="ann-status-input" class="form-select">
+              <option value="PUBLISHED">PUBLISHED (Tampil di Portal)</option>
+              <option value="ARCHIVED">ARCHIVED (Arsipkan / Sembunyikan)</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="announcement-form" id="btn-save-ann" class="btn btn-primary">Simpan Informasi</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 4: DATA GURU (#guru-sheet-modal)
+       ====================================================================== -->
+  <div id="guru-sheet-modal" class="bottom-sheet no-print" role="dialog" aria-modal="true" aria-label="Formulir Data Guru">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div id="guru-sheet-title" class="sheet-title">Tambah Data Guru</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <form id="guru-form">
+        <input type="hidden" id="guru-id-input" />
+
+        <div class="form-group">
+          <label class="form-label" for="guru-nama-input">Nama Lengkap &amp; Gelar <span class="req">*</span></label>
+          <input type="text" id="guru-nama-input" class="form-input" placeholder="Contoh: Budi Santoso, S.Pd" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="guru-jk-input">Jenis Kelamin <span class="req">*</span></label>
+            <select id="guru-jk-input" class="form-select" required>
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="guru-jabatan-input">Jabatan <span class="req">*</span></label>
+            <select id="guru-jabatan-input" class="form-select" required>
+              <option value="Anggota">Anggota</option>
+              <option value="Pengurus">Pengurus</option>
+              <option value="Sekretaris">Sekretaris</option>
+              <option value="Bendahara">Bendahara</option>
+              <option value="Wakil Ketua">Wakil Ketua</option>
+              <option value="Ketua">Ketua</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="guru-sekolah-input">Asal Sekolah <span class="req">*</span></label>
+          <input type="text" id="guru-sekolah-input" class="form-input" placeholder="Contoh: SMPN 1 Mekarjaya" required />
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" class="optional-toggle" data-toggle-optional="guru-optional-fields" aria-expanded="false">
+          <span>+ Opsi Tambahan (NIP / Nomor Induk)</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="guru-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="guru-nip-input">NIP / NI PPPK (Opsional)</label>
+            <input type="text" id="guru-nip-input" class="form-input" placeholder="Contoh: 19881210 202221 2 006" />
+            <div class="form-hint">Disimpan sebagai teks agar spasi &amp; angka nol di depan tetap aman.</div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="guru-form" id="btn-save-guru" class="btn btn-primary">Simpan Data Guru</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BOTTOM SHEET 5: UPLOAD DOKUMEN ORGANISASI (#doc-sheet-modal)
+       ====================================================================== -->
+  <div id="doc-sheet-modal" class="bottom-sheet no-print" role="dialog" aria-modal="true" aria-label="Unggah Dokumen Organisasi">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div id="doc-sheet-title" class="sheet-title">Tambah Dokumen Organisasi</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <form id="doc-form">
+        <input type="hidden" id="doc-id-input" />
+
+        <div class="form-group">
+          <label class="form-label" for="doc-kategori-input">Kategori Dokumen <span class="req">*</span></label>
+          <select id="doc-kategori-input" class="form-select" required>
+            <option value="PROGRAM_KERJA">Program Kerja</option>
+            <option value="LPJ">LPJ (Laporan Pertanggungjawaban)</option>
+            <option value="LAINNYA">Lainnya</option>
+            <option value="PERANGKAT_AJAR">Perangkat Ajar</option>
+            <option value="BANK_SOAL">Bank Soal</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="doc-judul-input">Judul Dokumen <span class="req">*</span></label>
+          <input type="text" id="doc-judul-input" class="form-input" placeholder="Contoh: Program Kerja MGMP Tahun Pelajaran 2026/2027" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Sumber Berkas <span class="req">*</span></label>
+          <div class="segmented" role="radiogroup" aria-label="Mode sumber berkas">
+            <button type="button" class="segmented-btn is-active" data-doc-mode="UPLOAD_DRIVE" id="btn-doc-mode-file">Upload File (&le; 4 MB)</button>
+            <button type="button" class="segmented-btn" data-doc-mode="EXTERNAL_LINK" id="btn-doc-mode-link">Tautan Google Drive</button>
+          </div>
+          <input type="hidden" id="doc-source-type-input" value="UPLOAD_DRIVE" />
+        </div>
+
+        <div id="doc-upload-file-wrap" class="form-group">
+          <label class="form-label" for="doc-file-input">Pilih File (PDF, Word, Excel, Gambar &le; 4 MB)</label>
+          <input type="file" id="doc-file-input" class="form-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,application/pdf,image/*" />
+          <div id="doc-file-preview" class="hidden"></div>
+        </div>
+
+        <div id="doc-external-link-wrap" class="form-group hidden">
+          <label class="form-label" for="doc-url-input">Tautan Google Drive / URL Berkas <span class="req">*</span></label>
+          <input type="url" id="doc-url-input" class="form-input" placeholder="https://drive.google.com/file/d/..." />
+          <div class="form-hint">Gunakan opsi ini untuk berkas berukuran di atas 4 MB. Pastikan akses tautan publik (Siapa saja yang memiliki link dapat melihat).</div>
+        </div>
+
+        <!-- Progressive Disclosure: + Opsi Tambahan -->
+        <button type="button" class="optional-toggle" data-toggle-optional="doc-optional-fields" aria-expanded="false">
+          <span>+ Opsi Tambahan (Sub-Kategori, Deskripsi &amp; Tampil Portal)</span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div id="doc-optional-fields" class="optional-fields">
+          <div class="form-group">
+            <label class="form-label" for="doc-subcat-input">Sub-Kategori (Opsional)</label>
+            <input type="text" id="doc-subcat-input" class="form-input" placeholder="Contoh: Semester Ganjil / Tahun 2026" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="doc-desc-input">Deskripsi Singkat (Opsional)</label>
+            <textarea id="doc-desc-input" class="form-textarea" rows="3" placeholder="Penjelasan singkat isi dokumen..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="switch">
+              <input type="checkbox" id="doc-portal-check" checked />
+              <span class="switch-track"></span>
+              <span class="switch-label">Tampilkan di Portal Sigma (Saklar Portal)</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="doc-form" id="btn-save-doc" class="btn btn-primary">Simpan Dokumen</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL PUBLIKASI KOTAK SARAN KE PORTAL (#suggestion-publish-modal)
+       ====================================================================== -->
+  <div id="suggestion-publish-modal" class="modal-dialog no-print" role="dialog" aria-modal="true" aria-label="Publikasi Saran ke Portal">
+    <div class="sheet-header">
+      <div class="sheet-title">Publikasi Saran ke Portal</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <form id="suggestion-publish-form">
+        <input type="hidden" id="pub-saran-id" />
+        <div class="alert-banner alert-gold">
+          <div>
+            <strong>Mention Otomatis:</strong> Nama guru pengirim (<span id="pub-saran-guru">-</span>) akan di-<em>mention</em> secara resmi pada Papan Informasi Portal Sigma.
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Isi Saran Masuk</label>
+          <div id="pub-saran-preview" class="snippet-box"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-saran-judul">Judul Informasi (Opsional)</label>
+          <input type="text" id="pub-saran-judul" class="form-input" placeholder="Contoh: Tanggapan Aspirasi Anggota MGMP" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-saran-reply">Balasan Resmi Sekretaris / Pengurus <span class="req">*</span></label>
+          <textarea id="pub-saran-reply" class="form-textarea" rows="4" placeholder="Ketik balasan resmi yang akan ditayangkan bersama saran ini..." required></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-secondary" data-close-sheet>Batal</button>
+      <button type="submit" form="suggestion-publish-form" id="btn-confirm-pub-saran" class="btn btn-primary">Publikasi ke Portal</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL DETAIL NOTULENSI / PRATINJAU SURAT (#detail-preview-modal)
+       ====================================================================== -->
+  <div id="detail-preview-modal" class="modal-dialog no-print" style="max-width:560px;" role="dialog" aria-modal="true" aria-label="Pratinjau Dokumen">
+    <div class="sheet-header">
+      <div id="detail-modal-title" class="sheet-title">Detail Dokumen</div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close-sheet aria-label="Tutup">&times;</button>
+    </div>
+    <div id="detail-modal-body" class="sheet-body"></div>
+    <div id="detail-modal-footer" class="sheet-footer"></div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL SCANNER KAMERA DOKUMEN (#scanner-modal, layer di atas sheet surat)
+       ====================================================================== -->
+  <div id="scanner-backdrop" class="sheet-backdrop scanner-backdrop no-print"></div>
+  <div id="scanner-modal" class="modal-dialog scanner-modal no-print" role="dialog" aria-modal="true" aria-label="Scanner Kamera Surat">
+    <div class="sheet-header">
+      <div class="sheet-title">Scanner Kamera Dokumen</div>
+      <button type="button" class="btn btn-ghost btn-icon" id="btn-scanner-close" aria-label="Tutup Scanner">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="camera-frame">
+        <video id="scanner-video" class="camera-video" autoplay playsinline muted></video>
+        <img id="scanner-snapshot" class="camera-snapshot hidden" alt="Hasil scan dokumen" />
+        <div id="scanner-placeholder" class="camera-placeholder">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="scanner-status-text">Menyiapkan kamera belakang...</span>
+        </div>
+        <div class="camera-overlay-guide" aria-hidden="true"></div>
+        <div class="camera-badge" id="scanner-mode-badge">Filter Scan Kontras</div>
+      </div>
+
+      <div id="scanner-info-text" class="text-xs text-muted text-center mb-sm">
+        Posisikan dokumen surat di dalam bingkai putus-putus dengan pencahayaan cukup.
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" id="btn-scanner-capture" class="btn btn-primary" disabled>
+          Potret &amp; Terapkan Filter Scan
+        </button>
+        <button type="button" id="btn-scanner-retake" class="btn btn-secondary hidden">
+          Foto Ulang
+        </button>
+        <button type="button" id="btn-scanner-use" class="btn btn-gold hidden">
+          Lampirkan Hasil Scan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       AREA CETAK A4 RESMI (#print-area — hanya tampil saat @media print)
+       ====================================================================== -->
+  <div id="print-area" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       SKRIP INTI & LOGIKA HALAMAN SEKRETARIS
+       ====================================================================== -->
+  <script src="./js/core.js"></script>
+  <script src="./js/export.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Core = window.AppCore;
+      const Export = window.AppExport;
+
+      const SEKRETARIS_SCOPES = [
+        'settings',
+        'guru',
+        'announcements',
+        'suggestions',
+        'letters',
+        'minutes',
+        'documents',
+        'finance',
+        'activities',
+        'attendance'
+      ];
+
+      const DRAFT_KEY = 'letter_draft';
+
+      const DEFAULT_SETTINGS = {
+        kop_line1: 'MUSYAWARAH GURU MATA PELAJARAN (MGMP)',
+        kop_line2: 'MATEMATIKA SEKOLAH MENENGAH PERTAMA',
+        kop_line3: 'RAYON 2 KABUPATEN PANDEGLANG',
+        kop_address: 'Jln.Cibiuk KM.01 Desa Medong, Kec.Mekarjaya – Kab. Pandeglang ( 42252 )',
+        ketua_nama: 'ADE HIDAYATULLAH, M.Pd',
+        ketua_nip: '19920620 201902 1 003',
+        sekretaris_nama: 'Elies Rosiana, S.Pd',
+        sekretaris_nip: '19881210 202221 2 006',
+        bendahara_nama: 'Wiriyanti, S.Pd',
+        bendahara_nip: '19910602 202221 2 014',
+        letter_prefix_default: 'MGMP-MAT.R2'
+      };
+
+      const state = {
+        session: null,
+        activeTab: 'surat',
+        pesanSubTab: 'announcements',
+        letterFilter: 'ALL',
+        saranFilter: 'ALL',
+        docCategory: 'ALL',
+        selectedAttActivityId: '',
+        bootstrapGurus: [],
+        settingsMap: Object.assign({}, DEFAULT_SETTINGS),
+        guru: [],
+        announcements: [],
+        suggestions: [],
+        letters: [],
+        minutes: [],
+        documents: [],
+        finance: [],
+        activities: [],
+        attendance: [],
+        computed: null,
+
+        // Pending binary attachments in forms
+        letterAttachment: null, // { base64, dataUrl, name, mime, sizeKb, existingUrl? }
+        minuteAttachment: null,
+        annImage: null,
+        docAttachment: null,
+
+        // Local draft & scanner state
+        draftSaveTimer: null,
+        hasSavedDraft: false,
+        scannerStream: null,
+        scannerCapture: null
+      };
+
+      /* ====================================================================
+         HELPER UTILITAS & KEAMANAN
+         ==================================================================== */
+
+      function toBool(v) {
+        if (v === true || v === 1) return true;
+        if (typeof v === 'string') {
+          const s = v.trim().toUpperCase();
+          return s === 'TRUE' || s === '1' || s === 'YES';
+        }
+        return false;
+      }
+
+      function safeUrl(url) {
+        if (!url) return '';
+        const str = String(url).trim();
+        if (/^(https?:\/\/|data:image\/)/i.test(str)) {
+          return str;
+        }
+        return '';
+      }
+
+      function getDriveImageUrl(fileId, fallbackUrl) {
+        if (fileId) {
+          return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(String(fileId).trim()) + '&sz=w1000';
+        }
+        return safeUrl(fallbackUrl);
+      }
+
+      function parseSettingsRows(rows) {
+        const map = Object.assign({}, DEFAULT_SETTINGS);
+        if (Array.isArray(rows)) {
+          for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            if (r && r.key) {
+              map[String(r.key)] = r.value !== undefined && r.value !== null ? String(r.value) : '';
+            }
+          }
+        } else if (rows && typeof rows === 'object') {
+          Object.keys(rows).forEach(function (k) {
+            if (rows[k] !== undefined && rows[k] !== null) {
+              map[k] = String(rows[k]);
+            }
+          });
+        }
+        return map;
+      }
+
+      function getKopObject() {
+        const s = state.settingsMap;
+        return {
+          kop_line1: s.kop_line1 || DEFAULT_SETTINGS.kop_line1,
+          kop_line2: s.kop_line2 || DEFAULT_SETTINGS.kop_line2,
+          kop_line3: s.kop_line3 || DEFAULT_SETTINGS.kop_line3,
+          kop_address: s.kop_address || DEFAULT_SETTINGS.kop_address
+        };
+      }
+
+      function getKetuaSigner() {
+        const s = state.settingsMap;
+        return {
+          prefix: 'Mengetahui,',
+          role: 'Ketua MGMP Matematika Rayon 2',
+          name: s.ketua_nama || DEFAULT_SETTINGS.ketua_nama,
+          nip: s.ketua_nip || DEFAULT_SETTINGS.ketua_nip
+        };
+      }
+
+      function getSekretarisSigner() {
+        const s = state.settingsMap;
+        return {
+          role: 'Sekretaris',
+          name: s.sekretaris_nama || DEFAULT_SETTINGS.sekretaris_nama,
+          nip: s.sekretaris_nip || DEFAULT_SETTINGS.sekretaris_nip
+        };
+      }
+
+      function getBendaharaSigner() {
+        const s = state.settingsMap;
+        return {
+          role: 'Bendahara',
+          name: s.bendahara_nama || DEFAULT_SETTINGS.bendahara_nama,
+          nip: s.bendahara_nip || DEFAULT_SETTINGS.bendahara_nip
+        };
+      }
+
+      function setButtonLoading(btn, loading, loadingLabel) {
+        if (!btn) return;
+        if (loading) {
+          if (!btn.dataset.origHtml) {
+            btn.dataset.origHtml = btn.innerHTML;
+          }
+          btn.disabled = true;
+          btn.innerHTML =
+            '<span class="spinner" aria-hidden="true"></span>' +
+            '<span>' + Core.escapeHtml(loadingLabel || 'Memproses...') + '</span>';
+        } else {
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+            delete btn.dataset.origHtml;
+          }
+        }
+      }
+
+      function formatCatLabel(cat) {
+        const map = {
+          PERANGKAT_AJAR: 'Perangkat Ajar',
+          BANK_SOAL: 'Bank Soal',
+          KEUANGAN: 'Keuangan',
+          KESEKRETARIATAN: 'Kesekretariatan',
+          KEHADIRAN: 'Kehadiran',
+          PROGRAM_KERJA: 'Program Kerja',
+          LPJ: 'LPJ',
+          LAINNYA: 'Lainnya'
+        };
+        return map[String(cat || '').toUpperCase()] || String(cat || 'Lainnya');
+      }
+
+      function sortNewest(list, fieldA, fieldB) {
+        return list.slice().sort(function (a, b) {
+          const va = String((a && (a[fieldA] || a[fieldB])) || '');
+          const vb = String((b && (b[fieldA] || b[fieldB])) || '');
+          return vb.localeCompare(va);
+        });
+      }
+
+      /* ====================================================================
+         MANAJEMEN BOTTOM SHEET & MODAL
+         ==================================================================== */
+
+      let _activeSheetEl = null;
+
+      function openSheet(el) {
+        if (!el) return;
+        closeAllSheets();
+        const backdrop = document.getElementById('sheet-backdrop');
+        _activeSheetEl = el;
+        backdrop.classList.add('is-open');
+        el.classList.add('is-open');
+      }
+
+      function closeAllSheets() {
+        const backdrop = document.getElementById('sheet-backdrop');
+        backdrop.classList.remove('is-open');
+        const panels = document.querySelectorAll('.bottom-sheet.is-open, .modal-dialog.is-open:not(#scanner-modal)');
+        for (let i = 0; i < panels.length; i++) {
+          panels[i].classList.remove('is-open');
+        }
+        _activeSheetEl = null;
+      }
+
+      function resetOptionalPanel(panelId, openState) {
+        const panel = document.getElementById(panelId);
+        const toggle = document.querySelector('[data-toggle-optional="' + panelId + '"]');
+        if (!panel || !toggle) return;
+        const isOpen = Boolean(openState);
+        panel.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+
+      /* ====================================================================
+         AUTH GATE & BOOTSTRAP PUBLIK
+         ==================================================================== */
+
+      function populateAuthGuruDropdown(gurus) {
+        const select = document.getElementById('auth-guru-select');
+        const list = Array.isArray(gurus) ? gurus : [];
+
+        const eligible = list.filter(function (g) {
+          if (!g) return false;
+          if (g.is_active !== undefined && !toBool(g.is_active)) return false;
+          const jab = String(g.jabatan || '').trim();
+          return jab === 'Ketua' || jab === 'Sekretaris' || toBool(g.allow_sekretaris);
+        });
+
+        eligible.sort(function (a, b) {
+          return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+        });
+
+        if (eligible.length === 0) {
+          select.innerHTML = '<option value="">Belum ada guru berhak (Hubungi Ketua)</option>';
+          return;
+        }
+
+        let html = '<option value="">— Pilih Nama Anda —</option>';
+        for (let i = 0; i < eligible.length; i++) {
+          const g = eligible[i];
+          html +=
+            '<option value="' + Core.escapeHtml(g.guru_id) + '">' +
+              Core.escapeHtml(g.nama) + ' (' + Core.escapeHtml(g.jabatan || 'Pengurus') + ')' +
+            '</option>';
+        }
+        select.innerHTML = html;
+      }
+
+      async function loadBootstrapPublic() {
+        const noticeEl = document.getElementById('auth-system-notice');
+        // Tampilkan dulu dari cache lokal jika ada agar instan
+        const cachedGuru = await Core.dbGet('cache', 'guru');
+        if (Array.isArray(cachedGuru) && cachedGuru.length > 0) {
+          state.bootstrapGurus = cachedGuru;
+          populateAuthGuruDropdown(cachedGuru);
+        }
+
+        if (!navigator.onLine) return;
+
+        try {
+          const res = await Core.request('bootstrap.public', {}, { silentBadge: true });
+          const data = (res && res.data) || {};
+          if (Array.isArray(data.guruOptions)) {
+            state.bootstrapGurus = data.guruOptions;
+            populateAuthGuruDropdown(data.guruOptions);
+          }
+          if (data.settingsPublic) {
+            state.settingsMap = parseSettingsRows(data.settingsPublic);
+          }
+          if (data.systemReady === false) {
+            noticeEl.innerHTML =
+              '<div><strong>Sistem belum siap digunakan.</strong> Ketua perlu menyelesaikan pengaturan awal &amp; kode akses pada halaman <a href="./pengaturan.html">Pengaturan Ketua</a>.</div>';
+            noticeEl.classList.remove('hidden');
+          } else {
+            noticeEl.classList.add('hidden');
+          }
+        } catch (err) {
+          if (!state.bootstrapGurus.length) {
+            const select = document.getElementById('auth-guru-select');
+            select.innerHTML = '<option value="">Gagal memuat daftar guru (Periksa koneksi)</option>';
+          }
+        }
+      }
+
+      async function handleAuthSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const guruId = document.getElementById('auth-guru-select').value.trim();
+        const code = document.getElementById('auth-code-input').value.trim();
+        const errEl = document.getElementById('auth-error-msg');
+        const submitBtn = document.getElementById('btn-auth-submit');
+
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        if (!guruId) {
+          errEl.textContent = 'Silakan pilih nama guru terlebih dahulu.';
+          errEl.classList.remove('hidden');
+          Core.playSound('warn');
+          return;
+        }
+        if (!code) {
+          errEl.textContent = 'Silakan masukkan kode akses Sekretaris.';
+          errEl.classList.remove('hidden');
+          Core.playSound('warn');
+          return;
+        }
+
+        setButtonLoading(submitBtn, true, 'Memverifikasi...');
+        try {
+          const res = await Core.request('auth.loginRole', {
+            module: 'SEKRETARIS',
+            guruId: guruId,
+            code: code
+          });
+
+          const data = (res && res.data) || {};
+          const saved = Core.saveSession({
+            token: data.token,
+            role: data.role || 'SEKRETARIS',
+            guru: data.guru || null
+          });
+
+          document.getElementById('auth-code-input').value = '';
+          Core.playSound('ok');
+          Core.toast('Selamat datang di Administrasi Sekretaris.', 'ok');
+          onSessionUnlocked(saved);
+        } catch (err) {
+          errEl.textContent = (err && err.message) || 'Kode akses atau izin guru tidak valid.';
+          errEl.classList.remove('hidden');
+          Core.playSound('err');
+        } finally {
+          setButtonLoading(submitBtn, false);
+        }
+      }
+
+      async function onSessionUnlocked(session) {
+        state.session = session;
+        document.body.classList.remove('auth-locked');
+        const gate = document.getElementById('auth-gate');
+        if (gate) {
+          gate.classList.remove('is-open');
+          gate.setAttribute('aria-hidden', 'true');
+        }
+
+        // Tampilkan identitas operator aktif
+        const opBar = document.getElementById('active-operator-bar');
+        const opName = document.getElementById('operator-name-label');
+        const opBadge = document.getElementById('operator-role-badge');
+        if (opBar && session) {
+          const nama = (session.guru && session.guru.nama) || (session.role === 'KETUA' ? state.settingsMap.ketua_nama : 'Sekretaris');
+          opName.textContent = nama;
+          opBadge.textContent = session.role || 'SEKRETARIS';
+          opBar.classList.remove('hidden');
+        }
+
+        Core.startIdleWatcher(Core.CONFIG.IDLE_TIMEOUT_MS, handleIdleLocked);
+        await checkLocalDraftIndicator();
+        await hydrateFromCache();
+        renderAllTabs();
+
+        // Tarik pembaruan server di latar belakang (SmartSync)
+        refreshFromServer(false);
+      }
+
+      function handleIdleLocked() {
+        state.session = null;
+        closeAllSheets();
+        closeScannerModal();
+        loadBootstrapPublic();
+      }
+
+      /* ====================================================================
+         MUAT CACHE LOKAL & SMART SYNC SERVER
+         ==================================================================== */
+
+      async function hydrateFromCache() {
+        const results = await Promise.all([
+          Core.dbGet('cache', 'settings'),
+          Core.dbGet('cache', 'guru'),
+          Core.dbGet('cache', 'announcements'),
+          Core.dbGet('cache', 'suggestions'),
+          Core.dbGet('cache', 'letters'),
+          Core.dbGet('cache', 'minutes'),
+          Core.dbGet('cache', 'documents'),
+          Core.dbGet('cache', 'finance'),
+          Core.dbGet('cache', 'activities'),
+          Core.dbGet('cache', 'attendance'),
+          Core.dbGet('meta', 'computed')
+        ]);
+
+        state.settingsMap = parseSettingsRows(results[0]);
+        state.guru = Array.isArray(results[1]) ? results[1] : [];
+        state.announcements = Array.isArray(results[2]) ? results[2] : [];
+        state.suggestions = Array.isArray(results[3]) ? results[3] : [];
+        state.letters = Array.isArray(results[4]) ? results[4] : [];
+        state.minutes = Array.isArray(results[5]) ? results[5] : [];
+        state.documents = Array.isArray(results[6]) ? results[6] : [];
+        state.finance = Array.isArray(results[7]) ? results[7] : [];
+        state.activities = Array.isArray(results[8]) ? results[8] : [];
+        state.attendance = Array.isArray(results[9]) ? results[9] : [];
+        state.computed = results[10] || null;
+
+        if (!state.selectedAttActivityId && state.activities.length > 0) {
+          const activeAct = state.activities.find(function (a) { return toBool(a.is_active); }) || state.activities[0];
+          state.selectedAttActivityId = activeAct ? activeAct.activity_id : '';
+        }
+      }
+
+      async function refreshFromServer(force) {
+        if (!navigator.onLine || !Core.getSession()) return;
+        try {
+          await Core.flushOutbox();
+          await Core.smartSync(SEKRETARIS_SCOPES, Boolean(force));
+          await hydrateFromCache();
+          renderAllTabs();
+        } catch (_err) {
+          // Cache lokal tetap tampil normal
+        }
+      }
+
+      function renderAllTabs() {
+        updateSuggestionBadges();
+        renderLettersList();
+        renderMinutesList();
+        renderAnnouncementsList();
+        renderSuggestionsList();
+        renderGuruList();
+        renderAdminDocsList();
+      }
+
+      /* ====================================================================
+         NAVIGASI 5 TAB & FAB KONTEKSTUAL
+         ==================================================================== */
+
+      const FAB_LABELS = {
+        surat: 'Buat Surat',
+        notulensi: 'Catat Rapat',
+        pesan: 'Tambah Info',
+        guru: 'Tambah Guru',
+        dokumen: 'Upload Dokumen'
+      };
+
+      function switchTab(tabKey) {
+        state.activeTab = tabKey;
+
+        const navBtns = document.querySelectorAll('.bottom-nav-item');
+        for (let i = 0; i < navBtns.length; i++) {
+          const isMatch = navBtns[i].getAttribute('data-tab') === tabKey;
+          navBtns[i].classList.toggle('is-active', isMatch);
+          navBtns[i].setAttribute('aria-current', isMatch ? 'page' : 'false');
+        }
+
+        const panels = document.querySelectorAll('.tab-panel');
+        for (let i = 0; i < panels.length; i++) {
+          panels[i].classList.toggle('is-active', panels[i].id === 'tab-' + tabKey);
+        }
+
+        const fabLabel = document.getElementById('fab-label');
+        if (fabLabel) {
+          fabLabel.textContent = FAB_LABELS[tabKey] || 'Tambah';
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function handleFabClick() {
+        Core.playSound('click');
+        if (state.activeTab === 'surat') {
+          openLetterSheet(null);
+        } else if (state.activeTab === 'notulensi') {
+          openMinuteSheet(null);
+        } else if (state.activeTab === 'pesan') {
+          switchPesanSubTab('announcements');
+          openAnnouncementSheet(null);
+        } else if (state.activeTab === 'guru') {
+          openGuruSheet(null);
+        } else if (state.activeTab === 'dokumen') {
+          openDocSheet(null);
+        }
+      }
+
+      /* ====================================================================
+         TAB 1: ARSIP SURAT + AUTO-SAVE DRAF + SCANNER KAMERA
+         ==================================================================== */
+
+      function getActiveLetters() {
+        return sortNewest(
+          state.letters.filter(function (l) { return l && !toBool(l.is_deleted); }),
+          'tanggal_surat',
+          'created_at'
+        );
+      }
+
+      function renderLettersList() {
+        const container = document.getElementById('letter-list');
+        const q = (document.getElementById('letter-search').value || '').trim().toLowerCase();
+
+        const filtered = getActiveLetters().filter(function (l) {
+          if (state.letterFilter !== 'ALL' && String(l.jenis_surat || '').toUpperCase() !== state.letterFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [l.nomor_surat, l.perihal, l.pengirim_penerima, l.status, l.tanggal_surat]
+            .join(' ')
+            .toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Belum ada arsip surat</div>' +
+              '<p class="text-sm">Ketuk tombol <strong>+ Buat Surat</strong> di kanan bawah untuk mencatat surat keluar atau surat masuk.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < filtered.length; i++) {
+          const l = filtered[i];
+          const isKeluar = String(l.jenis_surat || '').toUpperCase() === 'KELUAR';
+          const status = String(l.status || 'TERBIT').toUpperCase();
+          const statusCls = status === 'TERBIT' ? 'badge-ok' : status === 'DRAFT' ? 'badge-warn' : 'badge-muted';
+          const lampUrl = safeUrl(l.lampiran_url);
+          const idAttr = Core.escapeHtml(l.letter_id);
+
+          html +=
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm mb-sm" style="margin-bottom:4px;">' +
+                    '<span class="badge ' + (isKeluar ? 'badge-primary' : 'badge-gold') + '">' +
+                      (isKeluar ? 'SURAT KELUAR' : 'SURAT MASUK') +
+                    '</span>' +
+                    '<span class="badge ' + statusCls + '">' + Core.escapeHtml(status) + '</span>' +
+                    (toBool(l.tampil_portal) ? '<span class="badge badge-ok">Portal ON</span>' : '') +
+                    (l._pendingSync ? '<span class="badge badge-warn">Menyinkronkan</span>' : '') +
+                  '</div>' +
+                  '<div class="list-item-title">' + Core.escapeHtml(l.perihal || '(Tanpa Perihal)') + '</div>' +
+                  '<div class="list-item-meta">' +
+                    '<span><strong>No:</strong> ' + Core.escapeHtml(l.nomor_surat || '(Menunggu nomor otomatis)') + '</span>' +
+                    '<span>&bull;</span>' +
+                    '<span>' + Core.escapeHtml(Core.formatDateWib(l.tanggal_surat)) + '</span>' +
+                  '</div>' +
+                  '<div class="list-item-meta">' +
+                    '<span>' + (isKeluar ? 'Kepada: ' : 'Dari: ') + Core.escapeHtml(l.pengirim_penerima || '-') + '</span>' +
+                    (lampUrl ? '<span>&bull; 📎 ' + Core.escapeHtml(l.lampiran_nama || 'Lampiran') + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-letter-action="edit" data-id="' + idAttr + '">Edit</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-letter-action="pdf" data-id="' + idAttr + '">Cetak PDF A4</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-letter-action="doc" data-id="' + idAttr + '">Unduh Word</button>' +
+                (lampUrl
+                  ? '<a class="btn btn-ok-soft btn-sm" href="' + Core.escapeHtml(lampUrl) + '" target="_blank" rel="noopener noreferrer">Unduh Lampiran</a>'
+                  : '') +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-letter-action="delete" data-id="' + idAttr + '">Hapus</button>' +
+              '</div>' +
+            '</article>';
+        }
+        container.innerHTML = html;
+      }
+
+      function buildLetterExportPayload(letter) {
+        const isKeluar = String(letter.jenis_surat || '').toUpperCase() === 'KELUAR';
+        const cleanBody = Core.sanitizeRichHtml(letter.isi_html || '');
+        const metaLines = [
+          { label: 'Nomor', value: letter.nomor_surat || '-' },
+          { label: 'Lampiran', value: letter.lampiran_nama ? '1 Berkas (' + letter.lampiran_nama + ')' : '-' },
+          { label: 'Perihal', value: letter.perihal || '-' },
+          { label: isKeluar ? 'Kepada Yth.' : 'Pengirim / Asal', value: letter.pengirim_penerima || '-' }
+        ];
+        return {
+          filename: 'Surat_' + (letter.nomor_surat || letter.letter_id || 'MGMP'),
+          title: isKeluar ? '' : 'ARSIP SURAT MASUK',
+          kop: getKopObject(),
+          metaLines: metaLines,
+          bodyHtml: cleanBody || '<p>(Tidak ada uraian isi surat.)</p>',
+          leftSigner: getKetuaSigner(),
+          rightSigner: getSekretarisSigner(),
+          placeDateText: 'Pandeglang, ' + Core.formatDateWib(letter.tanggal_surat || Core.nowWib().dateYmd)
+        };
+      }
+
+      function updateLetterTypeUi(jenis, isEditMode) {
+        const normalized = String(jenis || 'KELUAR').toUpperCase() === 'MASUK' ? 'MASUK' : 'KELUAR';
+        document.getElementById('letter-jenis-input').value = normalized;
+        document.getElementById('btn-ltype-keluar').classList.toggle('is-active', normalized === 'KELUAR');
+        document.getElementById('btn-ltype-masuk').classList.toggle('is-active', normalized === 'MASUK');
+
+        const autoWrap = document.getElementById('letter-auto-wrap');
+        const autoCheck = document.getElementById('letter-autonum-check');
+        const nomorInput = document.getElementById('letter-nomor-input');
+        const partyLabel = document.getElementById('letter-party-label');
+
+        if (normalized === 'KELUAR') {
+          autoWrap.classList.remove('hidden');
+          partyLabel.innerHTML = 'Kepada / Tujuan Surat <span class="req">*</span>';
+          if (isEditMode) {
+            autoCheck.checked = false;
+          }
+          syncAutoNumberField();
+        } else {
+          autoWrap.classList.add('hidden');
+          autoCheck.checked = false;
+          nomorInput.disabled = false;
+          nomorInput.placeholder = 'Masukkan nomor surat masuk...';
+          partyLabel.innerHTML = 'Pengirim / Asal Surat <span class="req">*</span>';
+        }
+      }
+
+      function syncAutoNumberField() {
+        const jenis = document.getElementById('letter-jenis-input').value;
+        const autoOn = jenis === 'KELUAR' && document.getElementById('letter-autonum-check').checked;
+        const nomorInput = document.getElementById('letter-nomor-input');
+        nomorInput.disabled = autoOn;
+        if (autoOn) {
+          nomorInput.value = '';
+          nomorInput.placeholder = 'Auto-Generate oleh server';
+        } else {
+          nomorInput.placeholder = jenis === 'KELUAR'
+            ? 'Mis. 001/' + (state.settingsMap.letter_prefix_default || 'MGMP-MAT.R2') + '/XII/2026'
+            : 'Masukkan nomor surat masuk...';
+        }
+      }
+
+      function renderLetterAttachmentPreview() {
+        const wrap = document.getElementById('letter-attachment-preview');
+        const att = state.letterAttachment;
+        if (!att) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        const isImg = att.dataUrl && String(att.mime || '').indexOf('image/') === 0;
+        wrap.classList.remove('hidden');
+        wrap.innerHTML =
+          '<div class="attachment-box">' +
+            (isImg ? '<img class="attachment-preview-img" src="' + Core.escapeHtml(att.dataUrl) + '" alt="Pratinjau lampiran" />' : '') +
+            '<div class="attachment-info">' +
+              '<div class="attachment-name">' + Core.escapeHtml(att.name || 'Lampiran Surat') + '</div>' +
+              '<div class="attachment-meta">' +
+                (att.sizeKb ? Core.escapeHtml(att.sizeKb + ' KB') : 'Lampiran tersimpan') +
+                (att.isScan ? ' &bull; Hasil Scanner Kamera' : '') +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" id="btn-remove-letter-att">Hapus</button>' +
+          '</div>';
+
+        const rmBtn = document.getElementById('btn-remove-letter-att');
+        if (rmBtn) {
+          rmBtn.addEventListener('click', function () {
+            Core.playSound('click');
+            state.letterAttachment = null;
+            document.getElementById('letter-file-input').value = '';
+            renderLetterAttachmentPreview();
+          });
+        }
+      }
+
+      async function checkLocalDraftIndicator() {
+        const draft = await Core.dbGet('drafts', DRAFT_KEY);
+        state.hasSavedDraft = Boolean(draft && (draft.perihal || draft.isi_html || draft.pengirim_penerima));
+        const topBtn = document.getElementById('btn-resume-draft-top');
+        const restoreBtn = document.getElementById('btn-restore-draft');
+        const clearBtn = document.getElementById('btn-clear-draft');
+        if (topBtn) topBtn.classList.toggle('hidden', !state.hasSavedDraft);
+        if (restoreBtn) restoreBtn.classList.toggle('hidden', !state.hasSavedDraft);
+        if (clearBtn) clearBtn.classList.toggle('hidden', !state.hasSavedDraft);
+        return draft;
+      }
+
+      function scheduleLetterDraftSave() {
+        // Hanya auto-save saat membuat surat baru atau mengedit draf aktif
+        if (state.draftSaveTimer) {
+          clearTimeout(state.draftSaveTimer);
+        }
+        const statusEl = document.getElementById('letter-draft-status');
+        if (statusEl) {
+          statusEl.textContent = 'Menyimpan draf lokal...';
+        }
+        state.draftSaveTimer = setTimeout(async function () {
+          const payload = {
+            letter_id: document.getElementById('letter-id-input').value || '',
+            jenis_surat: document.getElementById('letter-jenis-input').value || 'KELUAR',
+            autoNumber: document.getElementById('letter-autonum-check').checked,
+            nomor_surat: document.getElementById('letter-nomor-input').value || '',
+            tanggal_surat: document.getElementById('letter-tanggal-input').value || '',
+            perihal: document.getElementById('letter-perihal-input').value || '',
+            pengirim_penerima: document.getElementById('letter-party-input').value || '',
+            isi_html: document.getElementById('letter-editor').innerHTML || '',
+            status: document.getElementById('letter-status-input').value || 'TERBIT',
+            tampil_portal: document.getElementById('letter-portal-check').checked,
+            savedAt: Core.nowWib().timeHm
+          };
+          await Core.dbPut('drafts', DRAFT_KEY, payload);
+          state.hasSavedDraft = true;
+          if (statusEl) {
+            statusEl.textContent = 'Draf tersimpan lokal (' + payload.savedAt + ' WIB)';
+          }
+          document.getElementById('btn-restore-draft').classList.remove('hidden');
+          document.getElementById('btn-clear-draft').classList.remove('hidden');
+          document.getElementById('btn-resume-draft-top').classList.remove('hidden');
+        }, 450);
+      }
+
+      async function restoreLetterDraft() {
+        const draft = await Core.dbGet('drafts', DRAFT_KEY);
+        if (!draft) {
+          Core.toast('Tidak ada draf tersimpan.', 'info');
+          return;
+        }
+        document.getElementById('letter-id-input').value = draft.letter_id || '';
+        updateLetterTypeUi(draft.jenis_surat || 'KELUAR', Boolean(draft.letter_id));
+        document.getElementById('letter-autonum-check').checked = Boolean(draft.autoNumber);
+        syncAutoNumberField();
+        if (!draft.autoNumber) {
+          document.getElementById('letter-nomor-input').value = draft.nomor_surat || '';
+        }
+        document.getElementById('letter-tanggal-input').value = draft.tanggal_surat || Core.nowWib().dateYmd;
+        document.getElementById('letter-perihal-input').value = draft.perihal || '';
+        document.getElementById('letter-party-input').value = draft.pengirim_penerima || '';
+        document.getElementById('letter-editor').innerHTML = Core.sanitizeRichHtml(draft.isi_html || '');
+        document.getElementById('letter-status-input').value = draft.status || 'TERBIT';
+        document.getElementById('letter-portal-check').checked = Boolean(draft.tampil_portal);
+        document.getElementById('letter-draft-status').textContent =
+          'Draf dipulihkan (' + (draft.savedAt || 'lokal') + ' WIB)';
+        Core.toast('Draf surat lokal berhasil dipulihkan.', 'ok', 2400);
+      }
+
+      async function clearLetterDraft(silent) {
+        await Core.dbDelete('drafts', DRAFT_KEY);
+        state.hasSavedDraft = false;
+        document.getElementById('btn-restore-draft').classList.add('hidden');
+        document.getElementById('btn-clear-draft').classList.add('hidden');
+        document.getElementById('btn-resume-draft-top').classList.add('hidden');
+        const st = document.getElementById('letter-draft-status');
+        if (st) st.textContent = 'Auto-save draf aktif';
+        if (!silent) {
+          Core.toast('Draf lokal dibersihkan.', 'info', 2200);
+        }
+      }
+
+      async function openLetterSheet(letterObj, autoRestoreDraft) {
+        const isEdit = Boolean(letterObj && letterObj.letter_id);
+        document.getElementById('letter-sheet-title').textContent = isEdit ? 'Edit Arsip Surat' : 'Buat Surat Baru';
+        document.getElementById('letter-form').reset();
+        document.getElementById('letter-id-input').value = isEdit ? letterObj.letter_id : '';
+        document.getElementById('letter-file-input').value = '';
+        state.letterAttachment = null;
+
+        if (isEdit) {
+          updateLetterTypeUi(letterObj.jenis_surat || 'KELUAR', true);
+          document.getElementById('letter-nomor-input').value = letterObj.nomor_surat || '';
+          document.getElementById('letter-tanggal-input').value = letterObj.tanggal_surat || Core.nowWib().dateYmd;
+          document.getElementById('letter-perihal-input').value = letterObj.perihal || '';
+          document.getElementById('letter-party-input').value = letterObj.pengirim_penerima || '';
+          document.getElementById('letter-editor').innerHTML = Core.sanitizeRichHtml(letterObj.isi_html || '');
+          document.getElementById('letter-status-input').value = letterObj.status || 'TERBIT';
+          document.getElementById('letter-portal-check').checked = toBool(letterObj.tampil_portal);
+          if (letterObj.lampiran_url) {
+            state.letterAttachment = {
+              name: letterObj.lampiran_nama || 'Lampiran tersimpan',
+              mime: letterObj.lampiran_mime || '',
+              existingUrl: letterObj.lampiran_url
+            };
+          }
+          resetOptionalPanel('letter-optional-fields', true);
+        } else {
+          updateLetterTypeUi('KELUAR', false);
+          document.getElementById('letter-autonum-check').checked = true;
+          syncAutoNumberField();
+          document.getElementById('letter-tanggal-input').value = Core.nowWib().dateYmd;
+          document.getElementById('letter-editor').innerHTML = '';
+          document.getElementById('letter-status-input').value = 'TERBIT';
+          document.getElementById('letter-portal-check').checked = false;
+          resetOptionalPanel('letter-optional-fields', false);
+        }
+
+        renderLetterAttachmentPreview();
+        const existingDraft = await checkLocalDraftIndicator();
+        if (!isEdit && existingDraft && autoRestoreDraft) {
+          await restoreLetterDraft();
+        } else if (!isEdit && existingDraft) {
+          document.getElementById('letter-draft-status').textContent =
+            'Ada draf lokal (' + (existingDraft.savedAt || '-') + ' WIB)';
+        } else {
+          document.getElementById('letter-draft-status').textContent = 'Auto-save draf aktif';
+        }
+
+        openSheet(document.getElementById('letter-sheet-modal'));
+      }
+
+      async function handleLetterFileChange(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          let result;
+          if (file.type && file.type.indexOf('image/') === 0) {
+            const comp = await Core.compressImageFile(file, 1400, 0.78);
+            result = {
+              base64: comp.base64,
+              dataUrl: comp.dataUrl,
+              mime: comp.mime,
+              name: file.name || 'lampiran-gambar.jpg',
+              sizeKb: comp.sizeKb
+            };
+          } else {
+            result = await Core.fileToBase64Checked(file, Core.CONFIG.MAX_UPLOAD_MB);
+          }
+          state.letterAttachment = result;
+          renderLetterAttachmentPreview();
+          Core.playSound('ok');
+          Core.toast('Lampiran siap diunggah (' + result.sizeKb + ' KB).', 'ok', 2200);
+        } catch (err) {
+          ev.target.value = '';
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Berkas lampiran tidak valid.', 'err', 4200);
+        }
+      }
+
+      async function handleLetterSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const letterId = document.getElementById('letter-id-input').value.trim();
+        const jenis = document.getElementById('letter-jenis-input').value;
+        const autoNumber = jenis === 'KELUAR' && document.getElementById('letter-autonum-check').checked;
+        const nomorSurat = document.getElementById('letter-nomor-input').value.trim();
+        const tanggalSurat = document.getElementById('letter-tanggal-input').value;
+        const perihal = document.getElementById('letter-perihal-input').value.trim();
+        const party = document.getElementById('letter-party-input').value.trim();
+        const isiHtml = Core.sanitizeRichHtml(document.getElementById('letter-editor').innerHTML || '');
+        const status = document.getElementById('letter-status-input').value || 'TERBIT';
+        const tampilPortal = document.getElementById('letter-portal-check').checked;
+
+        if (!perihal || !party || !tanggalSurat) {
+          Core.toast('Lengkapi tanggal, perihal, dan tujuan/asal surat.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+        if (jenis === 'MASUK' && !nomorSurat) {
+          Core.toast('Nomor surat masuk wajib diisi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          jenis_surat: jenis,
+          autoNumber: autoNumber,
+          nomor_surat: autoNumber ? '' : nomorSurat,
+          tanggal_surat: tanggalSurat,
+          perihal: perihal,
+          pengirim_penerima: party,
+          isi_html: isiHtml,
+          status: status,
+          tampil_portal: tampilPortal
+        };
+        if (letterId) payload.letter_id = letterId;
+
+        const hasNewFile = Boolean(state.letterAttachment && state.letterAttachment.base64);
+        if (hasNewFile) {
+          payload.fileBase64 = state.letterAttachment.base64;
+          payload.fileName = state.letterAttachment.name;
+          payload.fileMime = state.letterAttachment.mime;
+        }
+
+        const saveBtn = document.getElementById('btn-save-letter');
+
+        if (hasNewFile) {
+          // Aksi bermuatan file besar -> AppCore.request langsung dengan spinner
+          setButtonLoading(saveBtn, true, 'Mengunggah...');
+          try {
+            const res = await Core.request('letter.save', payload, { isUpload: true });
+            const savedLetter = res && res.data && res.data.letter;
+            if (savedLetter) {
+              await upsertLocalCacheItem('letters', 'letter_id', savedLetter);
+            }
+            await clearLetterDraft(true);
+            closeAllSheets();
+            Core.playSound('ok');
+            Core.toast('Surat & lampiran berhasil disimpan ke Google Drive.', 'ok');
+          } catch (err) {
+            Core.playSound('err');
+            Core.toast((err && err.message) || 'Gagal mengunggah surat & lampiran.', 'err', 4500);
+          } finally {
+            setButtonLoading(saveBtn, false);
+          }
+          return;
+        }
+
+        // Tanpa file besar -> Optimistic UI via AppCore.enqueueMutation
+        const tempId = letterId || ('SRT-TMP-' + Date.now());
+        const optimisticRecord = {
+          letter_id: tempId,
+          jenis_surat: jenis,
+          nomor_surat: autoNumber ? '(Auto-Generate...)' : nomorSurat,
+          tanggal_surat: tanggalSurat,
+          perihal: perihal,
+          pengirim_penerima: party,
+          isi_html: isiHtml,
+          status: status,
+          tampil_portal: tampilPortal,
+          created_at: Core.nowWib().iso,
+          is_deleted: false
+        };
+
+        await Core.enqueueMutation('letter.save', payload, {
+          storeKey: 'letters',
+          op: 'upsert',
+          idField: 'letter_id',
+          record: optimisticRecord
+        });
+        await clearLetterDraft(true);
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Surat disimpan & sedang disinkronkan.', 'ok');
+      }
+
+      /* ====================================================================
+         SCANNER KAMERA DOKUMEN (getUserMedia + captureCanvasBlob(..., true))
+         ==================================================================== */
+
+      function stopScannerStream() {
+        if (state.scannerStream) {
+          const tracks = state.scannerStream.getTracks();
+          for (let i = 0; i < tracks.length; i++) {
+            tracks[i].stop();
+          }
+          state.scannerStream = null;
+        }
+        const video = document.getElementById('scanner-video');
+        if (video) {
+          video.srcObject = null;
+        }
+      }
+
+      async function openScannerModal() {
+        Core.playSound('click');
+        state.scannerCapture = null;
+
+        const backdrop = document.getElementById('scanner-backdrop');
+        const modal = document.getElementById('scanner-modal');
+        const video = document.getElementById('scanner-video');
+        const snapshot = document.getElementById('scanner-snapshot');
+        const placeholder = document.getElementById('scanner-placeholder');
+        const statusText = document.getElementById('scanner-status-text');
+        const btnCapture = document.getElementById('btn-scanner-capture');
+        const btnRetake = document.getElementById('btn-scanner-retake');
+        const btnUse = document.getElementById('btn-scanner-use');
+
+        snapshot.classList.add('hidden');
+        video.classList.remove('hidden');
+        placeholder.classList.remove('hidden');
+        statusText.textContent = 'Menyiapkan kamera belakang...';
+        btnCapture.disabled = true;
+        btnCapture.classList.remove('hidden');
+        btnRetake.classList.add('hidden');
+        btnUse.classList.add('hidden');
+
+        backdrop.classList.add('is-open');
+        modal.classList.add('is-open');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusText.textContent = 'Browser ini tidak mendukung akses kamera langsung. Gunakan tombol Pilih Berkas.';
+          Core.playSound('warn');
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 1600 }
+            },
+            audio: false
+          });
+          state.scannerStream = stream;
+          video.srcObject = stream;
+          await video.play();
+          placeholder.classList.add('hidden');
+          btnCapture.disabled = false;
+        } catch (err) {
+          statusText.textContent =
+            'Gagal membuka kamera. Pastikan izin kamera aktif dan halaman dibuka lewat HTTPS.';
+          Core.playSound('err');
+        }
+      }
+
+      function closeScannerModal() {
+        stopScannerStream();
+        document.getElementById('scanner-backdrop').classList.remove('is-open');
+        document.getElementById('scanner-modal').classList.remove('is-open');
+      }
+
+      async function captureScannerDocument() {
+        Core.playSound('click');
+        const video = document.getElementById('scanner-video');
+        const snapshot = document.getElementById('scanner-snapshot');
+        const btnCapture = document.getElementById('btn-scanner-capture');
+        const btnRetake = document.getElementById('btn-scanner-retake');
+        const btnUse = document.getElementById('btn-scanner-use');
+
+        setButtonLoading(btnCapture, true, 'Memproses Filter...');
+        try {
+          // Terapkan rasio 3:4 dengan scanFilter = true (filter kontras tinggi dokumen)
+          const captured = await Core.captureCanvasBlob(video, 3, 4, 0.82, true);
+          state.scannerCapture = captured;
+          snapshot.src = captured.dataUrl;
+          snapshot.classList.remove('hidden');
+          video.classList.add('hidden');
+          btnCapture.classList.add('hidden');
+          btnRetake.classList.remove('hidden');
+          btnUse.classList.remove('hidden');
+          document.getElementById('scanner-info-text').textContent =
+            'Hasil scan siap dilampirkan (' + captured.sizeKb + ' KB, filter kontras dokumen aktif).';
+          Core.playSound('ok');
+        } catch (err) {
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal memotret dokumen.', 'err');
+        } finally {
+          setButtonLoading(btnCapture, false);
+        }
+      }
+
+      function retakeScannerDocument() {
+        Core.playSound('click');
+        state.scannerCapture = null;
+        document.getElementById('scanner-snapshot').classList.add('hidden');
+        document.getElementById('scanner-video').classList.remove('hidden');
+        document.getElementById('btn-scanner-capture').classList.remove('hidden');
+        document.getElementById('btn-scanner-retake').classList.add('hidden');
+        document.getElementById('btn-scanner-use').classList.add('hidden');
+        document.getElementById('scanner-info-text').textContent =
+          'Posisikan dokumen surat di dalam bingkai putus-putus dengan pencahayaan cukup.';
+      }
+
+      function applyScannerCaptureToLetter() {
+        if (!state.scannerCapture) return;
+        const now = Core.nowWib();
+        const stamp = now.dateYmd.replace(/-/g, '') + '-' + now.timeHms.replace(/:/g, '');
+        state.letterAttachment = {
+          base64: state.scannerCapture.base64,
+          dataUrl: state.scannerCapture.dataUrl,
+          mime: state.scannerCapture.mime || 'image/jpeg',
+          name: 'scan-surat-' + stamp + '.jpg',
+          sizeKb: state.scannerCapture.sizeKb,
+          isScan: true
+        };
+        renderLetterAttachmentPreview();
+        closeScannerModal();
+        Core.playSound('ok');
+        Core.toast('Hasil scan kamera dilampirkan ke surat.', 'ok', 2600);
+      }
+
+      /* ====================================================================
+         TAB 2: NOTULENSI RAPAT (#tab-notulensi)
+         ==================================================================== */
+
+      function getActiveMinutes() {
+        return sortNewest(
+          state.minutes.filter(function (m) { return m && !toBool(m.is_deleted); }),
+          'tanggal_rapat',
+          'created_at'
+        );
+      }
+
+      function renderMinutesList() {
+        const container = document.getElementById('minute-list');
+        const q = (document.getElementById('minute-search').value || '').trim().toLowerCase();
+
+        const filtered = getActiveMinutes().filter(function (m) {
+          if (!q) return true;
+          const hay = [m.judul_rapat, m.lokasi_rapat, m.peserta_ringkas, m.isi_catatan, m.tanggal_rapat]
+            .join(' ')
+            .toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Belum ada notulensi kegiatan</div>' +
+              '<p class="text-sm">Ketuk tombol <strong>+ Catat Rapat</strong> untuk menambahkan resume kegiatan baru.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < filtered.length; i++) {
+          const m = filtered[i];
+          const idAttr = Core.escapeHtml(m.minute_id);
+          const snippet = String(m.isi_catatan || '').slice(0, 150);
+          const lampUrl = safeUrl(m.lampiran_url);
+
+          html +=
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm" style="margin-bottom:4px;">' +
+                    '<span class="badge badge-primary">' + Core.escapeHtml(Core.formatDateWib(m.tanggal_rapat)) + '</span>' +
+                    (toBool(m.tampil_portal) ? '<span class="badge badge-ok">Portal ON</span>' : '<span class="badge badge-muted">Privat</span>') +
+                    (m._pendingSync ? '<span class="badge badge-warn">Menyinkronkan</span>' : '') +
+                  '</div>' +
+                  '<div class="list-item-title">' + Core.escapeHtml(m.judul_rapat || '(Tanpa Judul)') + '</div>' +
+                  '<div class="list-item-meta">' +
+                    (m.lokasi_rapat ? '<span>📍 ' + Core.escapeHtml(m.lokasi_rapat) + '</span>' : '') +
+                    (m.peserta_ringkas ? '<span>👥 ' + Core.escapeHtml(m.peserta_ringkas) + '</span>' : '') +
+                    (lampUrl ? '<span>📎 ' + Core.escapeHtml(m.lampiran_nama || 'Lampiran') + '</span>' : '') +
+                  '</div>' +
+                  '<p class="text-sm text-muted mt-sm">' +
+                    Core.escapeHtml(snippet) + (String(m.isi_catatan || '').length > 150 ? '…' : '') +
+                  '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-minute-action="view" data-id="' + idAttr + '">Lihat</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-minute-action="edit" data-id="' + idAttr + '">Edit</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-minute-action="pdf" data-id="' + idAttr + '">Cetak PDF A4</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-minute-action="doc" data-id="' + idAttr + '">Unduh Word</button>' +
+                (lampUrl
+                  ? '<a class="btn btn-ok-soft btn-sm" href="' + Core.escapeHtml(lampUrl) + '" target="_blank" rel="noopener noreferrer">Lampiran</a>'
+                  : '') +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-minute-action="delete" data-id="' + idAttr + '">Hapus</button>' +
+              '</div>' +
+            '</article>';
+        }
+        container.innerHTML = html;
+      }
+
+      function buildMinuteExportPayload(m) {
+        const paragraphs = String(m.isi_catatan || '')
+          .split(/\r?\n/)
+          .map(function (line) {
+            return line.trim() ? '<p>' + Core.escapeHtml(line) + '</p>' : '<p>&nbsp;</p>';
+          })
+          .join('');
+
+        return {
+          filename: 'Notulensi_' + (m.tanggal_rapat || 'MGMP') + '_' + (m.judul_rapat || 'Rapat').slice(0, 32),
+          title: 'NOTULENSI KEGIATAN / RAPAT',
+          kop: getKopObject(),
+          metaLines: [
+            { label: 'Judul Kegiatan', value: m.judul_rapat || '-' },
+            { label: 'Hari / Tanggal', value: Core.formatDateWib(m.tanggal_rapat, true) },
+            { label: 'Tempat / Lokasi', value: m.lokasi_rapat || '-' },
+            { label: 'Peserta', value: m.peserta_ringkas || '-' }
+          ],
+          bodyHtml: '<p><strong>Hasil Pembahasan &amp; Keputusan Rapat:</strong></p>' + (paragraphs || '<p>-</p>'),
+          leftSigner: getKetuaSigner(),
+          rightSigner: getSekretarisSigner(),
+          placeDateText: 'Pandeglang, ' + Core.formatDateWib(m.tanggal_rapat || Core.nowWib().dateYmd)
+        };
+      }
+
+      function openMinuteDetailModal(m) {
+        document.getElementById('detail-modal-title').textContent = m.judul_rapat || 'Detail Notulensi';
+        const lampUrl = safeUrl(m.lampiran_url);
+        document.getElementById('detail-modal-body').innerHTML =
+          '<div class="list-item-meta mb-sm">' +
+            '<span class="badge badge-primary">' + Core.escapeHtml(Core.formatDateWib(m.tanggal_rapat, true)) + '</span>' +
+            (m.lokasi_rapat ? '<span>📍 ' + Core.escapeHtml(m.lokasi_rapat) + '</span>' : '') +
+            (m.peserta_ringkas ? '<span>👥 ' + Core.escapeHtml(m.peserta_ringkas) + '</span>' : '') +
+          '</div>' +
+          '<div class="snippet-box">' + Core.escapeHtml(m.isi_catatan || '-') + '</div>' +
+          (lampUrl
+            ? '<div class="mt-md"><a class="btn btn-ok-soft btn-sm" href="' + Core.escapeHtml(lampUrl) + '" target="_blank" rel="noopener noreferrer">📎 Unduh / Buka Lampiran (' + Core.escapeHtml(m.lampiran_nama || 'Berkas') + ')</a></div>'
+            : '');
+
+        document.getElementById('detail-modal-footer').innerHTML =
+          '<button type="button" class="btn btn-secondary" data-close-sheet>Tutup</button>' +
+          '<button type="button" class="btn btn-primary" id="btn-detail-print-minute">Cetak PDF A4</button>';
+
+        document.getElementById('btn-detail-print-minute').addEventListener('click', function () {
+          Core.playSound('click');
+          Export.printA4(buildMinuteExportPayload(m));
+        });
+
+        openSheet(document.getElementById('detail-preview-modal'));
+      }
+
+      function populateMinuteActivitySelect(selectedId) {
+        const sel = document.getElementById('minute-activity-select');
+        let html = '<option value="">— Tanpa tautan kegiatan —</option>';
+        const acts = sortNewest(state.activities, 'tanggal_kegiatan', 'created_at');
+        for (let i = 0; i < acts.length; i++) {
+          const a = acts[i];
+          html +=
+            '<option value="' + Core.escapeHtml(a.activity_id) + '"' + (a.activity_id === selectedId ? ' selected' : '') + '>' +
+              Core.escapeHtml(a.nama_kegiatan) + ' (' + Core.escapeHtml(a.tanggal_kegiatan || '-') + ')' +
+            '</option>';
+        }
+        sel.innerHTML = html;
+      }
+
+      function renderMinuteAttachmentPreview() {
+        const wrap = document.getElementById('minute-attachment-preview');
+        const att = state.minuteAttachment;
+        if (!att) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML =
+          '<div class="attachment-box">' +
+            '<div class="attachment-info">' +
+              '<div class="attachment-name">' + Core.escapeHtml(att.name || 'Lampiran Notulensi') + '</div>' +
+              '<div class="attachment-meta">' + (att.sizeKb ? Core.escapeHtml(att.sizeKb + ' KB') : 'Lampiran tersimpan') + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" id="btn-remove-minute-att">Hapus</button>' +
+          '</div>';
+        document.getElementById('btn-remove-minute-att').addEventListener('click', function () {
+          Core.playSound('click');
+          state.minuteAttachment = null;
+          document.getElementById('minute-file-input').value = '';
+          renderMinuteAttachmentPreview();
+        });
+      }
+
+      function openMinuteSheet(minuteObj) {
+        const isEdit = Boolean(minuteObj && minuteObj.minute_id);
+        document.getElementById('minute-sheet-title').textContent = isEdit ? 'Edit Notulensi Rapat' : 'Tambah Notulensi Rapat';
+        document.getElementById('minute-form').reset();
+        document.getElementById('minute-id-input').value = isEdit ? minuteObj.minute_id : '';
+        document.getElementById('minute-file-input').value = '';
+        state.minuteAttachment = null;
+
+        populateMinuteActivitySelect(isEdit ? minuteObj.activity_id : '');
+
+        if (isEdit) {
+          document.getElementById('minute-tanggal-input').value = minuteObj.tanggal_rapat || Core.nowWib().dateYmd;
+          document.getElementById('minute-judul-input').value = minuteObj.judul_rapat || '';
+          document.getElementById('minute-isi-input').value = minuteObj.isi_catatan || '';
+          document.getElementById('minute-lokasi-input').value = minuteObj.lokasi_rapat || '';
+          document.getElementById('minute-peserta-input').value = minuteObj.peserta_ringkas || '';
+          document.getElementById('minute-portal-check').checked = toBool(minuteObj.tampil_portal);
+          if (minuteObj.lampiran_url) {
+            state.minuteAttachment = { name: minuteObj.lampiran_nama || 'Lampiran tersimpan' };
+          }
+          resetOptionalPanel('minute-optional-fields', true);
+        } else {
+          document.getElementById('minute-tanggal-input').value = Core.nowWib().dateYmd;
+          document.getElementById('minute-portal-check').checked = true;
+          resetOptionalPanel('minute-optional-fields', false);
+        }
+
+        renderMinuteAttachmentPreview();
+        openSheet(document.getElementById('minute-sheet-modal'));
+      }
+
+      async function handleMinuteFileChange(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          const res = file.type && file.type.indexOf('image/') === 0
+            ? Object.assign({ name: file.name || 'lampiran.jpg' }, await Core.compressImageFile(file, 1400, 0.78))
+            : await Core.fileToBase64Checked(file, Core.CONFIG.MAX_UPLOAD_MB);
+          state.minuteAttachment = res;
+          renderMinuteAttachmentPreview();
+          Core.playSound('ok');
+        } catch (err) {
+          ev.target.value = '';
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Berkas lampiran melebihi 4 MB.', 'err', 4200);
+        }
+      }
+
+      async function handleMinuteSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const minuteId = document.getElementById('minute-id-input').value.trim();
+        const tanggalRapat = document.getElementById('minute-tanggal-input').value;
+        const judulRapat = document.getElementById('minute-judul-input').value.trim();
+        const isiCatatan = document.getElementById('minute-isi-input').value.trim();
+        const activityId = document.getElementById('minute-activity-select').value.trim();
+        const lokasiRapat = document.getElementById('minute-lokasi-input').value.trim();
+        const pesertaRingkas = document.getElementById('minute-peserta-input').value.trim();
+        const tampilPortal = document.getElementById('minute-portal-check').checked;
+
+        if (!tanggalRapat || !judulRapat || !isiCatatan) {
+          Core.toast('Tanggal, judul rapat, dan isi catatan wajib diisi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          tanggal_rapat: tanggalRapat,
+          activity_id: activityId,
+          judul_rapat: judulRapat,
+          lokasi_rapat: lokasiRapat,
+          peserta_ringkas: pesertaRingkas,
+          isi_catatan: isiCatatan,
+          tampil_portal: tampilPortal
+        };
+        if (minuteId) payload.minute_id = minuteId;
+
+        const hasNewFile = Boolean(state.minuteAttachment && state.minuteAttachment.base64);
+        if (hasNewFile) {
+          payload.fileBase64 = state.minuteAttachment.base64;
+          payload.fileName = state.minuteAttachment.name;
+          payload.fileMime = state.minuteAttachment.mime;
+        }
+
+        const saveBtn = document.getElementById('btn-save-minute');
+        if (hasNewFile) {
+          setButtonLoading(saveBtn, true, 'Mengunggah...');
+          try {
+            const res = await Core.request('minute.save', payload, { isUpload: true });
+            if (res && res.data && res.data.minute) {
+              await upsertLocalCacheItem('minutes', 'minute_id', res.data.minute);
+            }
+            closeAllSheets();
+            Core.playSound('ok');
+            Core.toast('Notulensi & lampiran berhasil disimpan.', 'ok');
+          } catch (err) {
+            Core.playSound('err');
+            Core.toast((err && err.message) || 'Gagal menyimpan notulensi.', 'err', 4500);
+          } finally {
+            setButtonLoading(saveBtn, false);
+          }
+          return;
+        }
+
+        const tempId = minuteId || ('NTL-TMP-' + Date.now());
+        await Core.enqueueMutation('minute.save', payload, {
+          storeKey: 'minutes',
+          op: 'upsert',
+          idField: 'minute_id',
+          record: Object.assign({ minute_id: tempId, created_at: Core.nowWib().iso, is_deleted: false }, payload)
+        });
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Notulensi tersimpan & menyinkronkan.', 'ok');
+      }
+
+      /* ====================================================================
+         TAB 3: PESAN — PAPAN INFORMASI & KOTAK SARAN (#tab-pesan)
+         ==================================================================== */
+
+      function switchPesanSubTab(subKey) {
+        state.pesanSubTab = subKey;
+        document.getElementById('btn-subtab-announcements').classList.toggle('is-active', subKey === 'announcements');
+        document.getElementById('btn-subtab-suggestions').classList.toggle('is-active', subKey === 'suggestions');
+        document.getElementById('pesan-pane-announcements').classList.toggle('hidden', subKey !== 'announcements');
+        document.getElementById('pesan-pane-suggestions').classList.toggle('hidden', subKey !== 'suggestions');
+      }
+
+      function updateSuggestionBadges() {
+        const countBaru = state.suggestions.filter(function (s) {
+          return s && String(s.status || '').toUpperCase() === 'BARU';
+        }).length;
+
+        const navBadge = document.getElementById('nav-saran-badge');
+        const subBadge = document.getElementById('subtab-saran-count');
+        if (navBadge) {
+          navBadge.textContent = countBaru > 99 ? '99+' : String(countBaru);
+          navBadge.classList.toggle('hidden', countBaru === 0);
+        }
+        if (subBadge) {
+          subBadge.textContent = String(countBaru);
+          subBadge.classList.toggle('hidden', countBaru === 0);
+        }
+      }
+
+      function renderAnnouncementsList() {
+        const container = document.getElementById('announcement-admin-list');
+        const q = (document.getElementById('announcement-search').value || '').trim().toLowerCase();
+
+        const list = sortNewest(
+          state.announcements.filter(function (a) { return a && !toBool(a.is_deleted); }),
+          'tanggal_info',
+          'created_at'
+        ).filter(function (a) {
+          if (!q) return true;
+          return [a.judul, a.ringkasan, a.isi_lengkap, a.mention_guru_nama].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Belum ada Papan Informasi</div>' +
+              '<p class="text-sm">Ketuk <strong>+ Tambah Info</strong> untuk menayangkan pengumuman di Portal Sigma.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < list.length; i++) {
+          const a = list[i];
+          const isPub = String(a.status_tampil || 'PUBLISHED').toUpperCase() === 'PUBLISHED';
+          const imgUrl = getDriveImageUrl(a.gambar_file_id, a.gambar_url);
+          const idAttr = Core.escapeHtml(a.announcement_id);
+
+          html +=
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm" style="margin-bottom:4px;">' +
+                    '<span class="badge ' + (isPub ? 'badge-ok' : 'badge-muted') + '">' +
+                      (isPub ? 'PUBLISHED' : 'ARCHIVED') +
+                    '</span>' +
+                    '<span class="text-xs text-muted">' + Core.escapeHtml(Core.formatDateWib(a.tanggal_info)) + '</span>' +
+                    (a.mention_guru_nama ? '<span class="badge badge-gold">Mention: ' + Core.escapeHtml(a.mention_guru_nama) + '</span>' : '') +
+                    (a._pendingSync ? '<span class="badge badge-warn">Menyinkronkan</span>' : '') +
+                  '</div>' +
+                  '<div class="list-item-title">' + Core.escapeHtml(a.judul || '(Tanpa Judul)') + '</div>' +
+                  '<p class="text-sm text-muted mt-sm">' + Core.escapeHtml(a.ringkasan || '') + '</p>' +
+                  (a.balasan_resmi
+                    ? '<div class="reply-box"><strong>Balasan Resmi:</strong> ' + Core.escapeHtml(a.balasan_resmi) + '</div>'
+                    : '') +
+                  (imgUrl
+                    ? '<img class="preview-thumb-lg" src="' + Core.escapeHtml(imgUrl) + '" alt="Lampiran informasi" loading="lazy" />'
+                    : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                (isPub
+                  ? '<button type="button" class="btn btn-secondary btn-sm" data-ann-action="archive" data-id="' + idAttr + '">Arsipkan</button>'
+                  : '<button type="button" class="btn btn-ok-soft btn-sm" data-ann-action="publish" data-id="' + idAttr + '">Tampilkan (PUBLISHED)</button>') +
+                '<button type="button" class="btn btn-outline btn-sm" data-ann-action="edit" data-id="' + idAttr + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-ann-action="delete" data-id="' + idAttr + '">Hapus</button>' +
+              '</div>' +
+            '</article>';
+        }
+        container.innerHTML = html;
+      }
+
+      function renderSuggestionsList() {
+        const container = document.getElementById('suggestion-inbox-list');
+        const list = sortNewest(state.suggestions, 'created_at', 'tanggal_wib').filter(function (s) {
+          if (!s) return false;
+          if (state.saranFilter === 'ALL') return true;
+          return String(s.status || 'BARU').toUpperCase() === state.saranFilter;
+        });
+
+        if (list.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Kotak Saran masih kosong</div>' +
+              '<p class="text-sm">Saran yang dikirim guru melalui Portal Sigma akan tampil di sini.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          const status = String(s.status || 'BARU').toUpperCase();
+          const badgeCls = status === 'BARU' ? 'badge-warn' : status === 'PUBLISHED' ? 'badge-ok' : 'badge-muted';
+          const idAttr = Core.escapeHtml(s.suggestion_id);
+
+          html +=
+            '<article class="list-item">' +
+              '<div class="flex flex-wrap items-center gap-sm">' +
+                '<span class="badge ' + badgeCls + '">' + Core.escapeHtml(status) + '</span>' +
+                '<span class="text-xs text-muted">' + Core.escapeHtml(Core.formatDateWib(s.tanggal_wib)) + '</span>' +
+                (s._pendingSync ? '<span class="badge badge-warn">Menyinkronkan</span>' : '') +
+              '</div>' +
+              '<div class="list-item-title">' + Core.escapeHtml(s.guru_nama || 'Guru') + '</div>' +
+              '<div class="list-item-meta">' + Core.escapeHtml(s.asal_sekolah || '-') + '</div>' +
+              '<div class="snippet-box">' + Core.escapeHtml(s.isi_saran || '') + '</div>' +
+              (s.balasan_admin
+                ? '<div class="reply-box"><strong>Balasan Resmi:</strong> ' + Core.escapeHtml(s.balasan_admin) + '</div>'
+                : '') +
+              '<div class="list-item-actions">' +
+                (status !== 'PUBLISHED'
+                  ? '<button type="button" class="btn btn-primary btn-sm" data-saran-action="publish" data-id="' + idAttr + '">Publikasi ke Portal</button>'
+                  : '') +
+                (status !== 'ARCHIVED'
+                  ? '<button type="button" class="btn btn-secondary btn-sm" data-saran-action="archive" data-id="' + idAttr + '">Arsipkan</button>'
+                  : '') +
+              '</div>' +
+            '</article>';
+        }
+        container.innerHTML = html;
+      }
+
+      function renderAnnImagePreview() {
+        const wrap = document.getElementById('ann-image-preview-wrap');
+        const img = state.annImage;
+        if (!img) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML =
+          '<div class="attachment-box">' +
+            (img.dataUrl ? '<img class="attachment-preview-img" src="' + Core.escapeHtml(img.dataUrl) + '" alt="Pratinjau gambar info" />' : '') +
+            '<div class="attachment-info">' +
+              '<div class="attachment-name">' + Core.escapeHtml(img.name || 'Gambar terkompresi') + '</div>' +
+              '<div class="attachment-meta">' + (img.sizeKb ? Core.escapeHtml(img.sizeKb + ' KB (JPEG terkompresi)') : 'Gambar tersimpan') + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" id="btn-remove-ann-img">Hapus</button>' +
+          '</div>';
+        document.getElementById('btn-remove-ann-img').addEventListener('click', function () {
+          Core.playSound('click');
+          state.annImage = null;
+          document.getElementById('ann-image-input').value = '';
+          renderAnnImagePreview();
+        });
+      }
+
+      function openAnnouncementSheet(annObj) {
+        const isEdit = Boolean(annObj && annObj.announcement_id);
+        document.getElementById('ann-sheet-title').textContent = isEdit ? 'Edit Informasi Portal' : 'Tambah Informasi Portal';
+        document.getElementById('announcement-form').reset();
+        document.getElementById('ann-id-input').value = isEdit ? annObj.announcement_id : '';
+        document.getElementById('ann-image-input').value = '';
+        state.annImage = null;
+
+        if (isEdit) {
+          document.getElementById('ann-judul-input').value = annObj.judul || '';
+          document.getElementById('ann-tanggal-input').value = annObj.tanggal_info || Core.nowWib().dateYmd;
+          document.getElementById('ann-ringkasan-input').value = annObj.ringkasan || '';
+          document.getElementById('ann-isi-input').value = annObj.isi_lengkap || '';
+          document.getElementById('ann-status-input').value = annObj.status_tampil || 'PUBLISHED';
+          const imgUrl = getDriveImageUrl(annObj.gambar_file_id, annObj.gambar_url);
+          if (imgUrl) {
+            state.annImage = { name: 'Gambar tersimpan', dataUrl: imgUrl };
+          }
+          resetOptionalPanel('ann-optional-fields', Boolean(imgUrl || annObj.status_tampil === 'ARCHIVED'));
+        } else {
+          document.getElementById('ann-tanggal-input').value = Core.nowWib().dateYmd;
+          document.getElementById('ann-status-input').value = 'PUBLISHED';
+          resetOptionalPanel('ann-optional-fields', false);
+        }
+
+        renderAnnImagePreview();
+        openSheet(document.getElementById('announcement-sheet-modal'));
+      }
+
+      async function handleAnnImageChange(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          const comp = await Core.compressImageFile(file, 1280, 0.72);
+          state.annImage = {
+            base64: comp.base64,
+            dataUrl: comp.dataUrl,
+            mime: comp.mime,
+            name: file.name || 'info-portal.jpg',
+            sizeKb: comp.sizeKb
+          };
+          renderAnnImagePreview();
+          Core.playSound('ok');
+          Core.toast('Gambar dikompresi menjadi ' + comp.sizeKb + ' KB.', 'ok', 2200);
+        } catch (err) {
+          ev.target.value = '';
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Gagal memproses gambar.', 'err');
+        }
+      }
+
+      async function handleAnnouncementSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const annId = document.getElementById('ann-id-input').value.trim();
+        const judul = document.getElementById('ann-judul-input').value.trim();
+        const tanggalInfo = document.getElementById('ann-tanggal-input').value;
+        const ringkasan = document.getElementById('ann-ringkasan-input').value.trim();
+        const isiLengkap = document.getElementById('ann-isi-input').value.trim();
+        const statusTampil = document.getElementById('ann-status-input').value || 'PUBLISHED';
+
+        if (!judul || !tanggalInfo || !ringkasan || !isiLengkap) {
+          Core.toast('Semua kolom utama informasi wajib diisi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          tanggal_info: tanggalInfo,
+          judul: judul,
+          ringkasan: ringkasan,
+          isi_lengkap: isiLengkap,
+          status_tampil: statusTampil
+        };
+        if (annId) payload.announcement_id = annId;
+
+        const hasNewImg = Boolean(state.annImage && state.annImage.base64);
+        if (hasNewImg) {
+          payload.imageBase64 = state.annImage.base64;
+          payload.imageMime = state.annImage.mime;
+        }
+
+        const saveBtn = document.getElementById('btn-save-ann');
+        if (hasNewImg) {
+          setButtonLoading(saveBtn, true, 'Mengunggah...');
+          try {
+            const res = await Core.request('announcement.save', payload, { isUpload: true });
+            if (res && res.data && res.data.announcement) {
+              await upsertLocalCacheItem('announcements', 'announcement_id', res.data.announcement);
+            }
+            closeAllSheets();
+            Core.playSound('ok');
+            Core.toast('Informasi & gambar berhasil diterbitkan.', 'ok');
+          } catch (err) {
+            Core.playSound('err');
+            Core.toast((err && err.message) || 'Gagal menyimpan informasi.', 'err', 4500);
+          } finally {
+            setButtonLoading(saveBtn, false);
+          }
+          return;
+        }
+
+        const tempId = annId || ('INF-TMP-' + Date.now());
+        await Core.enqueueMutation('announcement.save', payload, {
+          storeKey: 'announcements',
+          op: 'upsert',
+          idField: 'announcement_id',
+          record: Object.assign({ announcement_id: tempId, created_at: Core.nowWib().iso, is_deleted: false }, payload)
+        });
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Informasi disimpan & menyinkronkan.', 'ok');
+      }
+
+      function openSuggestionPublishModal(saran) {
+        document.getElementById('pub-saran-id').value = saran.suggestion_id;
+        document.getElementById('pub-saran-guru').textContent =
+          (saran.guru_nama || 'Guru') + (saran.asal_sekolah ? ' (' + saran.asal_sekolah + ')' : '');
+        document.getElementById('pub-saran-preview').textContent = saran.isi_saran || '';
+        document.getElementById('pub-saran-judul').value = 'Tanggapan Saran dari ' + (saran.guru_nama || 'Anggota MGMP');
+        document.getElementById('pub-saran-reply').value = saran.balasan_admin || '';
+        openSheet(document.getElementById('suggestion-publish-modal'));
+      }
+
+      async function handleSuggestionPublishSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const suggestionId = document.getElementById('pub-saran-id').value.trim();
+        const judul = document.getElementById('pub-saran-judul').value.trim();
+        const balasanAdmin = document.getElementById('pub-saran-reply').value.trim();
+
+        if (!balasanAdmin) {
+          Core.toast('Ketik balasan resmi terlebih dahulu sebelum mempublikasi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          suggestion_id: suggestionId,
+          balasan_admin: balasanAdmin
+        };
+        if (judul) payload.judul = judul;
+
+        await Core.enqueueMutation('suggestion.publish', payload, {
+          storeKey: 'suggestions',
+          op: 'patch',
+          idField: 'suggestion_id',
+          id: suggestionId,
+          record: { status: 'PUBLISHED', balasan_admin: balasanAdmin }
+        });
+
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Saran dipublikasi ke Portal Sigma dengan mention guru.', 'ok');
+      }
+
+      /* ====================================================================
+         TAB 4: DATA GURU (#tab-guru)
+         ==================================================================== */
+
+      function getActiveGurus() {
+        return state.guru
+          .filter(function (g) { return g && (g.is_active === undefined || toBool(g.is_active)); })
+          .slice()
+          .sort(function (a, b) {
+            return String(a.nama || '').localeCompare(String(b.nama || ''), 'id');
+          });
+      }
+
+      function renderGuruList() {
+        const statsEl = document.getElementById('guru-summary-stats');
+        const container = document.getElementById('guru-list');
+        const q = (document.getElementById('guru-search').value || '').trim().toLowerCase();
+
+        const allActive = getActiveGurus();
+        let countL = 0;
+        let countP = 0;
+        for (let i = 0; i < allActive.length; i++) {
+          if (String(allActive[i].jenis_kelamin || '').toUpperCase() === 'P') countP++;
+          else countL++;
+        }
+
+        statsEl.innerHTML =
+          '<div class="stat-card"><span class="stat-label">Total Guru Aktif</span><span class="stat-value">' + allActive.length + '</span></div>' +
+          '<div class="stat-card"><span class="stat-label">Laki-laki (L)</span><span class="stat-value is-ok">' + countL + '</span></div>' +
+          '<div class="stat-card"><span class="stat-label">Perempuan (P)</span><span class="stat-value is-gold">' + countP + '</span></div>';
+
+        const filtered = allActive.filter(function (g) {
+          if (!q) return true;
+          return [g.nama, g.asal_sekolah, g.nip, g.jabatan].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Data guru tidak ditemukan</div>' +
+              '<p class="text-sm">Coba kata kunci lain atau ketuk <strong>+ Tambah Guru</strong>.</p>' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        for (let i = 0; i < filtered.length; i++) {
+          const g = filtered[i];
+          const jab = g.jabatan || 'Anggota';
+          const jabBadge = jab === 'Ketua' || jab === 'Sekretaris' || jab === 'Bendahara'
+            ? 'badge-gold'
+            : jab === 'Pengurus' || jab === 'Wakil Ketua'
+              ? 'badge-primary'
+              : 'badge-muted';
+          const idAttr = Core.escapeHtml(g.guru_id);
+
+          html +=
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm" style="margin-bottom:3px;">' +
+                    '<span class="badge ' + jabBadge + '">' + Core.escapeHtml(jab) + '</span>' +
+                    '<span class="badge badge-muted">' + Core.escapeHtml(String(g.jenis_kelamin || 'L').toUpperCase()) + '</span>' +
+                    (g._pendingSync ? '<span class="badge badge-warn">Menyinkronkan</span>' : '') +
+                  '</div>' +
+                  '<div class="list-item-title">' + Core.escapeHtml(g.nama || '-') + '</div>' +
+                  '<div class="list-item-meta">' +
+                    '<span>🏫 ' + Core.escapeHtml(g.asal_sekolah || '-') + '</span>' +
+                    (g.nip ? '<span>&bull; NIP: ' + Core.escapeHtml(g.nip) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-guru-action="edit" data-id="' + idAttr + '">Edit</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-sm" data-guru-action="delete" data-id="' + idAttr + '">Hapus</button>' +
+              '</div>' +
+            '</article>';
+        }
+        container.innerHTML = html;
+      }
+
+      function openGuruSheet(guruObj) {
+        const isEdit = Boolean(guruObj && guruObj.guru_id);
+        document.getElementById('guru-sheet-title').textContent = isEdit ? 'Edit Data Guru' : 'Tambah Data Guru';
+        document.getElementById('guru-form').reset();
+        document.getElementById('guru-id-input').value = isEdit ? guruObj.guru_id : '';
+
+        if (isEdit) {
+          document.getElementById('guru-nama-input').value = guruObj.nama || '';
+          document.getElementById('guru-jk-input').value = String(guruObj.jenis_kelamin || 'L').toUpperCase() === 'P' ? 'P' : 'L';
+          document.getElementById('guru-sekolah-input').value = guruObj.asal_sekolah || '';
+          document.getElementById('guru-jabatan-input').value = guruObj.jabatan || 'Anggota';
+          document.getElementById('guru-nip-input').value = guruObj.nip || '';
+          resetOptionalPanel('guru-optional-fields', Boolean(guruObj.nip));
+        } else {
+          document.getElementById('guru-jk-input').value = 'L';
+          document.getElementById('guru-jabatan-input').value = 'Anggota';
+          resetOptionalPanel('guru-optional-fields', false);
+        }
+
+        openSheet(document.getElementById('guru-sheet-modal'));
+      }
+
+      async function handleGuruSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const guruId = document.getElementById('guru-id-input').value.trim();
+        const nama = document.getElementById('guru-nama-input').value.trim();
+        const jk = document.getElementById('guru-jk-input').value;
+        const asalSekolah = document.getElementById('guru-sekolah-input').value.trim();
+        const jabatan = document.getElementById('guru-jabatan-input').value;
+        const nip = document.getElementById('guru-nip-input').value.trim();
+
+        if (!nama || !asalSekolah) {
+          Core.toast('Nama guru dan asal sekolah wajib diisi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          nama: nama,
+          jenis_kelamin: jk,
+          nip: nip,
+          asal_sekolah: asalSekolah,
+          jabatan: jabatan
+        };
+        if (guruId) payload.guru_id = guruId;
+
+        const tempId = guruId || ('GRU-TMP-' + Date.now());
+        await Core.enqueueMutation('guru.save', payload, {
+          storeKey: 'guru',
+          op: 'upsert',
+          idField: 'guru_id',
+          record: Object.assign({ guru_id: tempId, is_active: true }, payload)
+        });
+
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Data guru disimpan & menyinkronkan.', 'ok');
+      }
+
+      /* ====================================================================
+         TAB 5: ARSIP DOKUMEN ORGANISASI MENYELURUH (#tab-dokumen)
+         ==================================================================== */
+
+      function computeFinanceQuickStats() {
+        const activeTx = state.finance.filter(function (t) { return t && !toBool(t.is_deleted); });
+        let masuk = 0;
+        let keluar = 0;
+        for (let i = 0; i < activeTx.length; i++) {
+          const nom = Math.round(Number(activeTx[i].nominal) || 0);
+          if (String(activeTx[i].tipe || '').toUpperCase() === 'KELUAR') keluar += nom;
+          else masuk += nom;
+        }
+        return {
+          rows: sortNewest(activeTx, 'tanggal_wib', 'created_at'),
+          totalMasuk: masuk,
+          totalKeluar: keluar,
+          saldoAkhir: masuk - keluar
+        };
+      }
+
+      function buildFinanceRecapPrintPayload() {
+        const fin = computeFinanceQuickStats();
+        let rowsHtml = '';
+        for (let i = 0; i < fin.rows.length; i++) {
+          const tx = fin.rows[i];
+          const isIn = String(tx.tipe || '').toUpperCase() === 'MASUK';
+          rowsHtml +=
+            '<tr>' +
+              '<td class="center">' + (i + 1) + '</td>' +
+              '<td>' + Core.escapeHtml(Core.formatDateWib(tx.tanggal_wib)) + '</td>' +
+              '<td>' + Core.escapeHtml(tx.kategori || '-') + '</td>' +
+              '<td>' + Core.escapeHtml(tx.keterangan || tx.guru_nama || '-') + '</td>' +
+              '<td class="num">' + (isIn ? Core.escapeHtml(Core.formatRupiah(tx.nominal)) : '-') + '</td>' +
+              '<td class="num">' + (!isIn ? Core.escapeHtml(Core.formatRupiah(tx.nominal)) : '-') + '</td>' +
+            '</tr>';
+        }
+        if (!rowsHtml) {
+          rowsHtml = '<tr><td colspan="6" class="center">Belum ada transaksi keuangan tercatat.</td></tr>';
+        }
+
+        const bodyHtml =
+          '<table class="print-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th style="width:6%;">No</th>' +
+                '<th style="width:18%;">Tanggal</th>' +
+                '<th style="width:18%;">Kategori</th>' +
+                '<th>Uraian / Keterangan</th>' +
+                '<th class="num" style="width:16%;">Masuk</th>' +
+                '<th class="num" style="width:16%;">Keluar</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+            '<tfoot>' +
+              '<tr>' +
+                '<th colspan="4" style="text-align:right;">Total</th>' +
+                '<th class="num">' + Core.escapeHtml(Core.formatRupiah(fin.totalMasuk)) + '</th>' +
+                '<th class="num">' + Core.escapeHtml(Core.formatRupiah(fin.totalKeluar)) + '</th>' +
+              '</tr>' +
+              '<tr>' +
+                '<th colspan="4" style="text-align:right;">Saldo Akhir Kas</th>' +
+                '<th colspan="2" class="num">' + Core.escapeHtml(Core.formatRupiah(fin.saldoAkhir)) + '</th>' +
+              '</tr>' +
+            '</tfoot>' +
+          '</table>';
+
+        return {
+          filename: 'Rekap_Keuangan_MGMP_' + Core.nowWib().dateYmd,
+          title: 'REKAPITULASI BUKU KAS KEUANGAN',
+          kop: getKopObject(),
+          metaLines: [
+            { label: 'Periode', value: 'Seluruh Transaksi Tercatat s.d. ' + Core.nowWib().formattedDate },
+            { label: 'Jumlah Transaksi', value: fin.rows.length + ' transaksi' },
+            { label: 'Saldo Akhir', value: Core.formatRupiah(fin.saldoAkhir) }
+          ],
+          bodyHtml: bodyHtml,
+          leftSigner: getKetuaSigner(),
+          rightSigner: getBendaharaSigner()
+        };
+      }
+
+      function buildAttendanceRecapPrintPayload(activityId) {
+        const act = state.activities.find(function (a) { return a && a.activity_id === activityId; }) || state.activities[0] || null;
+        const targetId = act ? act.activity_id : '';
+        const attRows = state.attendance.filter(function (r) {
+          return r && (!targetId || r.activity_id === targetId);
+        });
+
+        // Kelompokkan per guru (Datang, Pulang, Izin, Sakit)
+        const byGuru = new Map();
+        for (let i = 0; i < attRows.length; i++) {
+          const r = attRows[i];
+          const key = r.guru_id || r.guru_nama || ('row-' + i);
+          if (!byGuru.has(key)) {
+            byGuru.set(key, {
+              nama: r.guru_nama || '-',
+              sekolah: r.asal_sekolah || '-',
+              datang: '',
+              pulang: '',
+              status: '',
+              ket: ''
+            });
+          }
+          const rec = byGuru.get(key);
+          const st = String(r.status || '').toUpperCase();
+          if (st === 'DATANG') {
+            rec.datang = r.waktu_wib || '-';
+            rec.status = 'HADIR';
+          } else if (st === 'PULANG') {
+            rec.pulang = r.waktu_wib || '-';
+            rec.status = 'HADIR';
+          } else if (st === 'IZIN' || st === 'SAKIT') {
+            rec.status = st;
+            rec.ket = r.keterangan || '';
+          }
+        }
+
+        const list = Array.from(byGuru.values()).sort(function (a, b) {
+          return a.nama.localeCompare(b.nama, 'id');
+        });
+
+        let tbody = '';
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          tbody +=
+            '<tr>' +
+              '<td class="center">' + (i + 1) + '</td>' +
+              '<td>' + Core.escapeHtml(item.nama) + '</td>' +
+              '<td>' + Core.escapeHtml(item.sekolah) + '</td>' +
+              '<td class="center">' + Core.escapeHtml(item.status || '-') + '</td>' +
+              '<td class="center">' + Core.escapeHtml(item.datang || '-') + '</td>' +
+              '<td class="center">' + Core.escapeHtml(item.pulang || '-') + '</td>' +
+              '<td>' + Core.escapeHtml(item.ket || '-') + '</td>' +
+            '</tr>';
+        }
+        if (!tbody) {
+          tbody = '<tr><td colspan="7" class="center">Belum ada data presensi pada kegiatan ini.</td></tr>';
+        }
+
+        const bodyHtml =
+          '<table class="print-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th style="width:6%;">No</th>' +
+                '<th>Nama Guru</th>' +
+                '<th>Asal Sekolah</th>' +
+                '<th style="width:11%;">Status</th>' +
+                '<th style="width:12%;">Datang</th>' +
+                '<th style="width:12%;">Pulang</th>' +
+                '<th>Keterangan</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + tbody + '</tbody>' +
+          '</table>';
+
+        return {
+          filename: 'Rekap_Kehadiran_' + ((act && act.tanggal_kegiatan) || Core.nowWib().dateYmd),
+          title: 'DAFTAR REKAPITULASI KEHADIRAN KEGIATAN',
+          kop: getKopObject(),
+          metaLines: [
+            { label: 'Nama Kegiatan', value: (act && act.nama_kegiatan) || 'Semua Kegiatan' },
+            { label: 'Tanggal', value: act && act.tanggal_kegiatan ? Core.formatDateWib(act.tanggal_kegiatan, true) : Core.nowWib().formattedDate },
+            { label: 'Tempat', value: (act && act.nama_tempat) || '-' },
+            { label: 'Total Tercatat', value: list.length + ' guru' }
+          ],
+          bodyHtml: bodyHtml,
+          leftSigner: getKetuaSigner(),
+          rightSigner: getSekretarisSigner()
+        };
+      }
+
+      function renderAdminDocsList() {
+        const container = document.getElementById('admin-doc-list');
+        const q = (document.getElementById('doc-search').value || '').trim().toLowerCase();
+        const cat = state.docCategory;
+
+        const parts = [];
+
+        // 1. Pintasan Cetak Cepat Rekap Keuangan (muncul di ALL atau KEUANGAN)
+        if ((cat === 'ALL' || cat === 'KEUANGAN') && (!q || 'keuangan kas rekap laporan bendahara'.indexOf(q) !== -1)) {
+          const fin = computeFinanceQuickStats();
+          parts.push(
+            '<article class="list-item card-accent-gold">' +
+              '<div class="flex flex-wrap items-center gap-sm">' +
+                '<span class="badge badge-gold">KEUANGAN (REKAP OTOMATIS)</span>' +
+                '<span class="badge badge-ok">' + fin.rows.length + ' Transaksi</span>' +
+              '</div>' +
+              '<div class="list-item-title">Rekapitulasi Buku Kas Keuangan MGMP</div>' +
+              '<div class="list-item-meta">' +
+                '<span>Masuk: <strong>' + Core.escapeHtml(Core.formatRupiah(fin.totalMasuk)) + '</strong></span>' +
+                '<span>&bull; Keluar: <strong>' + Core.escapeHtml(Core.formatRupiah(fin.totalKeluar)) + '</strong></span>' +
+                '<span>&bull; Saldo: <strong>' + Core.escapeHtml(Core.formatRupiah(fin.saldoAkhir)) + '</strong></span>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-quick-recap="fin-pdf">Cetak PDF A4</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-quick-recap="fin-doc">Unduh Word</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-quick-recap="fin-xlsx">Unduh Excel</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }
+
+        // 2. Pintasan Cetak Cepat Rekap Kehadiran (muncul di ALL atau KEHADIRAN)
+        if ((cat === 'ALL' || cat === 'KEHADIRAN') && (!q || 'kehadiran presensi absensi rekap kegiatan'.indexOf(q) !== -1)) {
+          const acts = sortNewest(state.activities, 'tanggal_kegiatan', 'created_at');
+          let actOpts = '';
+          for (let i = 0; i < acts.length; i++) {
+            const a = acts[i];
+            actOpts +=
+              '<option value="' + Core.escapeHtml(a.activity_id) + '"' + (a.activity_id === state.selectedAttActivityId ? ' selected' : '') + '>' +
+                Core.escapeHtml(a.nama_kegiatan) + ' (' + Core.escapeHtml(a.tanggal_kegiatan || '-') + ')' +
+              '</option>';
+          }
+          if (!actOpts) {
+            actOpts = '<option value="">Belum ada kegiatan</option>';
+          }
+
+          parts.push(
+            '<article class="list-item card-accent-teal">' +
+              '<div class="flex flex-wrap items-center gap-sm">' +
+                '<span class="badge badge-primary">KEHADIRAN (REKAP OTOMATIS)</span>' +
+                '<span class="badge badge-muted">' + state.attendance.length + ' Log Presensi</span>' +
+              '</div>' +
+              '<div class="list-item-title">Rekapitulasi Kehadiran Kegiatan MGMP</div>' +
+              '<div class="form-group mt-sm" style="margin-bottom:6px;">' +
+                '<select id="doc-att-activity-select" class="form-select" aria-label="Pilih kegiatan untuk cetak kehadiran">' + actOpts + '</select>' +
+              '</div>' +
+              '<div class="list-item-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-quick-recap="att-pdf">Cetak PDF A4</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-quick-recap="att-doc">Unduh Word</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }
+
+        // 3. Gabungkan Documents + Letters + Minutes
+        const unified = [];
+
+        // Documents tab
+        const docs = state.documents.filter(function (d) { return d && !toBool(d.is_deleted); });
+        for (let i = 0; i < docs.length; i++) {
+          const d = docs[i];
+          const dCat = String(d.kategori || 'LAINNYA').toUpperCase();
+          unified.push({
+            kind: 'DOCUMENT',
+            id: d.doc_id,
+            category: dCat,
+            badgeText: formatCatLabel(dCat),
+            title: d.judul || '(Tanpa Judul)',
+            subtitle: [d.sub_kategori, d.deskripsi].filter(Boolean).join(' • '),
+            date: d.updated_at || d.created_at || '',
+            tampilPortal: toBool(d.tampil_portal),
+            fileUrl: safeUrl(d.file_url),
+            fileName: d.file_name || 'Berkas',
+            sourceType: d.source_type || 'UPLOAD_DRIVE',
+            raw: d
+          });
+        }
+
+        // Letters tab -> Kesekretariatan
+        const letters = getActiveLetters();
+        for (let i = 0; i < letters.length; i++) {
+          const l = letters[i];
+          unified.push({
+            kind: 'LETTER',
+            id: l.letter_id,
+            category: 'KESEKRETARIATAN',
+            badgeText: 'Surat ' + (String(l.jenis_surat || '').toUpperCase() === 'KELUAR' ? 'Keluar' : 'Masuk'),
+            title: l.perihal || '(Tanpa Perihal)',
+            subtitle: 'No: ' + (l.nomor_surat || '-') + ' • ' + (l.pengirim_penerima || '-'),
+            date: l.tanggal_surat || l.created_at || '',
+            tampilPortal: toBool(l.tampil_portal),
+            fileUrl: safeUrl(l.lampiran_url),
+            fileName: l.lampiran_nama || 'Lampiran Surat',
+            raw: l
+          });
+        }
+
+        // Minutes tab -> Kesekretariatan
+        const mins = getActiveMinutes();
+        for (let i = 0; i < mins.length; i++) {
+          const m = mins[i];
+          unified.push({
+            kind: 'MINUTE',
+            id: m.minute_id,
+            category: 'KESEKRETARIATAN',
+            badgeText: 'Notulensi Rapat',
+            title: m.judul_rapat || '(Tanpa Judul)',
+            subtitle: [m.lokasi_rapat, m.peserta_ringkas].filter(Boolean).join(' • '),
+            date: m.tanggal_rapat || m.created_at || '',
+            tampilPortal: toBool(m.tampil_portal),
+            fileUrl: safeUrl(m.lampiran_url),
+            fileName: m.lampiran_nama || 'Lampiran Notulensi',
+            raw: m
+          });
+        }
+
+        const filtered = sortNewest(unified, 'date', 'id').filter(function (item) {
+          if (cat !== 'ALL' && item.category !== cat) return false;
+          if (!q) return true;
+          return [item.title, item.subtitle, item.badgeText, item.fileName].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+
+        for (let i = 0; i < filtered.length; i++) {
+          const it = filtered[i];
+          const idAttr = Core.escapeHtml(it.id);
+          const kindAttr = Core.escapeHtml(it.kind);
+
+          let actionsHtml = '';
+          if (it.kind === 'LETTER') {
+            actionsHtml =
+              '<button type="button" class="btn btn-primary btn-sm" data-unified-action="letter-pdf" data-id="' + idAttr + '">Cetak PDF A4</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-unified-action="letter-doc" data-id="' + idAttr + '">Unduh Word</button>' +
+              (it.fileUrl ? '<a class="btn btn-ok-soft btn-sm" href="' + Core.escapeHtml(it.fileUrl) + '" target="_blank" rel="noopener noreferrer">Unduh File</a>' : '');
+          } else if (it.kind === 'MINUTE') {
+            actionsHtml =
+              '<button type="button" class="btn btn-primary btn-sm" data-unified-action="minute-pdf" data-id="' + idAttr + '">Cetak PDF A4</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-unified-action="minute-doc" data-id="' + idAttr + '">Unduh Word</button>' +
+              (it.fileUrl ? '<a class="btn btn-ok-soft btn-sm" href="' + Core.escapeHtml(it.fileUrl) + '" target="_blank" rel="noopener noreferrer">Unduh File</a>' : '');
+          } else {
+            actionsHtml =
+              (it.fileUrl
+                ? '<a class="btn btn-primary btn-sm" href="' + Core.escapeHtml(it.fileUrl) + '" target="_blank" rel="noopener noreferrer">Unduh / Buka Berkas</a>'
+                : '') +
+              '<button type="button" class="btn btn-outline btn-sm" data-unified-action="doc-edit" data-id="' + idAttr + '">Edit</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-sm" data-unified-action="doc-delete" data-id="' + idAttr + '">Hapus</button>';
+          }
+
+          parts.push(
+            '<article class="list-item">' +
+              '<div class="list-item-row">' +
+                '<div class="list-item-main">' +
+                  '<div class="flex flex-wrap items-center gap-sm" style="margin-bottom:4px;">' +
+                    '<span class="badge badge-primary">' + Core.escapeHtml(it.badgeText) + '</span>' +
+                    (it.date ? '<span class="text-xs text-muted">' + Core.escapeHtml(Core.formatDateWib(it.date)) + '</span>' : '') +
+                    (it.sourceType === 'EXTERNAL_LINK' ? '<span class="badge badge-gold">Tautan Drive</span>' : '') +
+                  '</div>' +
+                  '<div class="list-item-title">' + Core.escapeHtml(it.title) + '</div>' +
+                  (it.subtitle ? '<div class="list-item-meta">' + Core.escapeHtml(it.subtitle) + '</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="doc-switch-row">' +
+                '<label class="switch">' +
+                  '<input type="checkbox" data-portal-switch="' + kindAttr + '" data-id="' + idAttr + '"' + (it.tampilPortal ? ' checked' : '') + ' />' +
+                  '<span class="switch-track"></span>' +
+                  '<span class="switch-label text-sm">Tampil di Portal Sigma</span>' +
+                '</label>' +
+                '<span class="badge ' + (it.tampilPortal ? 'badge-ok' : 'badge-muted') + '">' + (it.tampilPortal ? 'ON' : 'OFF') + '</span>' +
+              '</div>' +
+              '<div class="list-item-actions">' + actionsHtml + '</div>' +
+            '</article>'
+          );
+        }
+
+        if (parts.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">Tidak ada dokumen pada kategori ini</div>' +
+              '<p class="text-sm">Ketuk <strong>+ Upload Dokumen</strong> untuk menambahkan Program Kerja, LPJ, atau arsip lainnya.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = parts.join('');
+
+        const attSel = document.getElementById('doc-att-activity-select');
+        if (attSel) {
+          attSel.addEventListener('change', function () {
+            state.selectedAttActivityId = attSel.value;
+          });
+        }
+      }
+
+      function updateDocSourceModeUi(mode) {
+        const normalized = mode === 'EXTERNAL_LINK' ? 'EXTERNAL_LINK' : 'UPLOAD_DRIVE';
+        document.getElementById('doc-source-type-input').value = normalized;
+        document.getElementById('btn-doc-mode-file').classList.toggle('is-active', normalized === 'UPLOAD_DRIVE');
+        document.getElementById('btn-doc-mode-link').classList.toggle('is-active', normalized === 'EXTERNAL_LINK');
+        document.getElementById('doc-upload-file-wrap').classList.toggle('hidden', normalized !== 'UPLOAD_DRIVE');
+        document.getElementById('doc-external-link-wrap').classList.toggle('hidden', normalized !== 'EXTERNAL_LINK');
+      }
+
+      function renderDocFilePreview() {
+        const wrap = document.getElementById('doc-file-preview');
+        const att = state.docAttachment;
+        if (!att) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        wrap.innerHTML =
+          '<div class="attachment-box">' +
+            '<div class="attachment-info">' +
+              '<div class="attachment-name">' + Core.escapeHtml(att.name || 'Berkas Dokumen') + '</div>' +
+              '<div class="attachment-meta">' + (att.sizeKb ? Core.escapeHtml(att.sizeKb + ' KB') : 'Berkas tersimpan') + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger-soft btn-sm" id="btn-remove-doc-file">Hapus</button>' +
+          '</div>';
+        document.getElementById('btn-remove-doc-file').addEventListener('click', function () {
+          Core.playSound('click');
+          state.docAttachment = null;
+          document.getElementById('doc-file-input').value = '';
+          renderDocFilePreview();
+        });
+      }
+
+      function openDocSheet(docObj) {
+        const isEdit = Boolean(docObj && docObj.doc_id);
+        document.getElementById('doc-sheet-title').textContent = isEdit ? 'Edit Dokumen Organisasi' : 'Tambah Dokumen Organisasi';
+        document.getElementById('doc-form').reset();
+        document.getElementById('doc-id-input').value = isEdit ? docObj.doc_id : '';
+        document.getElementById('doc-file-input').value = '';
+        state.docAttachment = null;
+
+        if (isEdit) {
+          document.getElementById('doc-kategori-input').value = docObj.kategori || 'PROGRAM_KERJA';
+          document.getElementById('doc-judul-input').value = docObj.judul || '';
+          document.getElementById('doc-subcat-input').value = docObj.sub_kategori || '';
+          document.getElementById('doc-desc-input').value = docObj.deskripsi || '';
+          document.getElementById('doc-portal-check').checked = toBool(docObj.tampil_portal);
+          const mode = docObj.source_type === 'EXTERNAL_LINK' ? 'EXTERNAL_LINK' : 'UPLOAD_DRIVE';
+          updateDocSourceModeUi(mode);
+          if (mode === 'EXTERNAL_LINK') {
+            document.getElementById('doc-url-input').value = docObj.file_url || '';
+          } else if (docObj.file_name) {
+            state.docAttachment = { name: docObj.file_name, sizeKb: docObj.file_size_kb || 0 };
+          }
+          resetOptionalPanel('doc-optional-fields', true);
+        } else {
+          document.getElementById('doc-kategori-input').value = 'PROGRAM_KERJA';
+          document.getElementById('doc-portal-check').checked = true;
+          updateDocSourceModeUi('UPLOAD_DRIVE');
+          resetOptionalPanel('doc-optional-fields', false);
+        }
+
+        renderDocFilePreview();
+        openSheet(document.getElementById('doc-sheet-modal'));
+      }
+
+      async function handleDocFileChange(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        try {
+          const res = file.type && file.type.indexOf('image/') === 0
+            ? Object.assign({ name: file.name || 'dokumen.jpg' }, await Core.compressImageFile(file, 1600, 0.8))
+            : await Core.fileToBase64Checked(file, Core.CONFIG.MAX_UPLOAD_MB);
+          state.docAttachment = res;
+          renderDocFilePreview();
+          Core.playSound('ok');
+        } catch (err) {
+          ev.target.value = '';
+          Core.playSound('err');
+          Core.toast((err && err.message) || 'Berkas melebihi 4 MB. Gunakan mode Tautan Google Drive.', 'err', 4500);
+        }
+      }
+
+      async function handleDocSubmit(ev) {
+        ev.preventDefault();
+        Core.playSound('click');
+
+        const docId = document.getElementById('doc-id-input').value.trim();
+        const kategori = document.getElementById('doc-kategori-input').value;
+        const judul = document.getElementById('doc-judul-input').value.trim();
+        const sourceType = document.getElementById('doc-source-type-input').value;
+        const externalUrl = document.getElementById('doc-url-input').value.trim();
+        const subKategori = document.getElementById('doc-subcat-input').value.trim();
+        const deskripsi = document.getElementById('doc-desc-input').value.trim();
+        const tampilPortal = document.getElementById('doc-portal-check').checked;
+
+        if (!judul) {
+          Core.toast('Judul dokumen wajib diisi.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        const payload = {
+          kategori: kategori,
+          sub_kategori: subKategori,
+          judul: judul,
+          deskripsi: deskripsi,
+          source_type: sourceType,
+          tampil_portal: tampilPortal
+        };
+        if (docId) payload.doc_id = docId;
+
+        if (sourceType === 'EXTERNAL_LINK') {
+          if (!/^https?:\/\//i.test(externalUrl)) {
+            Core.toast('Masukkan tautan Google Drive / URL diawali https://', 'warn');
+            Core.playSound('warn');
+            return;
+          }
+          payload.externalUrl = externalUrl;
+
+          const tempId = docId || ('DOC-TMP-' + Date.now());
+          await Core.enqueueMutation('document.save', payload, {
+            storeKey: 'documents',
+            op: 'upsert',
+            idField: 'doc_id',
+            record: Object.assign({
+              doc_id: tempId,
+              file_url: externalUrl,
+              file_name: judul,
+              created_at: Core.nowWib().iso,
+              is_deleted: false
+            }, payload)
+          });
+          closeAllSheets();
+          await hydrateFromCache();
+          renderAllTabs();
+          Core.playSound('ok');
+          Core.toast('Dokumen tautan disimpan & menyinkronkan.', 'ok');
+          return;
+        }
+
+        // Mode UPLOAD_DRIVE
+        const hasNewFile = Boolean(state.docAttachment && state.docAttachment.base64);
+        if (!docId && !hasNewFile) {
+          Core.toast('Pilih file untuk diunggah (maks 4 MB) atau beralih ke Tautan Google Drive.', 'warn');
+          Core.playSound('warn');
+          return;
+        }
+
+        if (hasNewFile) {
+          payload.fileBase64 = state.docAttachment.base64;
+          payload.fileName = state.docAttachment.name;
+          payload.fileMime = state.docAttachment.mime;
+
+          const saveBtn = document.getElementById('btn-save-doc');
+          setButtonLoading(saveBtn, true, 'Mengunggah...');
+          try {
+            const res = await Core.request('document.save', payload, { isUpload: true });
+            if (res && res.data && res.data.document) {
+              await upsertLocalCacheItem('documents', 'doc_id', res.data.document);
+            }
+            closeAllSheets();
+            Core.playSound('ok');
+            Core.toast('Dokumen berhasil diunggah ke Google Drive.', 'ok');
+          } catch (err) {
+            Core.playSound('err');
+            Core.toast((err && err.message) || 'Gagal mengunggah dokumen.', 'err', 4500);
+          } finally {
+            setButtonLoading(saveBtn, false);
+          }
+          return;
+        }
+
+        // Edit metadata tanpa ganti file -> Optimistic UI
+        await Core.enqueueMutation('document.save', payload, {
+          storeKey: 'documents',
+          op: 'patch',
+          idField: 'doc_id',
+          id: docId,
+          record: payload
+        });
+        closeAllSheets();
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.playSound('ok');
+        Core.toast('Perubahan dokumen disimpan.', 'ok');
+      }
+
+      async function handlePortalSwitchToggle(kind, id, nextValue) {
+        Core.playSound('click');
+
+        if (kind === 'DOCUMENT') {
+          await Core.enqueueMutation(
+            'document.togglePortal',
+            { doc_id: id, tampil_portal: nextValue },
+            {
+              storeKey: 'documents',
+              op: 'patch',
+              idField: 'doc_id',
+              id: id,
+              record: { tampil_portal: nextValue }
+            }
+          );
+        } else if (kind === 'LETTER') {
+          const l = state.letters.find(function (x) { return x && x.letter_id === id; });
+          if (!l) return;
+          await Core.enqueueMutation(
+            'letter.save',
+            {
+              letter_id: l.letter_id,
+              jenis_surat: l.jenis_surat,
+              autoNumber: false,
+              nomor_surat: l.nomor_surat,
+              tanggal_surat: l.tanggal_surat,
+              perihal: l.perihal,
+              pengirim_penerima: l.pengirim_penerima,
+              isi_html: l.isi_html,
+              status: l.status || 'TERBIT',
+              tampil_portal: nextValue
+            },
+            {
+              storeKey: 'letters',
+              op: 'patch',
+              idField: 'letter_id',
+              id: id,
+              record: { tampil_portal: nextValue }
+            }
+          );
+        } else if (kind === 'MINUTE') {
+          const m = state.minutes.find(function (x) { return x && x.minute_id === id; });
+          if (!m) return;
+          await Core.enqueueMutation(
+            'minute.save',
+            {
+              minute_id: m.minute_id,
+              tanggal_rapat: m.tanggal_rapat,
+              activity_id: m.activity_id || '',
+              judul_rapat: m.judul_rapat,
+              lokasi_rapat: m.lokasi_rapat || '',
+              peserta_ringkas: m.peserta_ringkas || '',
+              isi_catatan: m.isi_catatan || '',
+              tampil_portal: nextValue
+            },
+            {
+              storeKey: 'minutes',
+              op: 'patch',
+              idField: 'minute_id',
+              id: id,
+              record: { tampil_portal: nextValue }
+            }
+          );
+        }
+
+        await hydrateFromCache();
+        renderAllTabs();
+        Core.toast(
+          nextValue ? 'Dokumen ditampilkan di Portal Sigma.' : 'Dokumen disembunyikan dari Portal Sigma.',
+          'ok',
+          2200
+        );
+      }
+
+      async function upsertLocalCacheItem(storeKey, idField, item) {
+        const list = (await Core.dbGet('cache', storeKey)) || [];
+        const arr = Array.isArray(list) ? list.slice() : [];
+        const idx = arr.findIndex(function (x) { return x && x[idField] === item[idField]; });
+        if (idx >= 0) arr[idx] = item;
+        else arr.unshift(item);
+        await Core.dbPut('cache', storeKey, arr);
+        await hydrateFromCache();
+        renderAllTabs();
+      }
+
+      /* ====================================================================
+         DELEGASI EVENT LISTENER TERPUSAT
+         ==================================================================== */
+
+      function bindAllEvents() {
+        // Auth submit
+        document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+        // Bottom Nav 5 tab
+        const navItems = document.querySelectorAll('.bottom-nav-item');
+        for (let i = 0; i < navItems.length; i++) {
+          navItems[i].addEventListener('click', function () {
+            Core.playSound('click');
+            switchTab(this.getAttribute('data-tab'));
+          });
+        }
+
+        // FAB + Tambah
+        document.getElementById('btn-fab-add').addEventListener('click', handleFabClick);
+
+        // Tutup modal / bottom sheet
+        document.getElementById('sheet-backdrop').addEventListener('click', closeAllSheets);
+        document.addEventListener('click', function (ev) {
+          if (ev.target && ev.target.closest('[data-close-sheet]')) {
+            Core.playSound('click');
+            closeAllSheets();
+          }
+        });
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            if (document.getElementById('scanner-modal').classList.contains('is-open')) {
+              closeScannerModal();
+            } else if (_activeSheetEl) {
+              closeAllSheets();
+            }
+          }
+        });
+
+        // Progressive Disclosure toggles (+ Opsi Tambahan)
+        const optToggles = document.querySelectorAll('[data-toggle-optional]');
+        for (let i = 0; i < optToggles.length; i++) {
+          optToggles[i].addEventListener('click', function () {
+            Core.playSound('click');
+            const targetId = this.getAttribute('data-toggle-optional');
+            const panel = document.getElementById(targetId);
+            if (!panel) return;
+            const willOpen = !panel.classList.contains('is-open');
+            panel.classList.toggle('is-open', willOpen);
+            this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        }
+
+        // --- TAB 1: SURAT ---
+        const letterFilters = document.querySelectorAll('[data-letter-filter]');
+        for (let i = 0; i < letterFilters.length; i++) {
+          letterFilters[i].addEventListener('click', function () {
+            Core.playSound('click');
+            state.letterFilter = this.getAttribute('data-letter-filter');
+            for (let j = 0; j < letterFilters.length; j++) {
+              letterFilters[j].classList.toggle('is-active', letterFilters[j] === this);
+            }
+            renderLettersList();
+          });
+        }
+        document.getElementById('letter-search').addEventListener('input', renderLettersList);
+        document.getElementById('btn-resume-draft-top').addEventListener('click', function () {
+          Core.playSound('click');
+          openLetterSheet(null, true);
+        });
+        document.getElementById('btn-restore-draft').addEventListener('click', function () {
+          Core.playSound('click');
+          restoreLetterDraft();
+        });
+        document.getElementById('btn-clear-draft').addEventListener('click', function () {
+          Core.playSound('click');
+          clearLetterDraft(false);
+        });
+
+        document.getElementById('btn-ltype-keluar').addEventListener('click', function () {
+          Core.playSound('click');
+          updateLetterTypeUi('KELUAR', false);
+          scheduleLetterDraftSave();
+        });
+        document.getElementById('btn-ltype-masuk').addEventListener('click', function () {
+          Core.playSound('click');
+          updateLetterTypeUi('MASUK', false);
+          scheduleLetterDraftSave();
+        });
+        document.getElementById('letter-autonum-check').addEventListener('change', function () {
+          syncAutoNumberField();
+          scheduleLetterDraftSave();
+        });
+
+        // Toolbar Editor Surat
+        const toolbar = document.getElementById('letter-editor-toolbar');
+        toolbar.addEventListener('mousedown', function (ev) {
+          if (ev.target.closest('.editor-btn')) {
+            ev.preventDefault();
+          }
+        });
+        toolbar.addEventListener('click', function (ev) {
+          const btn = ev.target.closest('.editor-btn');
+          if (!btn) return;
+          const cmd = btn.getAttribute('data-cmd');
+          document.getElementById('letter-editor').focus();
+          try {
+            document.execCommand(cmd, false, null);
+          } catch (_err) {}
+          scheduleLetterDraftSave();
+        });
+
+        // Auto-save listener untuk seluruh field surat
+        const draftWatchIds = [
+          'letter-nomor-input',
+          'letter-tanggal-input',
+          'letter-perihal-input',
+          'letter-party-input',
+          'letter-editor',
+          'letter-status-input',
+          'letter-portal-check'
+        ];
+        for (let i = 0; i < draftWatchIds.length; i++) {
+          const el = document.getElementById(draftWatchIds[i]);
+          if (el) {
+            el.addEventListener('input', scheduleLetterDraftSave);
+            el.addEventListener('change', scheduleLetterDraftSave);
+          }
+        }
+
+        document.getElementById('letter-file-input').addEventListener('change', handleLetterFileChange);
+        document.getElementById('letter-scan-btn').addEventListener('click', openScannerModal);
+        document.getElementById('letter-form').addEventListener('submit', handleLetterSubmit);
+
+        // Scanner Kamera buttons
+        document.getElementById('btn-scanner-close').addEventListener('click', closeScannerModal);
+        document.getElementById('scanner-backdrop').addEventListener('click', closeScannerModal);
+        document.getElementById('btn-scanner-capture').addEventListener('click', captureScannerDocument);
+        document.getElementById('btn-scanner-retake').addEventListener('click', retakeScannerDocument);
+        document.getElementById('btn-scanner-use').addEventListener('click', applyScannerCaptureToLetter);
+
+        // Delegasi aksi item surat
+        document.getElementById('letter-list').addEventListener('click', async function (ev) {
+          const btn = ev.target.closest('[data-letter-action]');
+          if (!btn) return;
+          Core.playSound('click');
+          const action = btn.getAttribute('data-letter-action');
+          const id = btn.getAttribute('data-id');
+          const letter = state.letters.find(function (x) { return x && x.letter_id === id; });
+          if (!letter) return;
+
+          if (action === 'edit') {
+            openLetterSheet(letter, false);
+          } else if (action === 'pdf') {
+            await Export.printA4(buildLetterExportPayload(letter));
+          } else if (action === 'doc') {
+            await Export.downloadDoc(buildLetterExportPayload(letter));
+          } else if (action === 'delete') {
+            const ok = await Core.confirmDialog({
+              title: 'Hapus Arsip Surat?',
+              message: 'Surat "' + (letter.perihal || letter.nomor_surat) + '" akan dihapus dari daftar arsip.',
+              confirmText: 'Ya, Hapus',
+              danger: true
+            });
+            if (!ok) return;
+            await Core.enqueueMutation('letter.delete', { letter_id: id }, {
+              storeKey: 'letters',
+              op: 'delete',
+              idField: 'letter_id',
+              id: id
+            });
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Surat dihapus.', 'ok');
+          }
+        });
+
+        // --- TAB 2: NOTULENSI ---
+        document.getElementById('minute-search').addEventListener('input', renderMinutesList);
+        document.getElementById('minute-file-input').addEventListener('change', handleMinuteFileChange);
+        document.getElementById('minute-form').addEventListener('submit', handleMinuteSubmit);
+
+        document.getElementById('minute-list').addEventListener('click', async function (ev) {
+          const btn = ev.target.closest('[data-minute-action]');
+          if (!btn) return;
+          Core.playSound('click');
+          const action = btn.getAttribute('data-minute-action');
+          const id = btn.getAttribute('data-id');
+          const m = state.minutes.find(function (x) { return x && x.minute_id === id; });
+          if (!m) return;
+
+          if (action === 'view') {
+            openMinuteDetailModal(m);
+          } else if (action === 'edit') {
+            openMinuteSheet(m);
+          } else if (action === 'pdf') {
+            await Export.printA4(buildMinuteExportPayload(m));
+          } else if (action === 'doc') {
+            await Export.downloadDoc(buildMinuteExportPayload(m));
+          } else if (action === 'delete') {
+            const ok = await Core.confirmDialog({
+              title: 'Hapus Notulensi?',
+              message: 'Catatan rapat "' + (m.judul_rapat || '') + '" akan dihapus.',
+              confirmText: 'Ya, Hapus',
+              danger: true
+            });
+            if (!ok) return;
+            await Core.enqueueMutation('minute.delete', { minute_id: id }, {
+              storeKey: 'minutes',
+              op: 'delete',
+              idField: 'minute_id',
+              id: id
+            });
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Notulensi dihapus.', 'ok');
+          }
+        });
+
+        // --- TAB 3: PESAN (PAPAN INFORMASI & KOTAK SARAN) ---
+        document.getElementById('btn-subtab-announcements').addEventListener('click', function () {
+          Core.playSound('click');
+          switchPesanSubTab('announcements');
+        });
+        document.getElementById('btn-subtab-suggestions').addEventListener('click', function () {
+          Core.playSound('click');
+          switchPesanSubTab('suggestions');
+        });
+        document.getElementById('announcement-search').addEventListener('input', renderAnnouncementsList);
+        document.getElementById('ann-image-input').addEventListener('change', handleAnnImageChange);
+        document.getElementById('announcement-form').addEventListener('submit', handleAnnouncementSubmit);
+
+        document.getElementById('announcement-admin-list').addEventListener('click', async function (ev) {
+          const btn = ev.target.closest('[data-ann-action]');
+          if (!btn) return;
+          Core.playSound('click');
+          const action = btn.getAttribute('data-ann-action');
+          const id = btn.getAttribute('data-id');
+          const a = state.announcements.find(function (x) { return x && x.announcement_id === id; });
+          if (!a) return;
+
+          if (action === 'publish' || action === 'archive') {
+            const nextStatus = action === 'publish' ? 'PUBLISHED' : 'ARCHIVED';
+            await Core.enqueueMutation(
+              'announcement.toggleStatus',
+              { announcement_id: id, status_tampil: nextStatus },
+              {
+                storeKey: 'announcements',
+                op: 'patch',
+                idField: 'announcement_id',
+                id: id,
+                record: { status_tampil: nextStatus }
+              }
+            );
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast(nextStatus === 'PUBLISHED' ? 'Informasi ditayangkan di Portal.' : 'Informasi diarsipkan.', 'ok');
+          } else if (action === 'edit') {
+            openAnnouncementSheet(a);
+          } else if (action === 'delete') {
+            const ok = await Core.confirmDialog({
+              title: 'Hapus Informasi?',
+              message: 'Informasi "' + (a.judul || '') + '" akan dihapus dari Papan Informasi.',
+              confirmText: 'Ya, Hapus',
+              danger: true
+            });
+            if (!ok) return;
+            await Core.enqueueMutation('announcement.delete', { announcement_id: id }, {
+              storeKey: 'announcements',
+              op: 'delete',
+              idField: 'announcement_id',
+              id: id
+            });
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Informasi dihapus.', 'ok');
+          }
+        });
+
+        const saranChips = document.querySelectorAll('[data-saran-filter]');
+        for (let i = 0; i < saranChips.length; i++) {
+          saranChips[i].addEventListener('click', function () {
+            Core.playSound('click');
+            state.saranFilter = this.getAttribute('data-saran-filter');
+            for (let j = 0; j < saranChips.length; j++) {
+              saranChips[j].classList.toggle('is-active', saranChips[j] === this);
+            }
+            renderSuggestionsList();
+          });
+        }
+
+        document.getElementById('suggestion-inbox-list').addEventListener('click', async function (ev) {
+          const btn = ev.target.closest('[data-saran-action]');
+          if (!btn) return;
+          Core.playSound('click');
+          const action = btn.getAttribute('data-saran-action');
+          const id = btn.getAttribute('data-id');
+          const s = state.suggestions.find(function (x) { return x && x.suggestion_id === id; });
+          if (!s) return;
+
+          if (action === 'publish') {
+            openSuggestionPublishModal(s);
+          } else if (action === 'archive') {
+            await Core.enqueueMutation(
+              'suggestion.archive',
+              { suggestion_id: id },
+              {
+                storeKey: 'suggestions',
+                op: 'patch',
+                idField: 'suggestion_id',
+                id: id,
+                record: { status: 'ARCHIVED' }
+              }
+            );
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Saran diarsipkan.', 'ok');
+          }
+        });
+        document.getElementById('suggestion-publish-form').addEventListener('submit', handleSuggestionPublishSubmit);
+
+        // --- TAB 4: DATA GURU ---
+        document.getElementById('guru-search').addEventListener('input', renderGuruList);
+        document.getElementById('guru-form').addEventListener('submit', handleGuruSubmit);
+
+        document.getElementById('guru-list').addEventListener('click', async function (ev) {
+          const btn = ev.target.closest('[data-guru-action]');
+          if (!btn) return;
+          Core.playSound('click');
+          const action = btn.getAttribute('data-guru-action');
+          const id = btn.getAttribute('data-id');
+          const g = state.guru.find(function (x) { return x && x.guru_id === id; });
+          if (!g) return;
+
+          if (action === 'edit') {
+            openGuruSheet(g);
+          } else if (action === 'delete') {
+            const ok = await Core.confirmDialog({
+              title: 'Hapus Data Guru?',
+              message: 'Data guru "' + (g.nama || '') + '" akan dinonaktifkan dari daftar aktif MasterGuru.',
+              confirmText: 'Ya, Hapus',
+              danger: true
+            });
+            if (!ok) return;
+            await Core.enqueueMutation('guru.delete', { guru_id: id }, {
+              storeKey: 'guru',
+              op: 'delete',
+              idField: 'guru_id',
+              id: id
+            });
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Data guru dihapus.', 'ok');
+          }
+        });
+
+        // --- TAB 5: DOKUMEN ORGANISASI ---
+        const docChips = document.querySelectorAll('[data-doc-cat]');
+        for (let i = 0; i < docChips.length; i++) {
+          docChips[i].addEventListener('click', function () {
+            Core.playSound('click');
+            state.docCategory = this.getAttribute('data-doc-cat');
+            for (let j = 0; j < docChips.length; j++) {
+              docChips[j].classList.toggle('is-active', docChips[j] === this);
+            }
+            renderAdminDocsList();
+          });
+        }
+        document.getElementById('doc-search').addEventListener('input', renderAdminDocsList);
+        document.getElementById('btn-doc-mode-file').addEventListener('click', function () {
+          Core.playSound('click');
+          updateDocSourceModeUi('UPLOAD_DRIVE');
+        });
+        document.getElementById('btn-doc-mode-link').addEventListener('click', function () {
+          Core.playSound('click');
+          updateDocSourceModeUi('EXTERNAL_LINK');
+        });
+        document.getElementById('doc-file-input').addEventListener('change', handleDocFileChange);
+        document.getElementById('doc-form').addEventListener('submit', handleDocSubmit);
+
+        // Delegasi tombol & switch portal pada daftar dokumen menyeluruh
+        const docListEl = document.getElementById('admin-doc-list');
+        docListEl.addEventListener('change', function (ev) {
+          const sw = ev.target.closest('[data-portal-switch]');
+          if (!sw) return;
+          handlePortalSwitchToggle(
+            sw.getAttribute('data-portal-switch'),
+            sw.getAttribute('data-id'),
+            sw.checked
+          );
+        });
+
+        docListEl.addEventListener('click', async function (ev) {
+          const quickBtn = ev.target.closest('[data-quick-recap]');
+          if (quickBtn) {
+            Core.playSound('click');
+            const kind = quickBtn.getAttribute('data-quick-recap');
+            if (kind === 'fin-pdf') {
+              await Export.printA4(buildFinanceRecapPrintPayload());
+            } else if (kind === 'fin-doc') {
+              await Export.downloadDoc(buildFinanceRecapPrintPayload());
+            } else if (kind === 'fin-xlsx') {
+              const fin = computeFinanceQuickStats();
+              await Export.downloadExcel({
+                filename: 'Rekap_Keuangan_MGMP_' + Core.nowWib().dateYmd,
+                sheetName: 'Buku Kas',
+                columns: [
+                  { key: 'tanggal_wib', label: 'Tanggal' },
+                  { key: 'waktu_wib', label: 'Waktu' },
+                  { key: 'tipe', label: 'Tipe' },
+                  { key: 'kategori', label: 'Kategori' },
+                  { key: 'nominal', label: 'Nominal (Rp)' },
+                  { key: 'guru_nama', label: 'Nama Guru' },
+                  { key: 'keterangan', label: 'Keterangan' }
+                ],
+                rows: fin.rows
+              });
+            } else if (kind === 'att-pdf') {
+              await Export.printA4(buildAttendanceRecapPrintPayload(state.selectedAttActivityId));
+            } else if (kind === 'att-doc') {
+              await Export.downloadDoc(buildAttendanceRecapPrintPayload(state.selectedAttActivityId));
+            }
+            return;
+          }
+
+          const actBtn = ev.target.closest('[data-unified-action]');
+          if (!actBtn) return;
+          Core.playSound('click');
+          const act = actBtn.getAttribute('data-unified-action');
+          const id = actBtn.getAttribute('data-id');
+
+          if (act === 'letter-pdf' || act === 'letter-doc') {
+            const l = state.letters.find(function (x) { return x && x.letter_id === id; });
+            if (!l) return;
+            if (act === 'letter-pdf') await Export.printA4(buildLetterExportPayload(l));
+            else await Export.downloadDoc(buildLetterExportPayload(l));
+          } else if (act === 'minute-pdf' || act === 'minute-doc') {
+            const m = state.minutes.find(function (x) { return x && x.minute_id === id; });
+            if (!m) return;
+            if (act === 'minute-pdf') await Export.printA4(buildMinuteExportPayload(m));
+            else await Export.downloadDoc(buildMinuteExportPayload(m));
+          } else if (act === 'doc-edit') {
+            const d = state.documents.find(function (x) { return x && x.doc_id === id; });
+            if (d) openDocSheet(d);
+          } else if (act === 'doc-delete') {
+            const d = state.documents.find(function (x) { return x && x.doc_id === id; });
+            if (!d) return;
+            const ok = await Core.confirmDialog({
+              title: 'Hapus Dokumen?',
+              message: 'Dokumen "' + (d.judul || '') + '" akan dihapus dari arsip.',
+              confirmText: 'Ya, Hapus',
+              danger: true
+            });
+            if (!ok) return;
+            await Core.enqueueMutation('document.delete', { doc_id: id }, {
+              storeKey: 'documents',
+              op: 'delete',
+              idField: 'doc_id',
+              id: id
+            });
+            await hydrateFromCache();
+            renderAllTabs();
+            Core.toast('Dokumen dihapus.', 'ok');
+          }
+        });
+
+        // Sinkronisasi event latar belakang dari AppCore
+        window.addEventListener('sigma:data-updated', async function (ev) {
+          const detail = (ev && ev.detail) || {};
+          if (detail.fromOutbox) {
+            // Segarkan data dari server agar ID resmi & nomor surat otomatis langsung tampil
+            refreshFromServer(false);
+          } else {
+            await hydrateFromCache();
+            renderAllTabs();
+          }
+        });
+
+        window.addEventListener('sigma:sync-rollback', async function () {
+          await refreshFromServer(true);
+        });
+      }
+
+      /* ====================================================================
+         INISIALISASI HALAMAN
+         ==================================================================== */
+
+      async function bootstrapPage() {
+        Core.renderHeader({
+          target: '#header-mount',
+          moduleTitle: 'Sekretaris',
+          subtitle: 'Administrasi Kesekretariatan & Arsip MGMP',
+          showBack: true,
+          backHref: './index.html',
+          lockOnBack: true,
+          showLogout: true,
+          showSync: true,
+          onLogout: function () {
+            handleIdleLocked();
+            document.body.classList.add('auth-locked');
+            document.getElementById('auth-gate').classList.add('is-open');
+            Core.toast('Sesi Sekretaris dikunci.', 'ok');
+          }
+        });
+
+        await Core.init({
+          syncScopes: SEKRETARIS_SCOPES,
+          requireIdleLock: true,
+          onLock: handleIdleLocked
+        });
+
+        bindAllEvents();
+
+        // Pull-to-refresh konten utama
+        Core.setupPullToRefresh('#main-content', async function () {
+          await refreshFromServer(true);
+          Core.toast('Data Sekretaris diperbarui.', 'ok', 2000);
+        });
+
+        // Muat daftar guru berhak untuk Auth Gate
+        await loadBootstrapPublic();
+
+        // Cek apakah sudah ada sesi aktif yang valid (KETUA / SEKRETARIS / allow_sekretaris)
+        const existingSession = Core.requireAuth(['KETUA', 'SEKRETARIS']);
+        if (existingSession) {
+          onSessionUnlocked(existingSession);
+          // Verifikasi token di latar belakang jika online
+          if (navigator.onLine) {
+            Core.request('auth.verifySession', {}, { silentBadge: true }).catch(function () {});
+          }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', bootstrapPage);
+    })();
+  </script>
+</body>
+</html>
