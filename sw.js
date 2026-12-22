@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sigma-r2-v1.0.0';
+const CACHE_VERSION = 'sigma-r2-v2.0.0';
 
 const PRECACHE_URLS = [
   './',
